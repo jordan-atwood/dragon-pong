@@ -604,6 +604,36 @@
         ctx.fillRect(left + x * pixel, top + y * pixel, pixel, pixel);
       }
     }
+
+    // Fine details: wing ribs, individual belly plates, scale rows, and
+    // bright eye highlights make the four-headed dragon read clearly.
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = colors.wingVein;
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(left + 5, top + 13); ctx.lineTo(left + 25, top + 29);
+    ctx.moveTo(left + 8, top + 25); ctx.lineTo(left + 29, top + 38);
+    ctx.moveTo(left + 12, top + 39); ctx.lineTo(left + 32, top + 47);
+    ctx.stroke();
+
+    ctx.fillStyle = colors.highlight;
+    for (const [sx, sy] of [[12, 31], [17, 35], [22, 39], [14, 45], [20, 49], [26, 53]]) {
+      ctx.fillRect(left + sx, top + sy, 3, 2);
+    }
+    ctx.fillStyle = colors.belly;
+    for (let row = 0; row < 4; row++) {
+      ctx.fillRect(left + 35, top + 30 + row * 6, 8, 2);
+    }
+    // Tiny luminous eyes on each of the four heads.
+    ctx.fillStyle = '#ffffff';
+    for (const [ex, ey] of [[64, 10], [64, 25], [64, 40], [64, 55]]) {
+      ctx.fillRect(left + ex, top + ey, 2, 2);
+    }
+    // Horn tips and individual claws.
+    ctx.fillStyle = colors.horn;
+    for (const [hx, hy] of [[55, 3], [55, 18], [55, 33], [55, 48]]) {
+      ctx.fillRect(left + hx, top + hy, 3, 2);
+    }
     ctx.restore();
   }
 
@@ -718,6 +748,50 @@
     ctx.fillRect(-15, 35, 30, 4);
     ctx.fillStyle = '#d65aff';
     ctx.fillRect(-4, 39, 8, 10);
+
+    // Etched armor seams and layered chest engraving.
+    ctx.shadowColor = '#ef63ff';
+    ctx.shadowBlur = 5;
+    ctx.strokeStyle = 'rgba(238, 126, 255, 0.85)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(-17, 7); ctx.lineTo(-10, 17); ctx.lineTo(-15, 27);
+    ctx.moveTo(17, 7); ctx.lineTo(10, 17); ctx.lineTo(15, 27);
+    ctx.moveTo(-10, 31); ctx.lineTo(0, 36); ctx.lineTo(10, 31);
+    ctx.stroke();
+
+    // Small crystal studs on the pauldrons and crown.
+    ctx.fillStyle = '#ffb5ff';
+    for (const [gx, gy] of [[-29, -24], [29, -24], [-25, 3], [25, 3], [0, -48]]) {
+      ctx.beginPath();
+      ctx.moveTo(gx, gy - 4); ctx.lineTo(gx + 3, gy);
+      ctx.lineTo(gx, gy + 4); ctx.lineTo(gx - 3, gy);
+      ctx.closePath(); ctx.fill();
+    }
+
+    // Layered helmet ridges and sharper eye glints.
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = '#76508f';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-18, -29); ctx.lineTo(-9, -23); ctx.lineTo(0, -27);
+    ctx.lineTo(9, -23); ctx.lineTo(18, -29);
+    ctx.moveTo(-19, -3); ctx.lineTo(-8, 1);
+    ctx.moveTo(19, -3); ctx.lineTo(8, 1);
+    ctx.stroke();
+    ctx.fillStyle = '#fff0ff';
+    ctx.fillRect(-15, -14, 4, 2);
+    ctx.fillRect(11, -14, 4, 2);
+
+    // Faceted highlights on the cape make its crystal silhouette stand out.
+    ctx.strokeStyle = 'rgba(229, 119, 255, 0.75)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(-29, -35); ctx.lineTo(-20, -13); ctx.lineTo(-30, 4);
+    ctx.moveTo(29, -35); ctx.lineTo(20, -13); ctx.lineTo(30, 4);
+    ctx.moveTo(-25, 18); ctx.lineTo(-12, 32);
+    ctx.moveTo(25, 18); ctx.lineTo(12, 32);
+    ctx.stroke();
 
     ctx.restore();
   }
