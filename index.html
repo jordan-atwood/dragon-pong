@@ -22,7 +22,7 @@ canvas{display:block;width:100%;height:100%}
 <h1>DRAGON VOLLEYBALL — 3D</h1>
 <p id="help">Move: W = forward · S = backward · A = left · D = right · Jump: J · Hold SPACE when your dragon hits the ball for a golden speed boost<br>First to 7 points wins · Move around your side of the 3D arena</p>
 <div id="bar"><label>Difficulty <select id="difficulty"><option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Hard</option></select></label><button id="restart">Restart Match</button><button id="shopToggle" type="button">🐉 Dragon Shop</button><button id="worldToggle" type="button">🌍 World Select</button></div>
-<div id="worldPanel"><div class="world-card selected"><strong>💎 Crystalized Island</strong><small>Dark skies • Crystal fortress • Main arena</small><span class="badge">CURRENT WORLD</span><button id="chooseCrystalWorld" type="button">Play This World</button></div><div class="world-card"><strong>🌿 Guardian Realm</strong><small>Emerald forests • Ancient dragon ruins</small><small>Coming soon</small></div><div class="world-card"><strong>☁️ Sky Temple</strong><small>Floating islands • Stormy skies</small><small>Coming soon</small></div><button id="worldClose" type="button">Close World Select</button></div><div id="skinShop"><strong>🐉 Guardian Dragon</strong><span class="shop-price">1,000 💎</span><span class="shop-description">Unlock this rare emerald, pearl, and gold dragon skin. Earn gems by scoring points!</span><button id="guardianPreview" type="button">Preview Skin</button><button id="guardianBuy">Buy for 1,000 💎</button><button id="shopClose" type="button">Close</button><span id="skinStatus">A rare pearl-and-aqua dragon skin.</span></div><div id="stats"><span>🐉 PLAYER: <b id="ps">0</b></span><span>💎 GEMS: <b id="gems">0</b></span><span>👑 CPU: <b id="cs">0</b></span></div>
+<div id="worldPanel"><div class="world-card selected"><strong>💎 Crystalized Island</strong><small>Dark skies • Crystal fortress • Main arena</small><span class="badge">CURRENT WORLD</span><button id="chooseCrystalWorld" type="button">Play This World</button></div><div class="world-card"><strong>🌿 Guardian Realm</strong><small>Whispering Wood • Giant ancient trees • Glowing life crystals</small><button id="chooseGuardianWorld" type="button">Enter Guardian Realm</button></div><div class="world-card"><strong>☁️ Sky Temple</strong><small>Floating islands • Stormy skies</small><small>Coming soon</small></div><button id="worldClose" type="button">Close World Select</button></div><div id="skinShop"><strong>🐉 Guardian Dragon</strong><span class="shop-price">1,000 💎</span><span class="shop-description">Unlock this rare emerald, pearl, and gold dragon skin. Earn gems by scoring points!</span><button id="guardianPreview" type="button">Preview Skin</button><button id="guardianBuy">Buy for 1,000 💎</button><button id="shopClose" type="button">Close</button><span id="skinStatus">A rare pearl-and-aqua dragon skin.</span></div><div id="stats"><span>🐉 PLAYER: <b id="ps">0</b></span><span>💎 GEMS: <b id="gems">0</b></span><span>👑 CPU: <b id="cs">0</b></span></div>
 <div id="game"><canvas id="view"></canvas></div><div id="message">Press SPACE or click the arena to start!</div>
 <script type="module">
 import * as THREE from 'three';
@@ -50,6 +50,8 @@ const netMat=mat(0xc8a5ec,.3,.4,0x3d185c);
 const net=mesh(new THREE.BoxGeometry(.22,3.5,20),netMat,scene,[0,1.65,0]);
 for(let z=-10;z<=10;z+=1){const post=mesh(new THREE.CylinderGeometry(.035,.035,3.4,8),mat(0xf1d6ff,.6,.25),scene,[0,1.65,z]);}
 const netTop=mesh(new THREE.BoxGeometry(.42,.18,20.4),goldBright,scene,[0,3.42,0]);
+// Crystalized Island backdrop (hidden while exploring Guardian Realm).
+const crystalBackdrop=new THREE.Group();scene.add(crystalBackdrop);
 // crystal spires around floating island
 for(let i=0;i<12;i++){let a=i*Math.PI/6,r=19;const crystal=mesh(new THREE.ConeGeometry(.65+Math.random()*.55,2+Math.random()*3,5),mat(i%2?0x7c36bd:0x287f9b,.5,.25),scene,[Math.cos(a)*r,1,Math.sin(a)*r]);crystal.rotation.z=(Math.random()-.5)*.3;}
 
@@ -81,30 +83,85 @@ for(let i=0;i<30;i++){
 for(let side of [-1,1]){
  for(let i=0;i<4;i++){
   const h=5+i*2.1+Math.random()*2;
-  const shard=mesh(new THREE.ConeGeometry(.9+i*.13,h,5),mat(i%2?0xe64bd4:0x9c43df,.35,.22,0x631078),scene,[17+i*.9,h/2-1,side*(15+i*.8)]);
+  const shard=mesh(new THREE.ConeGeometry(.9+i*.13,h,5),mat(i%2?0xe64bd4:0x9c43df,.35,.22,0x631078),crystalBackdrop,[17+i*.9,h/2-1,side*(15+i*.8)]);
   shard.rotation.z=(Math.random()-.5)*.18;
  }
 }
 // Floating inverted citadel above the skyline.
-const fortress=mesh(new THREE.CylinderGeometry(2.8,1.1,2.4,7),mat(0x30203e,.65,.28,0x48105e),scene,[33,16,0]);
+const fortress=mesh(new THREE.CylinderGeometry(2.8,1.1,2.4,7),mat(0x30203e,.65,.28,0x48105e),crystalBackdrop,[33,16,0]);
 fortress.rotation.y=Math.PI/7;
-mesh(new THREE.ConeGeometry(3.1,5.8,7),mat(0x54206f,.5,.25,0x6b188e),scene,[33,11.8,0]).rotation.z=Math.PI;
-mesh(new THREE.OctahedronGeometry(2.15),mat(0xe74be2,.3,.16,0xc51bd0),scene,[33,17.7,0],[1,1.15,1]);
+mesh(new THREE.ConeGeometry(3.1,5.8,7),mat(0x54206f,.5,.25,0x6b188e),crystalBackdrop,[33,11.8,0]).rotation.z=Math.PI;
+mesh(new THREE.OctahedronGeometry(2.15),mat(0xe74be2,.3,.16,0xc51bd0),crystalBackdrop,[33,17.7,0],[1,1.15,1]);
 for(let i=0;i<7;i++){
- const spire=mesh(new THREE.ConeGeometry(.38,.95+Math.random()*.8,5),mat(0xc84be9,.35,.2,0x751a9a),scene,[31+i*.65,17.3+(i%2)*.45,(i-3)*.55]);
+ const spire=mesh(new THREE.ConeGeometry(.38,.95+Math.random()*.8,5),mat(0xc84be9,.35,.2,0x751a9a),crystalBackdrop,[31+i*.65,17.3+(i%2)*.45,(i-3)*.55]);
  spire.rotation.z=Math.PI;
 }
 // A brilliant magenta energy column links the fortress to the city.
 const beamMat=new THREE.MeshBasicMaterial({color:0xff65ef,transparent:true,opacity:.42});
-mesh(new THREE.CylinderGeometry(.16,.42,10,12,1,true),beamMat,scene,[32.8,6.5,0]);
+mesh(new THREE.CylinderGeometry(.16,.42,10,12,1,true),beamMat,crystalBackdrop,[32.8,6.5,0]);
 const beamLight=new THREE.PointLight(0xff4de8,95,32);beamLight.position.set(32.8,4.5,0);scene.add(beamLight);
 // Pink crystal clusters glimmer around the distant skyline.
 for(let i=0;i<18;i++){
  const z=-22+Math.random()*44;
  const h=1.1+Math.random()*2.4;
- const shard=mesh(new THREE.ConeGeometry(.35+Math.random()*.3,h,5),mat(0xff55dc,.35,.18,0xc21c9d),scene,[27,h/2-.4,z]);
+ const shard=mesh(new THREE.ConeGeometry(.35+Math.random()*.3,h,5),mat(0xff55dc,.35,.18,0xc21c9d),crystalBackdrop,[27,h/2-.4,z]);
  shard.rotation.z=(Math.random()-.5)*.25;
 }
+
+// Whispering Wood environment: enormous old-growth trees, soft green light,
+// mossy roots, hanging vines, glowing life-orbs and a distant tree shrine.
+const guardianForest=new THREE.Group();scene.add(guardianForest);guardianForest.visible=false;
+const barkMat=mat(0x49352b,.05,.92), barkLight=mat(0x72503a,.04,.9);
+const leafMats=[mat(0x174b38,.05,.88),mat(0x246b43,.04,.84),mat(0x3a8954,.03,.82),mat(0x6aa66a,.02,.86)];
+const mossMat=mat(0x56834b,.02,.95), lifeGlowMat=new THREE.MeshStandardMaterial({color:0x9cffb1,emissive:0x35c96c,emissiveIntensity:1.4,roughness:.3});
+const woodFloor=mesh(new THREE.BoxGeometry(90,.22,60),mat(0x203d2c,.02,.98),guardianForest,[10,-.25,0]);
+const forestGround=mesh(new THREE.BoxGeometry(90,.18,60),mat(0x34553a,.02,.98),guardianForest,[10,-.1,0]);
+function makeAncientTree(x,z,height,radius){
+ const trunk=mesh(new THREE.CylinderGeometry(radius*.72,radius,height,12),barkMat,guardianForest,[x,height/2-.1,z]);
+ trunk.rotation.z=(Math.random()-.5)*.12;
+ for(let root=0;root<4;root++){
+  const a=root*Math.PI/2+.4;
+  const limb=mesh(new THREE.CylinderGeometry(.12,radius*.48,2.6,8),barkLight,guardianForest,[x+Math.cos(a)*1.1,.65,z+Math.sin(a)*1.1]);
+  limb.rotation.z=Math.cos(a)*.65;limb.rotation.x=Math.sin(a)*.65;
+ }
+ for(let layer=0;layer<4;layer++){
+  const crown=mesh(new THREE.IcosahedronGeometry(radius*(2.0-layer*.17),1),leafMats[(layer+Math.floor(Math.random()*3))%leafMats.length],guardianForest,[x+(Math.random()-.5)*1.5,height*.72+layer*1.45,z+(Math.random()-.5)*1.5]);
+  crown.scale.y=.72+Math.random()*.25;
+ }
+ for(let vine=0;vine<3;vine++){
+  const curve=new THREE.CatmullRomCurve3([
+   new THREE.Vector3(x+(Math.random()-.5)*radius,height*.9,z),
+   new THREE.Vector3(x+(Math.random()-.5)*radius*.8,height*.65,z+.3),
+   new THREE.Vector3(x+(Math.random()-.5)*radius*1.2,height*.38,z+.5)
+  ]);
+  mesh(new THREE.TubeGeometry(curve,14,.045,6,false),mossMat,guardianForest);
+ }
+}
+for(let i=0;i<34;i++){
+ const x=-28+Math.random()*78,z=-27+Math.random()*54;
+ if(Math.abs(x)<19&&Math.abs(z)<13)continue;
+ makeAncientTree(x,z,13+Math.random()*13,1.05+Math.random()*.8);
+}
+// Giant sacred Tree of Life rising beyond the far edge of the arena.
+makeAncientTree(31,-2,29,2.5);
+const shrineBase=mesh(new THREE.CylinderGeometry(4.2,5.2,1.3,10),mat(0x6d7650,.15,.82),guardianForest,[31,.55,-2]);
+const shrineRing=mesh(new THREE.TorusGeometry(3.2,.22,10,48),mat(0xc5b47a,.45,.38),guardianForest,[31,1.35,-2]);shrineRing.rotation.x=Math.PI/2;
+for(let i=0;i<7;i++){
+ const a=i*Math.PI*2/7;
+ const pillar=mesh(new THREE.CylinderGeometry(.28,.42,4.4,7),barkLight,guardianForest,[31+Math.cos(a)*3.5,2.8,-2+Math.sin(a)*3.5]);
+ const rune=mesh(new THREE.OctahedronGeometry(.42),lifeGlowMat,guardianForest,[31+Math.cos(a)*3.5,5.2,-2+Math.sin(a)*3.5]);
+}
+for(let i=0;i<46;i++){
+ const x=-27+Math.random()*73,z=-24+Math.random()*48;
+ const mushroom=mesh(new THREE.CylinderGeometry(.09,.16,.5,7),barkLight,guardianForest,[x,.12,z]);
+ mesh(new THREE.SphereGeometry(.32+Math.random()*.22,10,8),i%2?lifeGlowMat:leafMats[2],guardianForest,[x,.45,z]);
+ if(i%3===0){const orb=mesh(new THREE.SphereGeometry(.12,12,10),lifeGlowMat,guardianForest,[x,.9+Math.random()*1.5,z]);orb.userData.floatOffset=Math.random()*6;}
+}
+const forestMistMat=new THREE.MeshBasicMaterial({color:0x9acda0,transparent:true,opacity:.09,depthWrite:false});
+for(let i=0;i<9;i++)mesh(new THREE.SphereGeometry(1,12,10),forestMistMat,guardianForest,[-15+i*7,2+Math.random()*2,-16+Math.random()*32],[5,1.2,3]);
+const forestLight=new THREE.PointLight(0x72ff9a,55,55);forestLight.position.set(22,13,-4);guardianForest.add(forestLight);
+const forestFill=new THREE.HemisphereLight(0xc9ffd2,0x203d29,1.8);guardianForest.add(forestFill);
+
 // Keep the original materials outside makeDragon so its skin-specific variables cannot shadow them.
 const baseDragonGold=gold,baseDragonBright=goldBright,baseDragonCream=cream;
 // Decorative dragon: four necks, four heads, body, legs, wings
@@ -379,7 +436,16 @@ const keys=new Set();const ps=document.querySelector('#ps'),cs=document.querySel
 function refresh(){ps.textContent=playerScore;cs.textContent=cpuScore;gemEl.textContent=gems}
 const guardianBuy=document.querySelector('#guardianBuy'),guardianPreview=document.querySelector('#guardianPreview'),skinStatus=document.querySelector('#skinStatus');
 const shopToggle=document.querySelector('#shopToggle');shopToggle.addEventListener('click',()=>document.body.classList.toggle('shop-open'));document.querySelector('#shopClose').addEventListener('click',()=>document.body.classList.remove('shop-open'));
-const worldToggle=document.querySelector('#worldToggle');worldToggle.addEventListener('click',()=>{document.body.classList.toggle('world-open');document.body.classList.remove('shop-open')});document.querySelector('#worldClose').addEventListener('click',()=>document.body.classList.remove('world-open'));document.querySelector('#chooseCrystalWorld').addEventListener('click',()=>{document.body.classList.remove('world-open');message.textContent='Crystalized Island selected! Press SPACE or click the arena to play.';});
+const worldToggle=document.querySelector('#worldToggle');worldToggle.addEventListener('click',()=>{document.body.classList.toggle('world-open');document.body.classList.remove('shop-open')});document.querySelector('#worldClose').addEventListener('click',()=>document.body.classList.remove('world-open'));function selectWorld(world){
+ const guardian=world==='guardian';
+ crystalBackdrop.visible=!guardian;guardianForest.visible=guardian;
+ scene.background=new THREE.Color(guardian?0x173d2c:0x190d31);
+ scene.fog=new THREE.Fog(guardian?0x315b3c:0x190d31,guardian?34:48,guardian?105:125);
+ document.body.classList.remove('world-open');
+ message.textContent=guardian?'Whispering Wood selected! Explore the Guardian Realm. Press SPACE to play.':'Crystalized Island selected! Press SPACE or click the arena to play.';
+}
+document.querySelector('#chooseCrystalWorld').addEventListener('click',()=>selectWorld('crystal'));
+document.querySelector('#chooseGuardianWorld').addEventListener('click',()=>selectWorld('guardian'));
 let previewingGuardian=false;
 function setPlayerSkin(useGuardian){const replacement=makeDragon(useGuardian);playerModel.clear();playerModel.add(...replacement.children);playerModel.userData.wings=replacement.userData.wings;}
 function applyEquippedSkin(){setPlayerSkin(guardianEquipped);previewingGuardian=false;}
