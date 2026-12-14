@@ -1222,12 +1222,11 @@ function update(){
    leg.group.rotation.z=forward?step:step*.35;
    leg.group.rotation.x=sideStep;
  }
- // Strong, clearly visible wing strokes while airborne; subtle movement while grounded.
- const airborne=skyRealmActive||playerJump>.015||playerVY!==0;
- const flap=airborne ? .25+Math.sin(wingTime*.032)*1.05 : .08+Math.sin(wingTime*.003)*.025;
+ // Slow, even wingbeats continue at the same rhythm on the ground and in flight.
+ const flap=.38+Math.sin(wingTime*.006)*.52;
  for(const wing of playerModel.userData.wings){
    wing.group.rotation.x=wing.side*flap;
-   wing.group.rotation.z=airborne ? -.12+Math.sin(wingTime*.032+Math.PI/2)*.16 : 0;
+   wing.group.rotation.z=-.06+Math.sin(wingTime*.006+Math.PI/2)*.07;
  }
  for(const wing of arcDragonModel.userData.wings){wing.group.rotation.x=wing.side*(.12+Math.sin(wingTime*.0025)*.18);wing.group.rotation.z=wing.side*(.08+Math.sin(wingTime*.0025+1)*.08);}
  playerModel.rotation.z=Math.sin(wingTime*.003)*.025;cpuModel.rotation.z=Math.sin(wingTime*.002)*.018;
