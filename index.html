@@ -287,31 +287,26 @@ function makeDragon(guardian=false){
    const neck=mesh(new THREE.CylinderGeometry(.19,.3,1.62,8),gold,g,[1.04,2.53,z]);neck.rotation.z=-.48;
    const collar=mesh(new THREE.TorusGeometry(.25,.075,8,18),ringMat,g,[1.32,2.97,z]);collar.rotation.y=Math.PI/2;
    const headX=1.55+(i%2)*.14;
-   mesh(new THREE.SphereGeometry(.37,8,8),goldBright,g,[headX,3.25,z],[.78,.62,.64]);
-   mesh(new THREE.BoxGeometry(.55,.23,.48),gold,g,[headX+.39,3.04,z]);
-   mesh(new THREE.BoxGeometry(.48,.12,.43),cream,g,[headX+.4,2.91,z]);
-   mesh(new THREE.BoxGeometry(.16,.1,.62),elementMarks[i],g,[headX-.08,3.48,z]);
-   mesh(new THREE.SphereGeometry(.075,12,10),elementMarks[i],g,[headX+.17,3.32,z+.34]);
-   mesh(new THREE.SphereGeometry(.045,10,8),mat(0x171020,.1,.2),g,[headX+.2,3.33,z+.39]);
+   // Angular, brick-built skull and long tapered golden muzzle.
+   mesh(new THREE.SphereGeometry(.42,12,10),goldBright,g,[headX,3.28,z],[1.12,.82,.88]);
+   const forehead=mesh(new THREE.BoxGeometry(.48,.38,.72),goldBright,g,[headX+.16,3.42,z]);forehead.rotation.z=-.08;
+   const muzzle=mesh(new THREE.CylinderGeometry(.105,.23,.68,8),gold,g,[headX+.53,3.19,z]);muzzle.rotation.z=-Math.PI/2;
+   mesh(new THREE.BoxGeometry(.18,.14,.43),goldBright,g,[headX+.86,3.19,z]);
+   const jaw=mesh(new THREE.BoxGeometry(.66,.17,.55),guardian?cream:gold,g,[headX+.53,2.91,z]);jaw.rotation.z=.06;
+   mesh(new THREE.BoxGeometry(.48,.07,.43),guardian?cream:goldBright,g,[headX+.49,3.035,z]);
+   mesh(new THREE.OctahedronGeometry(.16),elementMarks[i],g,[headX+.1,3.68,z]);
    for(let side of [-1,1]){
-     const horn=mesh(new THREE.ConeGeometry(.13,.62,6),guardian?guardianHorn:cream,g,[headX-.18,3.72,z+side*.25]);horn.rotation.z=-.38;horn.rotation.x=side*.3;
-     const cheek=mesh(new THREE.ConeGeometry(.11,.42,5),goldBright,g,[headX-.22,3.12,z+side*.37]);cheek.rotation.x=side*.8;cheek.rotation.z=.55;
-     if(guardian){
-       const hornPath=new THREE.CatmullRomCurve3([
-         new THREE.Vector3(headX-.12,3.68,z+side*.25),
-         new THREE.Vector3(headX-.42,4.05,z+side*.48),
-         new THREE.Vector3(headX-.9,4.42,z+side*.65),
-         new THREE.Vector3(headX-1.42,4.25,z+side*.72)
-       ]);
-       mesh(new THREE.TubeGeometry(hornPath,18,.095,8,false),guardianHorn,g);
-     }
+     const cheek=mesh(new THREE.BoxGeometry(.43,.32,.16),goldBright,g,[headX-.02,3.12,z+side*.39]);cheek.rotation.y=side*.12;cheek.rotation.z=-.12;
+     mesh(new THREE.SphereGeometry(.105,12,10),eyeMat,g,[headX+.19,3.43,z+side*.405]);
+     mesh(new THREE.SphereGeometry(.052,10,8),pupilMat,g,[headX+.23,3.43,z+side*.46]);
+     const brow=mesh(new THREE.BoxGeometry(.32,.105,.13),ringMat,g,[headX+.13,3.56,z+side*.42]);brow.rotation.z=-.12;
+     mesh(new THREE.SphereGeometry(.045,8,6),darkScale,g,[headX+.78,3.29,z+side*.13]);
+     const hornPath=new THREE.CatmullRomCurve3([new THREE.Vector3(headX-.12,3.58,z+side*.22),new THREE.Vector3(headX-.28,3.91,z+side*.30),new THREE.Vector3(headX-.58,4.02,z+side*.39),new THREE.Vector3(headX-.78,3.94,z+side*.42)]);
+     mesh(new THREE.TubeGeometry(hornPath,16,.085,7,false),guardian?guardianHorn:cream,g);
+     const jawPlate=mesh(new THREE.BoxGeometry(.28,.16,.13),goldBright,g,[headX+.45,2.88,z+side*.24]);jawPlate.rotation.z=.08;
    }
-   const crest=mesh(new THREE.ConeGeometry(.16,.62,5),guardian?guardianGold:goldBright,g,[headX-.43,3.57,z]);crest.rotation.z=-1.05;
-   if(guardian){
-     mesh(new THREE.TorusGeometry(.34,.07,8,24),guardianGold,g,[headX-.08,3.18,z]);
-     const forehead=mesh(new THREE.OctahedronGeometry(.2),guardianGold,g,[headX+.18,3.48,z]);
-     forehead.rotation.z=Math.PI/4;
-   }
+   const crest=mesh(new THREE.ConeGeometry(.13,.42,6),goldBright,g,[headX-.34,3.66,z]);crest.rotation.z=-.9;
+   if(guardian)mesh(new THREE.TorusGeometry(.28,.055,8,20),guardianGold,g,[headX-.02,3.2,z]);
  }
  // Four articulated legs attached at the hips so they can walk.
  g.userData.legs=[];
@@ -433,15 +428,8 @@ function makeDragon(guardian=false){
  for(let i=0;i<headCount;i++){
    const z=guardian?0:(i-1.5)*.58, hx=1.55+(i%2)*.14;
    for(let side of [-1,1]){
-     mesh(new THREE.SphereGeometry(.085,12,10),eyeMat,g,[hx+.2,3.34,z+side*.31]);
-     mesh(new THREE.SphereGeometry(.038,10,8),pupilMat,g,[hx+.23,3.34,z+side*.355]);
-     const brow=mesh(new THREE.BoxGeometry(.24,.075,.12),guardian?guardianHorn:ringMat,g,[hx+.13,3.45,z+side*.32]);brow.rotation.z=.16;
-     mesh(new THREE.SphereGeometry(.055,8,6),darkScale,g,[hx+.57,3.08,z+side*.16]);
-     const tooth=mesh(new THREE.ConeGeometry(.045,.16,6),cream,g,[hx+.48,2.96,z+side*.13]);tooth.rotation.z=Math.PI;
-   }
-   for(let j=0;j<3;j++){
-     const cheekPlate=mesh(new THREE.BoxGeometry(.2,.13,.12),scaleMat,g,[hx-.22-j*.12,3.12-j*.08,z+.39]);cheekPlate.rotation.z=-.25;
-     mesh(new THREE.OctahedronGeometry(.075),ringMat,g,[hx-.38-j*.16,3.62-j*.04,z]);
+     for(let j=0;j<3;j++){const temple=mesh(new THREE.BoxGeometry(.13,.09,.055),scaleMat,g,[hx-.22-j*.11,3.22-j*.055,z+side*.485]);temple.rotation.z=-.18;}
+     const tooth=mesh(new THREE.ConeGeometry(.035,.12,6),cream,g,[hx+.48,2.99,z+side*.22]);tooth.rotation.z=Math.PI;
    }
  }
  // Engraved neck bands and tail armor diamonds.
