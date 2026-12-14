@@ -108,6 +108,85 @@ for(let i=0;i<18;i++){
  shard.rotation.z=(Math.random()-.5)*.25;
 }
 
+ 
+// Extra Crystalized Island architecture: layered towers, bridges, crystal gardens,
+// glowing runes and suspended rock fragments add depth to the final-battle skyline.
+const citadelStone=mat(0x392348,.62,.34,0x291039);
+const citadelTrim=mat(0xb98bd0,.55,.3,0x54266f);
+const crystalPink=mat(0xf45be8,.32,.18,0xc51bcf);
+const crystalBlue=mat(0x43c8df,.38,.2,0x126b91);
+const runeGlow=new THREE.MeshStandardMaterial({color:0xffa5f5,emissive:0xf02cdb,emissiveIntensity:1.15,roughness:.3});
+// Distinct stepped towers with balconies and glowing window bands.
+for(let i=0;i<7;i++){
+ const z=-21+i*7;
+ const x=24.5+(i%2)*2.2;
+ const h=5.5+(i%3)*1.8;
+ mesh(new THREE.BoxGeometry(2.15,h,2.1),citadelStone,crystalBackdrop,[x,h/2-1,z]);
+ mesh(new THREE.BoxGeometry(2.55,.28,2.5),citadelTrim,crystalBackdrop,[x,h-1,z]);
+ mesh(new THREE.ConeGeometry(1.55,2.1,5),citadelStone,crystalBackdrop,[x,h+.05,z]);
+ mesh(new THREE.ConeGeometry(.32,.9,5),crystalPink,crystalBackdrop,[x,h+1.35,z]);
+ for(let level=1.2;level<h-1;level+=1.35){
+  mesh(new THREE.BoxGeometry(2.24,.12,2.22),citadelTrim,crystalBackdrop,[x,level,z]);
+  for(let side of [-1,1]){
+   mesh(new THREE.BoxGeometry(.1,.48,.42),windowMat,crystalBackdrop,[x+1.09,level+.35,z+side*.53]);
+  }
+ }
+ for(let side of [-1,1]){
+  mesh(new THREE.BoxGeometry(.24,h*.72,.28),citadelTrim,crystalBackdrop,[x+side*1.08,h*.36-.55,z+.9]);
+  mesh(new THREE.OctahedronGeometry(.22),crystalPink,crystalBackdrop,[x+side*1.35,2.1,z+1.25]);
+ }
+}
+// Long elevated bridges stitch the dark city blocks together.
+for(let z of [-15,-5,5,15]){
+ mesh(new THREE.BoxGeometry(8.5,.22,.72),citadelTrim,crystalBackdrop,[27.1,4.3,z]);
+ for(let side of [-1,1]){
+  mesh(new THREE.BoxGeometry(8.5,.12,.1),runeGlow,crystalBackdrop,[27.1,4.82,z+side*.31]);
+  for(let post=0;post<9;post++){
+   mesh(new THREE.BoxGeometry(.12,.62,.12),citadelStone,crystalBackdrop,[23.2+post*1.0,4.62,z+side*.31]);
+  }
+ }
+}
+// Crystal clusters grow from stepped plinths around the citadel skyline.
+for(let i=0;i<10;i++){
+ const z=-23+i*5.1,x=19+(i%3)*1.15,baseY=.2+(i%2)*.45;
+ mesh(new THREE.CylinderGeometry(.72,.95,.65,6),citadelStone,crystalBackdrop,[x,baseY,z]);
+ for(let j=0;j<3;j++){
+  const h=1.8+(j%2)*1.15+(i%3)*.25;
+  const shard=mesh(new THREE.ConeGeometry(.34+j*.08,h,5),j%2?crystalBlue:crystalPink,crystalBackdrop,[x+(j-1)*.48,baseY+.35+h/2,z+(j%2-.5)*.35]);
+  shard.rotation.z=(j-1)*.13;
+ }
+}
+// Ornamental rings orbit the floating fortress's central crystal.
+for(let i=0;i<3;i++){
+ const ring=mesh(new THREE.TorusGeometry(3.05+i*.42,.075,8,64),i===1?crystalPink:citadelTrim,crystalBackdrop,[33,17.7,0]);
+ ring.rotation.x=Math.PI/2+(i-1)*.34;
+ ring.rotation.y=(i-1)*.42;
+}
+for(let i=0;i<8;i++){
+ const rune=mesh(new THREE.OctahedronGeometry(.22),runeGlow,crystalBackdrop,[33+Math.cos(i*Math.PI/4)*3.6,17.7+Math.sin(i*Math.PI/4)*1.15,Math.sin(i*Math.PI/4)*3.6]);
+ rune.rotation.set(i*.3,i*.5,i*.2);
+}
+// Floating rock islands and hanging crystal points around the skyline.
+for(let i=0;i<6;i++){
+ const x=18+i*3.5,z=(i%2?1:-1)*(19+(i%3)*2.5),y=10+(i%3)*3;
+ const island=new THREE.Group();island.position.set(x,y,z);crystalBackdrop.add(island);
+ mesh(new THREE.CylinderGeometry(1.45,.72,1.0,7),citadelStone,island,[0,0,0]);
+ mesh(new THREE.ConeGeometry(.72,2.3,7),citadelStone,island,[0,-1.45,0]).rotation.z=Math.PI;
+ mesh(new THREE.CylinderGeometry(1.5,1.5,.16,7),citadelTrim,island,[0,.52,0]);
+ for(let j=0;j<3;j++){
+  const shard=mesh(new THREE.ConeGeometry(.2+j*.07,.9+j*.45,5),j===1?crystalBlue:crystalPink,island,[(j-1)*.55,.95,(j%2-.5)*.45]);
+  shard.rotation.z=(j-1)*.16;
+ }
+}
+// Jagged violet lightning streaks frame the storm behind the city.
+const lightningMat=new THREE.MeshBasicMaterial({color:0xb77aff,transparent:true,opacity:.72});
+for(let i=0;i<5;i++){
+ const x=39+i*2.2,z=-24+i*11;
+ const points=[new THREE.Vector3(x,23,z),new THREE.Vector3(x-.7,21,z+.3),new THREE.Vector3(x+.35,19.8,z+.5),new THREE.Vector3(x-.55,18.1,z+.8),new THREE.Vector3(x-.2,16.9,z+1)];
+ const bolt=new THREE.CatmullRomCurve3(points);
+ mesh(new THREE.TubeGeometry(bolt,18,.045,5,false),lightningMat,crystalBackdrop);
+}
+
 // Whispering Wood environment: enormous old-growth trees, soft green light,
 // mossy roots, hanging vines, glowing life-orbs and a distant tree shrine.
 const guardianForest=new THREE.Group();scene.add(guardianForest);guardianForest.visible=false;
