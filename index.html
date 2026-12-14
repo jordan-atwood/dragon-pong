@@ -817,12 +817,16 @@ function update(){
    if(t.life<=0){scene.remove(t.mesh);t.mesh.geometry.dispose();t.mesh.material.dispose();goldTrail.splice(i,1)}
   }
  const wingTime=performance.now();
- // Swing opposite pairs of legs while Player 1 moves; ease them back to rest when stopped.
- const walking=state==='PLAYING'&&(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].some(k=>keys.has(k)));
- const gait=wingTime*.014;
+ // Visible four-beat gait: swing legs forward/back for W/S and side-to-side for A/D.
+ const forward=state==='PLAYING'&&(keys.has('KeyW')||keys.has('KeyS')||keys.has('ArrowUp')||keys.has('ArrowDown'));
+ const sideways=state==='PLAYING'&&(keys.has('KeyA')||keys.has('KeyD')||keys.has('ArrowLeft')||keys.has('ArrowRight'));
+ const walking=forward||sideways;
+ const gait=wingTime*.012;
  for(const leg of (playerModel.userData.legs||[])){
-   const stride=walking?Math.sin(gait+leg.phase)*.48:0;
-   leg.group.rotation.z=stride;
+   const step=walking?Math.sin(gait+leg.phase)*.78:0;
+   const sideStep=sideways?Math.sin(gait+leg.phase)*.34:0;
+   leg.group.rotation.z=forward?step:step*.35;
+   leg.group.rotation.x=sideStep;
  }
  // Strong, clearly visible wing strokes while airborne; subtle movement while grounded.
  const airborne=playerJump>.015||playerVY!==0;
