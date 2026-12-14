@@ -104,10 +104,12 @@ for(let i=0;i<18;i++){
  const shard=mesh(new THREE.ConeGeometry(.35+Math.random()*.3,h,5),mat(0xff55dc,.35,.18,0xc21c9d),scene,[27,h/2-.4,z]);
  shard.rotation.z=(Math.random()-.5)*.25;
 }
+// Keep the original materials outside makeDragon so its skin-specific variables cannot shadow them.
+const baseDragonGold=gold,baseDragonBright=goldBright,baseDragonCream=cream;
 // Decorative dragon: four necks, four heads, body, legs, wings
 function makeDragon(guardian=false){
  const g=new THREE.Group();
- const baseGold=gold,baseBright=goldBright,baseCream=cream;
+ const baseGold=baseDragonGold,baseBright=baseDragonBright,baseCream=baseDragonCream;
  const gold=guardian?mat(0x42c8d8,.48,.22,0x075c78):baseGold;
  const goldBright=guardian?mat(0xb8f5f2,.42,.2,0x3b9da9):baseBright;
  const cream=guardian?mat(0xf2ffff,.18,.22,0x8acbd4):baseCream;
