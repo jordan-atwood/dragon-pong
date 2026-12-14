@@ -402,6 +402,56 @@ function makeDragon(guardian=false){
  }
  const tip=mesh(new THREE.ConeGeometry(.42,.95,5),goldBright,g,[-4.55,1.22,0]);
  tip.rotation.z=-Math.PI/2;
+ // High-detail finish: layered scales, engraved armor, facial features and claws.
+ const scaleMat=guardian?mat(0x35a957,.38,.28,0x124b25):mat(0xffe08a,.62,.22,0x8c5b12);
+ const darkScale=guardian?guardianDark:mat(0x9b650d,.7,.22,0x593400);
+ const eyeMat=mat(0xfff3b0,.22,.16,0x9c6b13);
+ const pupilMat=mat(0x17131d,.12,.18);
+ // Rows of overlapping scale plates along both flanks.
+ for(let side of [-1,1]){
+   for(let row=0;row<3;row++)for(let col=0;col<7;col++){
+     const x=-1.35+col*.43+(row%2)*.16, y=1.18+row*.28;
+     const sc=mesh(new THREE.SphereGeometry(.19,10,8),col%2?scaleMat:goldBright,g,[x,y,side*(.72+row*.025)],[1,.62,.16]);sc.rotation.z=-.12;
+   }
+   const pauldron=mesh(new THREE.SphereGeometry(.52,16,12),goldBright,g,[.72,1.98,side*.7],[1.05,.78,.42]);
+   const pauldronRing=mesh(new THREE.TorusGeometry(.43,.045,8,24),ringMat,g,[.72,1.98,side*.79]);pauldronRing.rotation.y=Math.PI/2;
+   for(let k=0;k<4;k++)mesh(new THREE.SphereGeometry(.055,8,6),eyeMat,g,[.42+k*.2,2.12,side*.99]);
+   for(let k=0;k<2;k++){
+     const guard=mesh(new THREE.BoxGeometry(.34,.24,.12),goldBright,g,[.98-k*.12,.63-k*.3,side*.78]);guard.rotation.z=-.2;
+     mesh(new THREE.SphereGeometry(.045,8,6),ringMat,g,[.98-k*.12,.66-k*.3,side*.86]);
+   }
+ }
+ // Raised dorsal spines and fine segmented ridge.
+ for(let i=0;i<9;i++){
+   const x=1.02-i*.37;
+   const spine=mesh(new THREE.ConeGeometry(.105,.34+(i%3)*.06,7),guardian?guardianHorn:goldBright,g,[x,2.28,0]);spine.rotation.z=-.28;
+   mesh(new THREE.OctahedronGeometry(.07),ringMat,g,[x,2.08,.02]);
+ }
+ // Detailed faces: paired eyes, brow ridges, nostrils and tiny teeth.
+ for(let i=0;i<headCount;i++){
+   const z=guardian?0:(i-1.5)*.58, hx=1.55+(i%2)*.14;
+   for(let side of [-1,1]){
+     mesh(new THREE.SphereGeometry(.085,12,10),eyeMat,g,[hx+.2,3.34,z+side*.31]);
+     mesh(new THREE.SphereGeometry(.038,10,8),pupilMat,g,[hx+.23,3.34,z+side*.355]);
+     const brow=mesh(new THREE.BoxGeometry(.24,.075,.12),guardian?guardianHorn:ringMat,g,[hx+.13,3.45,z+side*.32]);brow.rotation.z=.16;
+     mesh(new THREE.SphereGeometry(.055,8,6),darkScale,g,[hx+.57,3.08,z+side*.16]);
+     const tooth=mesh(new THREE.ConeGeometry(.045,.16,6),cream,g,[hx+.48,2.96,z+side*.13]);tooth.rotation.z=Math.PI;
+   }
+   for(let j=0;j<3;j++){
+     const cheekPlate=mesh(new THREE.BoxGeometry(.2,.13,.12),scaleMat,g,[hx-.22-j*.12,3.12-j*.08,z+.39]);cheekPlate.rotation.z=-.25;
+     mesh(new THREE.OctahedronGeometry(.075),ringMat,g,[hx-.38-j*.16,3.62-j*.04,z]);
+   }
+ }
+ // Engraved neck bands and tail armor diamonds.
+ for(let i=0;i<headCount;i++){
+   const z=guardian?0:(i-1.5)*.58;
+   for(let y of [2.42,2.72,2.91]){
+     const band=mesh(new THREE.TorusGeometry(.205,.035,8,18),ringMat,g,[1.16+(y-2.42)*.55,y,z]);band.rotation.y=Math.PI/2;
+   }
+ }
+ for(let i=0;i<5;i++){
+   const x=-2.05-i*.43,y=1.57-i*.045,ridge=mesh(new THREE.OctahedronGeometry(.12-i*.009),scaleMat,g,[x,y+.16,0]);ridge.rotation.z=.35;
+ }
  const aura=mesh(new THREE.SphereGeometry(2.8,18,14),new THREE.MeshBasicMaterial({color:0xffc642,transparent:true,opacity:.07,side:THREE.BackSide}),g,[0,1.9,0]);
  aura.scale.set(1.5,.85,1.05);
  return g;
