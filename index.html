@@ -751,216 +751,98 @@ function makeKing(){
 }
 
 function makeUltraDragon(){
- const g=new THREE.Group();g.userData.wings=[];
- const white=mat(0xf1eee2,.3,.3),white2=mat(0xc9c8bd,.38,.28),gold=mat(0xe9b93f,.62,.24),goldLight=mat(0xffd96a,.5,.2),black=mat(0x202329,.78,.24),black2=mat(0x383b3d,.7,.25),green=mat(0x267b3d,.25,.34),greenBright=mat(0x6fbd4d,.22,.3),greenDark=mat(0x164a2b,.3,.35),ivory=mat(0xf0dfb1,.35,.24),red=mat(0xd53c2e,.35,.25);
- // Four-legged dragon body: long armored torso, not a humanoid figure.
- mesh(new THREE.SphereGeometry(1,24,18),black,g,[-.12,1.55,0],[1.75,.78,.88]);
- mesh(new THREE.SphereGeometry(.88,20,16),white,g,[.05,1.75,0],[1.55,.72,.91]);
- mesh(new THREE.BoxGeometry(1.9,.38,1.48),gold,g,[-.12,2.18,0]);
- mesh(new THREE.BoxGeometry(1.35,.18,1.12),white2,g,[.05,2.39,0]);
- // Layered gold shoulder and flank armor.
+ const g=new THREE.Group();g.userData.wings=[];g.userData.legs=[];
+ const gold=mat(0xe6a91d,.72,.23,0x593000),goldLight=mat(0xffd34e,.68,.2,0x805000),goldPale=mat(0xffe28a,.55,.24,0x62400a),goldDark=mat(0x9b6410,.72,.28),joint=mat(0x49321b,.62,.3),ivory=mat(0xffedbd,.32,.28),eye=mat(0xfff4c4,.25,.18,0x8d5200),black=mat(0x211b18,.35,.3);
+ const elements=[mat(0xf04a2d,.42,.24,0x751500),mat(0x52b8ed,.42,.22,0x145b9b),mat(0x79b94c,.4,.25,0x315b16),mat(0xf1e6d2,.38,.24,0x75664d)];
+ // Broad golden torso with overlapping armor panels and a plated chest.
+ mesh(new THREE.SphereGeometry(1,28,20),gold,g,[-.12,1.55,0],[1.9,.82,.94]);
+ mesh(new THREE.SphereGeometry(.82,24,18),goldPale,g,[.35,1.72,0],[1.35,.7,.91]);
+ mesh(new THREE.BoxGeometry(2.15,.42,1.55),goldLight,g,[-.12,2.05,0]);
+ mesh(new THREE.BoxGeometry(1.5,.2,1.22),goldPale,g,[.05,2.31,0]);
  for(let side of [-1,1]){
-  mesh(new THREE.SphereGeometry(.48,14,12),gold,g,[.92,1.92,side*.68],[1.1,.75,.58]);
-  mesh(new THREE.BoxGeometry(.68,.32,.18),goldLight,g,[.65,2.17,side*.77]).rotation.z=-.22;
-  for(let j=0;j<3;j++){
-   const scale=mesh(new THREE.BoxGeometry(.48,.2,.12),white2,g,[-.55-j*.42,1.95,side*.78]);scale.rotation.z=-.18;
+  const chest=mesh(new THREE.SphereGeometry(.53,16,12),goldLight,g,[.95,1.82,side*.66],[1,.78,.62]);
+  const shoulder=mesh(new THREE.TorusGeometry(.43,.105,10,24),goldPale,g,[.82,2.02,side*.76]);shoulder.rotation.y=Math.PI/2;
+  for(let i=0;i<4;i++){
+   const plate=mesh(new THREE.BoxGeometry(.52,.23,.12),i%2?goldPale:goldLight,g,[-.82+i*.43,1.88,side*.82]);plate.rotation.z=-.12;
   }
+  const flank=mesh(new THREE.SphereGeometry(.48,12,10),gold,g,[-.9,1.43,side*.72],[1.1,.75,.48]);
+  mesh(new THREE.OctahedronGeometry(.16),goldPale,g,[.72,2.34,side*.18]);
  }
- // Four sturdy articulated legs with black joints, white armor and gold cuffs.
- g.userData.legs=[];
- for(const x of [-1.05,1.05])for(const side of [-1,1]){
-  const z=side*.62,leg=new THREE.Group();leg.position.set(x,1.15,z);g.add(leg);
-  mesh(new THREE.SphereGeometry(.32,14,12),black,leg,[0,0,0],[.95,1.15,.95]);
-  const shin=mesh(new THREE.CylinderGeometry(.2,.25,.68,10),black2,leg,[x>0?.08:-.08,-.43,0]);shin.rotation.z=x*.08;
-  mesh(new THREE.BoxGeometry(.48,.48,.5),white,leg,[x>0?.12:-.12,-.72,0]);
-  mesh(new THREE.BoxGeometry(.5,.16,.53),gold,leg,[x>0?.12:-.12,-.95,0]);
-  mesh(new THREE.SphereGeometry(.23,12,10),black,leg,[x>0?.2:-.2,-.99,.04]);
+ // Four strong legs with layered golden greaves, claws and dark mechanical joints.
+ for(const x of [-1.12,1.08])for(const side of [-1,1]){
+  const leg=new THREE.Group();leg.position.set(x,1.18,side*.66);g.add(leg);
+  mesh(new THREE.SphereGeometry(.3,14,12),joint,leg,[0,0,0],[1,1.15,1]);
+  const upper=mesh(new THREE.CylinderGeometry(.24,.31,.66,10),gold,leg,[0,-.32,0]);upper.rotation.z=x*.08;
+  mesh(new THREE.BoxGeometry(.5,.46,.48),goldLight,leg,[x>0?.08:-.08,-.68,0]);
+  mesh(new THREE.BoxGeometry(.53,.16,.52),goldPale,leg,[x>0?.12:-.12,-.91,0]);
+  mesh(new THREE.TorusGeometry(.23,.07,8,16),goldDark,leg,[0,-.43,0]);
   for(let toe=-1;toe<=1;toe++){
-   const claw=mesh(new THREE.ConeGeometry(.075,.24,7),ivory,leg,[x>0?.35:-.35,-1.03,toe*.14]);
-   claw.rotation.z=-Math.PI/2;
+   const claw=mesh(new THREE.ConeGeometry(.085,.27,7),ivory,leg,[x>0?.32:-.32,-.98,toe*.15]);claw.rotation.z=-Math.PI/2;
   }
   g.userData.legs.push({group:leg,phase:(x>0?0:Math.PI)+(side>0?Math.PI:0)});
  }
- // Four long golden necks and distinct dragon heads grouped at the front.
- const headColors=[0xff9b28,0x4798d5,0x72b94e,0xf0e5c9];
+ // Four separate golden necks and recognizable elemental heads.
+ const headColors=[0xf04a2d,0x52b8ed,0x79b94c,0xf1e6d2];
  for(let i=0;i<4;i++){
-  const z=(i-1.5)*.43;
-  const neck=mesh(new THREE.CylinderGeometry(.2,.31,1.28,12),gold,g,[1.38,2.55,z]);neck.rotation.z=-.48;
-  mesh(new THREE.SphereGeometry(.29,14,12),white,g,[1.76,2.95,z],[1.12,.95,.9]);
-  mesh(new THREE.SphereGeometry(.31,16,12),gold,g,[2.0,3.16,z],[1.16,.88,.9]);
-  mesh(new THREE.BoxGeometry(.52,.18,.34),goldLight,g,[2.24,2.98,z]);
-  mesh(new THREE.BoxGeometry(.42,.12,.32),white2,g,[2.25,2.86,z]);
-  mesh(new THREE.BoxGeometry(.3,.1,.28),red,g,[2.3,2.91,z+.015]);
-  mesh(new THREE.SphereGeometry(.07,10,8),red,g,[2.05,3.22,z+.27]);
-  mesh(new THREE.SphereGeometry(.035,8,6),black,g,[2.08,3.22,z+.3]);
-  mesh(new THREE.OctahedronGeometry(.13),mat(headColors[i],.4,.24),g,[1.91,3.43,z]);
+  const z=(i-1.5)*.5;
+  const neck=mesh(new THREE.CylinderGeometry(.22,.34,1.52,12),gold,g,[1.28,2.62,z]);neck.rotation.z=-.48;
+  for(let band=0;band<3;band++){
+   const collar=mesh(new THREE.TorusGeometry(.245+band*.018,.055,8,18),goldPale,g,[1.0+band*.25,2.18+band*.27,z]);collar.rotation.y=Math.PI/2;
+  }
+  const skull=mesh(new THREE.BoxGeometry(.72,.55,.54),goldLight,g,[1.92,3.31,z]);skull.rotation.z=-.08;
+  mesh(new THREE.SphereGeometry(.3,14,12),gold,g,[2.04,3.38,z],[1.12,.9,.92]);
+  const muzzle=mesh(new THREE.BoxGeometry(.68,.28,.42),goldPale,g,[2.38,3.17,z]);muzzle.rotation.z=-.06;
+  mesh(new THREE.BoxGeometry(.58,.13,.43),goldDark,g,[2.38,3.0,z]);
+  mesh(new THREE.BoxGeometry(.53,.1,.4),goldLight,g,[2.38,3.055,z]);
   for(let side of [-1,1]){
-   const horn=mesh(new THREE.ConeGeometry(.095,.48,7),ivory,g,[1.83,3.48,z+side*.2]);horn.rotation.z=-.5;horn.rotation.x=side*.25;
-   const cheek=mesh(new THREE.ConeGeometry(.11,.34,6),goldLight,g,[1.85,2.98,z+side*.23]);cheek.rotation.z=.7;
+   mesh(new THREE.SphereGeometry(.09,10,8),eye,g,[2.12,3.43,z+side*.245]);
+   mesh(new THREE.SphereGeometry(.04,8,6),black,g,[2.15,3.43,z+side*.28]);
+   const horn=mesh(new THREE.ConeGeometry(.12,.56,7),goldPale,g,[1.86,3.72,z+side*.2]);horn.rotation.z=-.48;horn.rotation.x=side*.22;
+   const cheek=mesh(new THREE.ConeGeometry(.13,.38,7),goldLight,g,[1.92,3.12,z+side*.25]);cheek.rotation.z=.72;
+   mesh(new THREE.SphereGeometry(.045,8,6),black,g,[2.64,3.21,z+side*.12]);
+  }
+  // Distinct colored elemental crest on each head.
+  const crest=mesh(new THREE.OctahedronGeometry(.19),elements[i],g,[1.98,3.77,z]);crest.scale.set(1.15,.75,.8);
+  mesh(new THREE.BoxGeometry(.22,.09,.12),goldPale,g,[2.12,3.55,z]);
+ }
+ // Long articulated gold tail with overlapping dorsal blades and a broad spear-shaped tip.
+ for(let i=0;i<11;i++){
+  const t=i/10,x=-1.2-i*.34,y=1.48-i*.065,z=Math.sin(t*2)*.12;
+  const radius=.31-i*.019;
+  const seg=mesh(new THREE.SphereGeometry(radius,12,10),i%2?goldLight:gold,g,[x,y,z],[1.42,.78,.82]);seg.rotation.z=-.1-i*.018;
+  if(i<9){
+   const ridge=mesh(new THREE.ConeGeometry(.12,.38,6),goldPale,g,[x-.06,y+.2,z]);ridge.rotation.z=-Math.PI/2;
+   const sidePlate=mesh(new THREE.BoxGeometry(.28,.1,.34),goldDark,g,[x-.13,y-.02,.2]);sidePlate.rotation.z=-.12;
   }
  }
- // Long, flexible green tail sweeping behind the body.
- for(let i=0;i<9;i++){
-  const t=i/8,x=-1.15-i*.36,y=1.5-i*.075,z=Math.sin(t*1.8)*.16;
-  const seg=mesh(new THREE.SphereGeometry(.31-i*.023,12,10),i%2?green:greenBright,g,[x,y,z],[1.35,.78,.78]);
-  seg.rotation.z=-.12-i*.025;
-  if(i<6){const plate=mesh(new THREE.ConeGeometry(.12,.32,5),greenDark,g,[x-.08,y+.19,z]);plate.rotation.z=-Math.PI/2;}
- }
- const tailTip=mesh(new THREE.ConeGeometry(.22,.68,6),greenDark,g,[-4.35,.82,.02]);tailTip.rotation.z=-Math.PI/2;
- // Huge green patterned wings, supported by dark articulated spars and gold tips.
+ const tailBlade=mesh(new THREE.ConeGeometry(.34,.95,6),goldLight,g,[-5.05,.78,0]);tailBlade.rotation.z=-Math.PI/2;
+ mesh(new THREE.BoxGeometry(.48,.16,.22),goldPale,g,[-4.72,.78,0]);
+ // Wide golden wings that fan into three long blade-like feathers on each side.
  for(const side of [-1,1]){
-  const wing=new THREE.Group();wing.position.set(-.18,2.12,side*.62);g.add(wing);g.userData.wings.push({group:wing,side});
-  const shape=new THREE.Shape();shape.moveTo(0,0);shape.quadraticCurveTo(-.45,1.05,-.58,2.25);shape.lineTo(-1.05,1.82);shape.lineTo(-1.32,2.72);shape.lineTo(-1.72,2.02);shape.lineTo(-2.12,2.35);shape.lineTo(-2.36,1.2);shape.quadraticCurveTo(-2.12,.28,-1.2,-.24);shape.quadraticCurveTo(-.45,-.22,0,0);
-  const panelMat=new THREE.MeshStandardMaterial({color:0x287c3c,roughness:.58,side:THREE.DoubleSide});
-  const panel=mesh(new THREE.ShapeGeometry(shape,14),panelMat,wing);panel.rotation.x=side*Math.PI/2;
-  const ribs=[[0,0,-.58,2.25],[-.02,0,-1.32,2.72],[-.03,0,-2.12,2.35],[-.03,0,-2.36,1.2],[-.03,0,-1.2,-.24]];
-  for(let j=0;j<ribs.length;j++){
-   const [x,y,tx,ty]=ribs[j],dx=tx-x,dy=ty-y,len=Math.hypot(dx,dy);
-   const rib=mesh(new THREE.CylinderGeometry(.045,.075,len,8),black,wing,[(x+tx)/2,(y+ty)/2,side*.035]);rib.rotation.z=-Math.atan2(dx,dy);
-   const tip=mesh(new THREE.ConeGeometry(.09,.28,6),gold,wing,[tx,ty,side*.04]);tip.rotation.z=-Math.atan2(dx,dy);
-  }
-  // Repeating bright-green flame/scale motifs across each wing panel.
-  for(let row=0;row<3;row++)for(let col=0;col<3-row;col++){
-   const x=-.65-row*.42-col*.2,y=.48+row*.48+col*.17;
-   const mark=mesh(new THREE.ConeGeometry(.13,.32,5),greenBright,wing,[x,y,side*.055]);mark.rotation.z=.55;
-   const dot=mesh(new THREE.SphereGeometry(.065,8,6),goldLight,wing,[x-.1,y+.11,side*.06]);
-  }
-  const leading=mesh(new THREE.CylinderGeometry(.07,.1,2.55,8),black,wing,[-.3,1.28,side*.045]);leading.rotation.z=-.22;
-  const goldEdge=mesh(new THREE.CylinderGeometry(.045,.065,2.3,8),gold,wing,[-.34,1.24,side*.065]);goldEdge.rotation.z=-.22;
-  // Give the Ultra Dragon extra-large wings as well.
-  wing.scale.setScalar(1.4);
- }
- // Small dorsal gold spikes and a raised chest crest complete the brick-built look.
- for(let i=0;i<5;i++){
-  const spike=mesh(new THREE.ConeGeometry(.13,.38,6),gold,g,[-.8+i*.48,2.27,0]);spike.rotation.z=-.25;
- }
- mesh(new THREE.OctahedronGeometry(.24),goldLight,g,[1.18,2.08,.02]);
- return g;
-}
-function makeArcDragon(){
- const g=new THREE.Group();
- // The Arc Dragon of Life: leafy green wings, warm wood-brown body armor,
- // tan underside, branching horns and a small saddle.
- const green=mat(0x4c8b35,.22,.42,0x1c3d13);
- const bright=mat(0x80b943,.16,.4,0x304d13);
- const darkGreen=mat(0x244d2b,.3,.38,0x0d2815);
- const leafEdge=mat(0x9bc95a,.22,.36,0x294719);
- const bark=mat(0x75472c,.48,.36,0x29160d);
- const barkLight=mat(0x9b6840,.38,.34,0x392012);
- const tan=mat(0xc6a77b,.3,.52);
- const cream=mat(0xe4d2a8,.22,.48);
- const gold=mat(0xd6ad4e,.58,.28,0x48300b);
- const life=mat(0x9dff65,.2,.2,0x49a92b);
- const horn=mat(0xdbc99b,.36,.32);
- const membrane=new THREE.MeshStandardMaterial({color:0x65a83c,roughness:.7,metalness:.05,side:THREE.DoubleSide});
- const membraneLight=new THREE.MeshStandardMaterial({color:0xa4cf5a,roughness:.65,metalness:.04,transparent:true,opacity:.82,side:THREE.DoubleSide});
- g.userData.wings=[];
- // Muscular, elongated body with brown segmented back plates.
- mesh(new THREE.SphereGeometry(1,26,18),green,g,[-.15,1.42,0],[2.0,.82,.86]);
- mesh(new THREE.SphereGeometry(.9,20,16),bark,g,[-.5,1.62,0],[1.15,.68,.9]);
- mesh(new THREE.SphereGeometry(.8,20,16),bright,g,[.62,1.72,0],[1.15,.56,.78]);
- // Warm tan belly plates run from the chest toward the tail.
- for(let i=0;i<6;i++){
-  const plate=mesh(new THREE.SphereGeometry(.38,12,10),i%2?cream:tan,g,[1.0-i*.48,1.13,.02],[.58,.2,.65]);
-  plate.rotation.z=-.12;
- }
- // Four stout legs, brown joints, green armor and ivory claws.
- for(let x of [-1.18,1.12])for(let side of [-1,1]){
-  const z=side*.57;
-  const upper=mesh(new THREE.CylinderGeometry(.25,.34,.82,12),bark,g,[x,.82,z]);
-  upper.rotation.z=x*.07;
-  mesh(new THREE.SphereGeometry(.31,14,12),green,g,[x+.08,.44,z],[.95,1,.92]);
-  mesh(new THREE.BoxGeometry(.43,.3,.5),barkLight,g,[x+.02,.53,z+side*.12]);
-  mesh(new THREE.SphereGeometry(.25,12,10),tan,g,[x+.18,.17,z],[1,.5,1]);
-  for(let toe=-1;toe<=1;toe++){
-   const claw=mesh(new THREE.ConeGeometry(.085,.29,7),horn,g,[x+.36,.12,z+toe*.14]);
-   claw.rotation.z=-Math.PI/2;
-  }
- }
- // Tall arched neck, broad head, articulated lower jaw and leafy cheek frills.
- const neck=mesh(new THREE.CylinderGeometry(.34,.56,1.85,16),green,g,[1.28,2.35,0]);
- neck.rotation.z=-.34;
- mesh(new THREE.SphereGeometry(.48,18,14),barkLight,g,[1.83,3.03,0],[1.2,.82,.8]);
- mesh(new THREE.SphereGeometry(.38,18,14),bright,g,[2.02,3.12,0],[1.12,.72,.78]);
- mesh(new THREE.BoxGeometry(.82,.25,.62),green,g,[2.31,2.88,0]);
- mesh(new THREE.BoxGeometry(.66,.16,.57),tan,g,[2.34,2.73,0]);
- mesh(new THREE.BoxGeometry(.55,.1,.5),cream,g,[2.42,2.68,0]);
- for(let side of [-1,1]){
-  mesh(new THREE.SphereGeometry(.085,12,10),life,g,[2.18,3.2,side*.36]);
-  mesh(new THREE.SphereGeometry(.038,8,8),darkGreen,g,[2.21,3.2,side*.395]);
-  // Two tall, backward-curving branch horns on either side of the skull.
-  const hornBase=mesh(new THREE.CylinderGeometry(.095,.15,.48,8),bark,g,[1.65,3.48,side*.3]);
-  hornBase.rotation.z=-.32;
-  const hornMid=mesh(new THREE.CylinderGeometry(.065,.105,.55,8),horn,g,[1.47,3.83,side*.39]);
-  hornMid.rotation.z=-.48;hornMid.rotation.x=side*.2;
-  const hornTip=mesh(new THREE.ConeGeometry(.095,.58,7),horn,g,[1.25,4.28,side*.46]);
-  hornTip.rotation.z=-.52;hornTip.rotation.x=side*.24;
-  // Layered leaf-shaped cheek fins.
-  for(let j=0;j<2;j++){
-   const fin=mesh(new THREE.ConeGeometry(.19,.62,5),leafEdge,g,[1.7-j*.2,2.92-j*.2,side*(.52+j*.08)]);
-   fin.rotation.z=.7;fin.rotation.x=side*.65;
-  }
- }
- // Crown of green leaf spines along the head and nape.
- for(let i=0;i<5;i++){
-  const crest=mesh(new THREE.ConeGeometry(.15,.55,5),i%2?bright:leafEdge,g,[1.55-i*.34,3.42-i*.12,0]);
-  crest.rotation.z=-.72;
- }
- const browGem=mesh(new THREE.OctahedronGeometry(.16),life,g,[2.15,3.48,0]);
- // Broad saddle and harness on the dragon's back.
- mesh(new THREE.BoxGeometry(1.0,.18,.78),barkLight,g,[-.15,2.16,0]);
- mesh(new THREE.BoxGeometry(.62,.34,.7),tan,g,[-.12,2.36,0]);
- for(let side of [-1,1]){
-  mesh(new THREE.TorusGeometry(.36,.055,8,20),gold,g,[-.12,2.23,side*.35]).rotation.x=Math.PI/2;
-  mesh(new THREE.BoxGeometry(.14,.48,.12),bark,g,[-.78,1.75,side*.68]);
- }
- // Wide leaf-like wings with visible branching ribs and translucent panels.
- for(let side of [-1,1]){
-  const root=new THREE.Group();root.position.set(-.58,2.02,side*.48);g.add(root);
-  const shape=new THREE.Shape();
-  shape.moveTo(0,0);
-  shape.quadraticCurveTo(-.35,.95,-.62,2.05);
-  shape.lineTo(-1.12,1.48);
-  shape.quadraticCurveTo(-1.02,2.05,-1.38,2.48);
-  shape.lineTo(-1.86,1.55);
-  shape.quadraticCurveTo(-1.82,1.98,-2.12,2.13);
-  shape.quadraticCurveTo(-2.38,1.05,-1.78,.25);
-  shape.quadraticCurveTo(-.95,-.2,0,0);
-  const panel=mesh(new THREE.ShapeGeometry(shape,12),membrane,root,[0,0,0]);
-  panel.rotation.x=side*Math.PI/2;
-  const panel2=mesh(new THREE.ShapeGeometry(shape,12),membraneLight,root,[-.015,0,side*.012]);
-  panel2.rotation.x=side*Math.PI/2;
-  // Main woody wing strut and branching veins.
-  const rib=mesh(new THREE.CylinderGeometry(.055,.095,2.65,8),barkLight,root,[-.92,1.08,side*.035]);
-  rib.rotation.z=-.38;
-  for(let j=0;j<4;j++){
-   const vein=mesh(new THREE.CylinderGeometry(.025,.045,1.35,6),leafEdge,root,[-.55-j*.28,.62+j*.25,side*.045]);
-   vein.rotation.z=.45-j*.14;
-  }
+  const wing=new THREE.Group();wing.position.set(-.28,2.05,side*.72);g.add(wing);g.userData.wings.push({group:wing,side});
+  const root=mesh(new THREE.SphereGeometry(.34,14,10),goldDark,wing,[0,0,0],[1,.8,1.2]);
+  const fanAngles=[-.58,0,.58];
   for(let j=0;j<3;j++){
-   const spot=mesh(new THREE.SphereGeometry(.12,8,6),bright,root,[-.7-j*.45,1.25+j*.2,side*.06],[1,.45,.16]);
+   const angle=fanAngles[j],length=j===1?2.9:2.55;
+   const blade=new THREE.Group();blade.rotation.z=angle;wing.add(blade);
+   const bladeShape=new THREE.Shape();bladeShape.moveTo(0,0);bladeShape.quadraticCurveTo(-.38,.55,-.22,length*.72);bladeShape.lineTo(0,length);bladeShape.lineTo(.24,length*.72);bladeShape.quadraticCurveTo(.36,.48,0,0);
+   const bladeMesh=mesh(new THREE.ShapeGeometry(bladeShape,12),goldLight,blade,[0,0,side*.035]);bladeMesh.rotation.x=side*Math.PI/2;
+   const spine=mesh(new THREE.CylinderGeometry(.075,.12,length,9),goldPale,blade,[0,length/2,side*.075]);spine.rotation.z=0;
+   const edge=mesh(new THREE.CylinderGeometry(.035,.055,length*.78,8),goldDark,blade,[.19,length*.48,side*.08]);edge.rotation.z=.05;
+   mesh(new THREE.OctahedronGeometry(.13),goldPale,blade,[0,length*.92,side*.09]);
   }
-  g.userData.wings.push({group:root,side});
+  const hinge=mesh(new THREE.TorusGeometry(.3,.095,10,20),goldPale,wing,[0,0,side*.13]);hinge.rotation.y=Math.PI/2;
+  for(let k=0;k<4;k++){
+   const rivet=mesh(new THREE.SphereGeometry(.07,8,6),goldPale,wing,[-.18-k*.14,.12+k*.17,side*.16]);
+  }
+  wing.scale.setScalar(1.35);
  }
- // Long tapering tail with alternating green and bark-like segments and leaf fin.
- let previous=new THREE.Vector3(-1.7,1.48,0);
- for(let i=0;i<8;i++){
-  const next=new THREE.Vector3(-2.02-i*.37,1.37-i*.045,0);
-  const segment=mesh(new THREE.CylinderGeometry(.18-i*.015,.22-i*.015,previous.distanceTo(next),10),i%2?green:barkLight,g,previous.clone().add(next).multiplyScalar(.5).toArray());
-  segment.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),next.clone().sub(previous).normalize());
-  previous=next;
+ // Raised back armor, circular gold fittings and a central crest.
+ for(let i=0;i<7;i++){
+  const spike=mesh(new THREE.ConeGeometry(.14,.44,6),goldPale,g,[-1.35+i*.43,2.26,0]);spike.rotation.z=-.3;
+  const medallion=mesh(new THREE.TorusGeometry(.22,.055,8,20),goldLight,g,[-1.1+i*.38,1.68,.94]);medallion.rotation.y=Math.PI/2;
  }
- const tailLeaf=mesh(new THREE.ConeGeometry(.42,1.2,5),bright,g,[-4.95,1.0,0]);
- tailLeaf.rotation.z=-Math.PI/2;
- for(let side of [-1,1]){
-  const leaf=mesh(new THREE.SphereGeometry(.34,10,8),leafEdge,g,[-4.72,1.13,side*.22],[1.1,.28,.58]);
-  leaf.rotation.y=side*.35;
- }
- // Small leafy dorsal plates from shoulders down to the tail.
- for(let i=0;i<8;i++){
-  const spike=mesh(new THREE.ConeGeometry(.15,.52,5),i%2?bright:leafEdge,g,[-1.38+i*.38,2.0,0]);
-  spike.rotation.z=-.42;
- }
+ mesh(new THREE.OctahedronGeometry(.28),goldLight,g,[1.13,2.26,0]);
  return g;
 }
 let guardianOwned=false,guardianEquipped=false,ultraOwned=false,ultraEquipped=false;try{guardianOwned=localStorage.getItem('guardianDragonOwned')==='true';ultraOwned=localStorage.getItem('ultraDragonOwned')==='true';const savedDragonSkin=localStorage.getItem('dragonSkin');guardianEquipped=guardianOwned&&savedDragonSkin==='guardian';ultraEquipped=savedDragonSkin==='ultra'||(!savedDragonSkin&&!guardianEquipped);if(ultraEquipped)ultraOwned=true;}catch(e){ultraEquipped=true;ultraOwned=true;}
