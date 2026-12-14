@@ -70,7 +70,7 @@
 
   <h1>DRAGON VOLLEYBALL</h1>
   <div class="controls">
-    Move your dragon: <span>W / S</span> or <span>Up / Down</span> to move vertically, <span>A / D</span> or <span>Left / Right</span> to move forward/backward, or <span>Mouse</span> &nbsp;|&nbsp; First to <span>7</span> Wins
+    Hold <span>SPACE</span> as your dragon hits the ball to launch it at double speed. &nbsp;|&nbsp; Move your dragon: <span>W / S</span> or <span>Up / Down</span> to move vertically, <span>A / D</span> or <span>Left / Right</span> to move forward/backward, or <span>Mouse</span> &nbsp;|&nbsp; First to <span>7</span> Wins
   </div>
   <div class="toolbar">
     <label for="difficulty">Difficulty:</label>
@@ -143,6 +143,8 @@
     dy: 0
   };
 
+  let spaceHeld = false;
+
   const keys = {
     ArrowUp: false,
     ArrowDown: false,
@@ -186,6 +188,7 @@
 
   // Keyboard Listeners
   window.addEventListener('keydown', (e) => {
+    if (e.code === 'Space') spaceHeld = true;
     if (e.key in keys) {
       keys[e.key] = true;
       if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(e.key)) {
@@ -198,6 +201,7 @@
   });
 
   window.addEventListener('keyup', (e) => {
+    if (e.code === 'Space') spaceHeld = false;
     if (e.key in keys) {
       keys[e.key] = false;
     }
@@ -411,6 +415,8 @@
         blastPinkCrystals(computer.x - 3, ball.y, -1);
       }
       ball.speed = Math.min(ball.speed + 0.12, 10);
+      // Holding Space when the player dragon hits doubles this shot's speed.
+      if (activePaddle === player && spaceHeld) ball.speed *= 2;
       ball.dx = direction * ball.speed * (0.72 + Math.abs(hitOffset) * 0.12);
       ball.dy = -7.2 - hitOffset * 3.4;
       if (activePaddle === player) {
