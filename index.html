@@ -54,6 +54,7 @@ for(let i=0;i<12;i++){let a=i*Math.PI/6,r=19;const crystal=mesh(new THREE.ConeGe
 // Decorative dragon: four necks, four heads, body, legs, wings
 function makeDragon(){
  const g=new THREE.Group();
+ g.userData.wings=[];
  // Long, armored golden body with layered plates and circular side details.
  mesh(new THREE.SphereGeometry(1,28,20),gold,g,[0,1.48,0],[1.95,.78,.82]);
  mesh(new THREE.SphereGeometry(.78,24,18),goldBright,g,[-.05,2.02,0],[1.05,.42,.72]);
@@ -100,17 +101,20 @@ function makeDragon(){
      toe.rotation.z=-Math.PI/2;
    }
  }
- // Large wings: each unfolds into three distinct blade-like golden feathers.
+ // Articulated wings: each side is attached to a shoulder pivot so it can flap.
  for(let side of [-1,1]){
-   const wingRoot=mesh(new THREE.SphereGeometry(.42,16,12),goldBright,g,[-.72,2.15,side*.62],[.9,.8,.55]);
+   const wing=new THREE.Group();
+   wing.position.set(-.72,2.15,side*.62);
+   g.add(wing);g.userData.wings.push({group:wing,side});
+   mesh(new THREE.SphereGeometry(.42,16,12),goldBright,wing,[0,0,0],[.9,.8,.55]);
    for(let blade=0;blade<3;blade++){
-     const feather=mesh(new THREE.ConeGeometry(.38,2.5-blade*.22,5),goldBright,g,[-.95-blade*.2,2.7+blade*.12,side*(1.05+blade*.42)]);
+     const feather=mesh(new THREE.ConeGeometry(.38,2.5-blade*.22,5),goldBright,wing,[-.23-blade*.2,.55+blade*.12,side*(.43+blade*.42)]);
      feather.rotation.x=side*.16;
      feather.rotation.z=-.18+blade*.12;
-     const ridge=mesh(new THREE.ConeGeometry(.11,1.9-blade*.15,5),cream,g,[-.92-blade*.2,2.82+blade*.12,side*(1.12+blade*.42)]);
+     const ridge=mesh(new THREE.ConeGeometry(.11,1.9-blade*.15,5),cream,wing,[-.2-blade*.2,.67+blade*.12,side*(.5+blade*.42)]);
      ridge.rotation.x=side*.16;ridge.rotation.z=-.18+blade*.12;
    }
-   const membrane=mesh(new THREE.OctahedronGeometry(1),gold,g,[-.9,2.35,side*1.05],[.35,.9,1.35]);
+   const membrane=mesh(new THREE.OctahedronGeometry(1),gold,wing,[-.18,.2,side*.43],[.35,.9,1.35]);
    membrane.rotation.x=side*.2;
  }
  // Long articulated tail with overlapping golden segments and a broad blade tip.
@@ -206,7 +210,10 @@ function update(){
   if(sphere.position.x>18||sphere.position.x< -18){ballV.x*=-.8;sphere.position.x=clamp(sphere.position.x,-18,18)}
  }
  for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.position.add(p.userData.v);p.userData.v.y-=.006;p.userData.life--;p.scale.multiplyScalar(.97);if(p.userData.life<=0){scene.remove(p);p.geometry.dispose();particles.splice(i,1)}}
- playerModel.rotation.z=Math.sin(performance.now()*.003)*.025;cpuModel.rotation.z=Math.sin(performance.now()*.002)*.018;
+ const wingTime=performance.now();
+ const flap=playerJump>0 ? .18+Math.sin(wingTime*.025)*.78 : .035+Math.sin(wingTime*.003)*.018;
+ for(const wing of playerModel.userData.wings) wing.group.rotation.x=wing.side*flap;
+ playerModel.rotation.z=Math.sin(wingTime*.003)*.025;cpuModel.rotation.z=Math.sin(wingTime*.002)*.018;
  sphere.rotation.x+=.025;sphere.rotation.z+=.018;ballGlow.position.copy(sphere.position);shadowBall.position.set(sphere.position.x,.015,sphere.position.z);shadowBall.scale.setScalar(clamp(1.2-sphere.position.y*.07,.35,1.2));
 }
 function resize(){const w=host.clientWidth,h=host.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
