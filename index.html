@@ -70,7 +70,7 @@
 
   <h1>DRAGON VOLLEYBALL</h1>
   <div class="controls">
-    Move your dragon: <span>W / S</span> or <span>Up / Down Arrows</span> or <span>Mouse</span> &nbsp;|&nbsp; Keep the ball off your side! &nbsp;|&nbsp; First to <span>7</span> Wins
+    Move your dragon: <span>W / S</span> or <span>Up / Down</span> to move vertically, <span>A / D</span> or <span>Left / Right</span> to move forward/backward, or <span>Mouse</span> &nbsp;|&nbsp; First to <span>7</span> Wins
   </div>
   <div class="toolbar">
     <label for="difficulty">Difficulty:</label>
@@ -146,10 +146,16 @@
   const keys = {
     ArrowUp: false,
     ArrowDown: false,
+    ArrowLeft: false,
+    ArrowRight: false,
     w: false,
     s: false,
+    a: false,
+    d: false,
     W: false,
-    S: false
+    S: false,
+    A: false,
+    D: false
   };
 
   function applyDifficulty() {
@@ -182,7 +188,7 @@
   window.addEventListener('keydown', (e) => {
     if (e.key in keys) {
       keys[e.key] = true;
-      if (['ArrowUp', 'ArrowDown', ' '].includes(e.key)) {
+      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(e.key)) {
         e.preventDefault();
       }
     }
@@ -202,9 +208,12 @@
     if (gameState !== 'PLAYING') return;
     const rect = canvas.getBoundingClientRect();
     const scaleY = canvas.height / rect.height;
+    const scaleX = canvas.width / rect.width;
+    const mouseX = (e.clientX - rect.left) * scaleX;
     const mouseY = (e.clientY - rect.top) * scaleY;
+    player.x = mouseX - player.width / 2;
     player.y = mouseY - player.height / 2;
-    clampPaddle(player);
+    clampPlayer();
   });
 
   canvas.addEventListener('click', () => {
@@ -227,6 +236,14 @@
     if (paddle.y + paddle.height > canvas.height) {
       paddle.y = canvas.height - paddle.height;
     }
+  }
+
+  // Player 1 can move around their own half of the court, but cannot cross the net.
+  function clampPlayer() {
+    const minX = 8;
+    const maxX = canvas.width / 2 - player.width - 12;
+    player.x = Math.max(minX, Math.min(maxX, player.x));
+    clampPaddle(player);
   }
 
   function checkCollision(b, p) {
@@ -340,14 +357,12 @@
     updateElementalEffects();
     if (gameState !== 'PLAYING') return;
 
-    // Player keyboard movement
-    if (keys.ArrowUp || keys.w || keys.W) {
-      player.y -= player.speed;
-    }
-    if (keys.ArrowDown || keys.s || keys.S) {
-      player.y += player.speed;
-    }
-    clampPaddle(player);
+    // Player movement: vertical controls plus forward/backward along the court.
+    if (keys.ArrowUp || keys.w || keys.W) player.y -= player.speed;
+    if (keys.ArrowDown || keys.s || keys.S) player.y += player.speed;
+    if (keys.ArrowLeft || keys.a || keys.A) player.x -= player.speed;
+    if (keys.ArrowRight || keys.d || keys.D) player.x += player.speed;
+    clampPlayer();
 
     // Computer AI movement
     const aiCenter = computer.y + computer.height / 2;
