@@ -8,7 +8,7 @@
 *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at top,#342052,#090714 70%);color:#fff;font-family:system-ui, sans-serif;display:flex;flex-direction:column;align-items:center;padding:18px}
 h1{margin:0 0 8px;letter-spacing:4px;text-align:center;text-shadow:0 0 18px #b45cff}
 #help{color:#d8cce8;text-align:center;margin:0 0 12px;font-size:14px;line-height:1.6}
-#bar{display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap;margin-bottom:12px}#skinShop{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;margin:0 0 12px;padding:10px 14px;border:1px solid #7ddff0;border-radius:10px;background:linear-gradient(110deg,#122b3c,#29204b);box-shadow:0 0 18px #38cde455}#skinShop strong{color:#a9f3ff}#skinStatus{color:#d8f8ff;font-size:13px}
+#bar{display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap;margin-bottom:12px}#skinShop{display:none;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;margin:0 0 12px;padding:14px 18px;border:1px solid #7ddff0;border-radius:12px;background:linear-gradient(110deg,#122b3c,#29204b);box-shadow:0 0 18px #38cde455;max-width:900px}body.shop-open #skinShop{display:flex}#skinShop strong{color:#a9f3ff}#skinShop .shop-price{font-weight:800;color:#ffe58b;font-size:17px}#skinShop .shop-description{color:#d8f8ff;font-size:13px;max-width:250px}#skinStatus{color:#d8f8ff;font-size:13px}
 select,button{background:#211832;color:white;border:1px solid #9472b8;border-radius:7px;padding:8px 12px;font:inherit}
 #stats{display:flex;gap:28px;justify-content:center;align-items:center;margin:0 0 10px;font-weight:800;text-shadow:0 0 10px #b77aff}
 #game{width:min(1100px,96vw);height:min(680px,66vw);min-height:390px;border:2px solid #b98aff;border-radius:12px;overflow:hidden;box-shadow:0 0 35px #7b36b9;background:#090714}
@@ -20,8 +20,8 @@ canvas{display:block;width:100%;height:100%}
 <body>
 <h1>DRAGON VOLLEYBALL — 3D</h1>
 <p id="help">Move: W = forward · S = backward · A = left · D = right · Jump: J · Hold SPACE when your dragon hits the ball for a golden speed boost<br>First to 7 points wins · Move around your side of the 3D arena</p>
-<div id="bar"><label>Difficulty <select id="difficulty"><option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Hard</option></select></label><button id="restart">Restart Match</button></div>
-<div id="skinShop"><strong>🐉 Guardian Dragon Skin</strong><span>1,000 💎</span><button id="guardianPreview" type="button">Preview Skin</button><button id="guardianBuy">Buy Skin</button><span id="skinStatus">A rare pearl-and-aqua dragon skin.</span></div><div id="stats"><span>🐉 PLAYER: <b id="ps">0</b></span><span>💎 GEMS: <b id="gems">0</b></span><span>👑 CPU: <b id="cs">0</b></span></div>
+<div id="bar"><label>Difficulty <select id="difficulty"><option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Hard</option></select></label><button id="restart">Restart Match</button><button id="shopToggle" type="button">🐉 Dragon Shop</button></div>
+<div id="skinShop"><strong>🐉 Guardian Dragon</strong><span class="shop-price">1,000 💎</span><span class="shop-description">Unlock this rare emerald, pearl, and gold dragon skin. Earn gems by scoring points!</span><button id="guardianPreview" type="button">Preview Skin</button><button id="guardianBuy">Buy for 1,000 💎</button><button id="shopClose" type="button">Close</button><span id="skinStatus">A rare pearl-and-aqua dragon skin.</span></div><div id="stats"><span>🐉 PLAYER: <b id="ps">0</b></span><span>💎 GEMS: <b id="gems">0</b></span><span>👑 CPU: <b id="cs">0</b></span></div>
 <div id="game"><canvas id="view"></canvas></div><div id="message">Press SPACE or click the arena to start!</div>
 <script type="module">
 import * as THREE from 'three';
@@ -377,6 +377,7 @@ let playerScore=0,cpuScore=0,state='START',space=false,goldGlow=false,pinkGlow=f
 const keys=new Set();const ps=document.querySelector('#ps'),cs=document.querySelector('#cs'),gemEl=document.querySelector('#gems'),message=document.querySelector('#message');
 function refresh(){ps.textContent=playerScore;cs.textContent=cpuScore;gemEl.textContent=gems}
 const guardianBuy=document.querySelector('#guardianBuy'),guardianPreview=document.querySelector('#guardianPreview'),skinStatus=document.querySelector('#skinStatus');
+const shopToggle=document.querySelector('#shopToggle');shopToggle.addEventListener('click',()=>document.body.classList.toggle('shop-open'));document.querySelector('#shopClose').addEventListener('click',()=>document.body.classList.remove('shop-open'));
 let previewingGuardian=false;
 function setPlayerSkin(useGuardian){const replacement=makeDragon(useGuardian);playerModel.clear();playerModel.add(...replacement.children);playerModel.userData.wings=replacement.userData.wings;}
 function applyEquippedSkin(){setPlayerSkin(guardianEquipped);previewingGuardian=false;}
