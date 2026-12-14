@@ -1104,6 +1104,7 @@ function refresh(){ps.textContent=playerScore;cs.textContent=cpuScore;gemEl.text
 const guardianBuy=document.querySelector('#guardianBuy'),guardianPreview=document.querySelector('#guardianPreview'),ultraBuy=document.querySelector('#ultraBuy'),ultraPreview=document.querySelector('#ultraPreview'),skinStatus=document.querySelector('#skinStatus');
 const shopToggle=document.querySelector('#shopToggle');shopToggle.addEventListener('click',()=>document.body.classList.toggle('shop-open'));document.querySelector('#shopClose').addEventListener('click',()=>document.body.classList.remove('shop-open'));
 let skyRealmActive=false;
+let playerDiveTilt=0;
 const worldToggle=document.querySelector('#worldToggle');worldToggle.addEventListener('click',()=>{document.body.classList.toggle('world-open');document.body.classList.remove('shop-open')});document.querySelector('#worldClose').addEventListener('click',()=>document.body.classList.remove('world-open'));function selectWorld(world){
  const guardian=world==='guardian',sky=world==='sky';
  skyRealmActive=sky;skyRealm.visible=sky;guardianForest.visible=guardian;crystalBackdrop.visible=!guardian&&!sky;
@@ -1238,7 +1239,10 @@ function update(){
    wing.group.rotation.z=airborne?-.06+Math.sin(wingTime*.006+Math.PI/2)*.07:0;
  }
  for(const wing of arcDragonModel.userData.wings){wing.group.rotation.x=wing.side*(.12+Math.sin(wingTime*.0025)*.18);wing.group.rotation.z=wing.side*(.08+Math.sin(wingTime*.0025+1)*.08);}
- playerModel.rotation.z=Math.sin(wingTime*.003)*.025;cpuModel.rotation.z=Math.sin(wingTime*.002)*.018;
+ const diving=skyRealmActive&&(keys.has('ShiftLeft')||keys.has('ShiftRight'));
+ playerDiveTilt+=((diving?-.58:0)-playerDiveTilt)*.12;
+ playerModel.rotation.z=Math.sin(wingTime*.003)*.025+playerDiveTilt;
+ cpuModel.rotation.z=Math.sin(wingTime*.002)*.018;
  sphere.rotation.x+=.025;sphere.rotation.z+=.018;ballGlow.position.copy(sphere.position);
  goldAura.position.copy(sphere.position);goldHalo.position.copy(sphere.position);pinkAura.position.copy(sphere.position);pinkHalo.position.copy(sphere.position);greenAura.position.copy(sphere.position);greenHalo.position.copy(sphere.position);
  const glowPulse=goldGlow?1+Math.sin(performance.now()*.012)*.12:0;
