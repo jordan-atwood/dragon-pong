@@ -896,6 +896,139 @@ for(let row=0;row<4;row++)for(let i=0;i<26;i++){
  const x=-115+i*9+(Math.random()-.5)*3,z=(row-1.5)*34+(Math.random()-.5)*8;
  skyCloud(x,-5-row*2,z,5+Math.random()*5,2+Math.random()*1.4,4+Math.random()*4);
 }
+
+// Fine-detail pass: roof tiles, carved beams, balconies, stained-glass windows and shrine ornaments.
+const skyDeepBlue=mat(0x243f66,.52,.28), skyPaleBlue=mat(0x9bd9e8,.24,.22,0x397c91), skyBronze=mat(0x98713e,.72,.3), skyRed=mat(0xa94e45,.28,.42), skyInk=mat(0x283b52,.4,.36);
+function cloudWindow(parent,x,y,z,w=1,h=1.65,front=1){
+ mesh(new THREE.BoxGeometry(w+.34,h+.34,.18),skyBronze,parent,[x,y,z]);
+ mesh(new THREE.BoxGeometry(w,h,.08),skyPaleBlue,parent,[x,y,z+front*.12]);
+ mesh(new THREE.BoxGeometry(.09,h,.1),skyIvory,parent,[x,y,z+front*.19]);
+ mesh(new THREE.BoxGeometry(w,.09,.1),skyIvory,parent,[x,y,z+front*.19]);
+ mesh(new THREE.BoxGeometry(w,.07,.1),skyBronze,parent,[x,y-h*.25,z+front*.2]);
+}
+function cloudBalcony(parent,x,y,z,w=3.2){
+ mesh(new THREE.BoxGeometry(w,.22,1.25),skyIvory,parent,[x,y,z]);
+ mesh(new THREE.BoxGeometry(w+.2,.12,.14),skyTrim,parent,[x,y+.16,z+.55]);
+ for(let j=0;j<=4;j++){
+  const px=x-w*.46+j*w*.23;
+  mesh(new THREE.CylinderGeometry(.055,.07,.72,6),skyTrim,parent,[px,y+.48,z+.55]);
+ }
+ mesh(new THREE.BoxGeometry(w,.12,.14),skyTrim,parent,[x,y+.83,z+.55]);
+}
+function cloudBanner(parent,x,y,z,side=1){
+ const pole=mesh(new THREE.CylinderGeometry(.055,.07,3.2,8),skyBronze,parent,[x,y+1.3,z]);
+ const flag=mesh(new THREE.BoxGeometry(1.05,1.65,.08),skyRed,parent,[x+side*.53,y+1.15,z]);
+ flag.rotation.z=-side*.12;
+ mesh(new THREE.ConeGeometry(.53,.72,3),skyRed,parent,[x+side*.53,y+.1,z]).rotation.z=Math.PI;
+ mesh(new THREE.OctahedronGeometry(.2),skyTrim,parent,[x,y+2.95,z]);
+}
+function cloudLantern(parent,x,y,z){
+ const cord=mesh(new THREE.CylinderGeometry(.025,.025,.65,6),skyBronze,parent,[x,y+.75,z]);
+ mesh(new THREE.BoxGeometry(.62,.72,.62),skyBronze,parent,[x,y+.2,z]);
+ mesh(new THREE.BoxGeometry(.42,.52,.42),new THREE.MeshBasicMaterial({color:0xffe9b2}),parent,[x,y+.2,z]);
+ mesh(new THREE.ConeGeometry(.48,.28,4),skyTrim,parent,[x,y+.7,z]);
+ mesh(new THREE.ConeGeometry(.48,.28,4),skyTrim,parent,[x,y-.3,z]).rotation.x=Math.PI;
+}
+function cloudOrnateTower(x,y,z,scale=1){
+ const g=new THREE.Group();g.position.set(x,y,z);g.scale.setScalar(scale);skyRealm.add(g);
+ mesh(new THREE.CylinderGeometry(3.7,4.5,1.1,8),skyIvory,g,[0,.55,0]);
+ mesh(new THREE.CylinderGeometry(3.3,3.3,.18,8),skyTrim,g,[0,1.15,0]);
+ for(let level=0;level<5;level++){
+  const yy=1.4+level*2.1,w=6.2-level*.78,d=5.4-level*.66;
+  mesh(new THREE.BoxGeometry(w,1.55,d),cloudWhite,g,[0,yy,0]);
+  for(let side of [-1,1])for(let front of [-1,1]){
+   const px=side*(w/2-.12),pz=front*(d/2-.12);
+   mesh(new THREE.CylinderGeometry(.22,.28,1.55,8),skyIvory,g,[px,yy,pz]);
+   mesh(new THREE.CylinderGeometry(.3,.3,.12,8),skyTrim,g,[px,yy+.79,pz]);
+  }
+  for(let side of [-1,1]){
+   cloudWindow(g,side*(w/2+.09),yy,0,.62,1.05,side);
+   cloudWindow(g,0,yy,side*(d/2+.09),.62,1.05,side);
+  }
+  cloudRoof(g,0,yy+.95,0,w+1,d+1);
+  for(let side of [-1,1]){
+   const fin=mesh(new THREE.ConeGeometry(.22,1.35,4),skyTrim,g,[side*(w*.55),yy+1.45,0]);
+   fin.rotation.z=side*.32;
+  }
+ }
+ mesh(new THREE.CylinderGeometry(.16,.26,2.2,8),skyTrim,g,[0,13,0]);
+ mesh(new THREE.SphereGeometry(.55,14,12),new THREE.MeshBasicMaterial({color:0xffe5a1}),g,[0,14.2,0]);
+ for(let side of [-1,1])cloudBanner(g,side*3.25,8.4,2.8,side);
+ return g;
+}
+function cloudGarden(x,y,z){
+ const g=new THREE.Group();g.position.set(x,y,z);skyRealm.add(g);
+ mesh(new THREE.CylinderGeometry(5.2,6.2,.65,10),skyIvory,g,[0,.32,0]);
+ mesh(new THREE.CylinderGeometry(4.8,4.8,.12,10),skyTrim,g,[0,.72,0]);
+ for(let i=0;i<12;i++){
+  const a=i*Math.PI/6,px=Math.cos(a)*3.5,pz=Math.sin(a)*3.5;
+  const trunk=mesh(new THREE.CylinderGeometry(.14,.24,1.5,6),skyWood,g,[px,1.45,pz]);
+  const crown=mesh(new THREE.SphereGeometry(.85,10,8),i%2?cloudShade:cloudWhite,g,[px,2.4,pz],[1,.7,1]);
+  crown.rotation.y=a;
+ }
+ for(let i=0;i<8;i++){
+  const a=i*Math.PI/4,px=Math.cos(a)*5,pz=Math.sin(a)*5;
+  mesh(new THREE.CylinderGeometry(.12,.16,1.6,7),skyIvory,g,[px,1,pz]);
+  mesh(new THREE.SphereGeometry(.24,10,8),skyTrim,g,[px,1.9,pz]);
+ }
+ return g;
+}
+function cloudSkyDome(x,y,z){
+ const g=new THREE.Group();g.position.set(x,y,z);skyRealm.add(g);
+ mesh(new THREE.CylinderGeometry(5.5,6.8,.8,10),skyIvory,g,[0,.4,0]);
+ for(let i=0;i<8;i++){
+  const a=i*Math.PI/4,px=Math.cos(a)*4.4,pz=Math.sin(a)*4.4;
+  mesh(new THREE.CylinderGeometry(.2,.3,5.4,8),skyIvory,g,[px,3,pz]);
+  mesh(new THREE.CylinderGeometry(.3,.3,.16,8),skyTrim,g,[px,5.6,pz]);
+ }
+ const dome=mesh(new THREE.SphereGeometry(4.4,16,12,0,Math.PI*2,0,Math.PI/2),skyRoof,g,[0,5.65,0]);
+ mesh(new THREE.ConeGeometry(.55,1.5,8),skyTrim,g,[0,10.3,0]);
+ mesh(new THREE.TorusGeometry(4.6,.12,8,32),skyTrim,g,[0,5.65,0]);
+ return g;
+}
+// Three distinctive skyline landmarks make the kingdom read as a vast inhabited city.
+cloudOrnateTower(-68,32,-12,.72);
+cloudOrnateTower(72,18,-34,.7);
+cloudOrnateTower(4,42,-48,.52);
+cloudGarden(-43,12,34);
+cloudGarden(52,31,27);
+cloudSkyDome(-24,24,-24);
+cloudSkyDome(28,16,0);
+// Add carved window frames, balconies, banners and lanterns to the main archive facade.
+const archiveDetail=new THREE.Group();archiveDetail.position.set(-24,24,-24);skyRealm.add(archiveDetail);
+for(let side of [-1,1]){
+ for(let j=-1;j<=1;j++){
+  cloudWindow(archiveDetail,side*4.08,4.2,j*2.05,.72,1.8,side);
+  if(j!==0)cloudBalcony(archiveDetail,side*4.35,2.3,j*2.15,2.3);
+ }
+ cloudBanner(archiveDetail,side*5.5,6.4,4.2,side);
+}
+for(let j=-1;j<=1;j++)cloudLantern(archiveDetail,j*2.1,2.7,5.3);
+// The palace receives layered eaves, corner finials and a ring of ceremonial lanterns.
+const palaceDetail=new THREE.Group();palaceDetail.position.copy(palace.position);skyRealm.add(palaceDetail);
+for(let side of [-1,1])for(let front of [-1,1]){
+ const px=side*5.4,pz=front*4.1;
+ mesh(new THREE.CylinderGeometry(.16,.22,2.2,8),skyTrim,palaceDetail,[px,7.8,pz]);
+ mesh(new THREE.SphereGeometry(.32,10,8),skyTrim,palaceDetail,[px,9.05,pz]);
+ cloudLantern(palaceDetail,side*7.1,2.2,front*5.2);
+}
+for(let i=0;i<16;i++){
+ const a=i*Math.PI/8,px=Math.cos(a)*8.2,pz=Math.sin(a)*6.3;
+ mesh(new THREE.BoxGeometry(.42,.95,.42),skyBronze,palaceDetail,[px,2.1,pz]);
+ mesh(new THREE.SphereGeometry(.22,10,8),new THREE.MeshBasicMaterial({color:0xffe8a4}),palaceDetail,[px,2.15,pz]);
+}
+// Cloud paths get stepped landings, guardrails and small stone arches.
+for(let i=0;i<4;i++){
+ const x=-52+i*34,z=-2+Math.sin(i*1.4)*24,y=18+i*5;
+ const landing=new THREE.Group();landing.position.set(x,y,z);skyRealm.add(landing);
+ mesh(new THREE.BoxGeometry(5,.35,5),skyIvory,landing,[0,0,0]);
+ mesh(new THREE.BoxGeometry(5.5,.12,5.5),skyTrim,landing,[0,.22,0]);
+ for(let side of [-1,1]){
+  mesh(new THREE.BoxGeometry(.12,1.1,4.8),skyTrim,landing,[side*2.35,.7,0]);
+  for(let j=-1;j<=1;j++)mesh(new THREE.CylinderGeometry(.07,.09,.9,6),skyTrim,landing,[side*2.35,.65,j*1.55]);
+ }
+ mesh(new THREE.TorusGeometry(1.25,.12,8,24),skyTrim,landing,[0,1.2,0]);
+}
 const sphere=mesh(new THREE.SphereGeometry(.48,32,24),mat(0xfff0a0,.3,.16,0x9b6500),scene,[0,5,0]);
 const ballGlow=new THREE.PointLight(0xffd34f,3,9);scene.add(ballGlow);
 const goldAura=new THREE.Mesh(new THREE.SphereGeometry(.78,24,18),new THREE.MeshBasicMaterial({color:0xffc52e,transparent:true,opacity:.0,blending:THREE.AdditiveBlending,depthWrite:false}));scene.add(goldAura);
