@@ -58,35 +58,33 @@ function makeDragon(){
  // Long, armored golden body with layered plates and circular side details.
  mesh(new THREE.SphereGeometry(1,28,20),gold,g,[0,1.48,0],[1.95,.78,.82]);
  mesh(new THREE.SphereGeometry(.78,24,18),goldBright,g,[-.05,2.02,0],[1.05,.42,.72]);
- for(let x of [-1.05,-.35,.38,1.05]){
-   const plate=mesh(new THREE.SphereGeometry(.72,18,14),goldBright,g,[x,1.55,0],[.42,.76,.84]);
-   plate.rotation.z=x*.06;
+ for(let x of [-1.25,-.65,0,.65,1.25]){
+   const plate=mesh(new THREE.SphereGeometry(.72,8,8),goldBright,g,[x,1.62,0],[.4,.72,.86]);plate.rotation.z=x*.06;
+   const dorsal=mesh(new THREE.BoxGeometry(.48,.24,.62),goldBright,g,[x,2.12,0]);dorsal.rotation.z=-.08;
  }
  const ringMat=mat(0xffd96a,.8,.2,0x805000);
  for(let x of [-1.05,-.25,.55]){
    const ring=mesh(new THREE.TorusGeometry(.57,.075,10,28),ringMat,g,[x,1.5,0]);
    ring.rotation.y=Math.PI/2;
  }
- // Four separate long necks and expressive dragon heads.
- const headAccents=[mat(0xff6a2e,.35,.22,0x8d2100),cyan,mat(0x91d85c,.35,.22,0x315c12),mat(0x8a9dff,.4,.2,0x293e9b)];
+ // Four long golden necks with elemental markings and angular dragon faces.
+ const elementMarks=[mat(0xff542e,.35,.22,0x8d2100),mat(0x58dfff,.35,.22,0x126c91),mat(0x8ed65a,.35,.22,0x315c12),mat(0x879cff,.4,.2,0x293e9b)];
  for(let i=0;i<4;i++){
-   const z=(i-1.5)*.48;
-   const neck=mesh(new THREE.CylinderGeometry(.16,.27,1.38,14),gold,g,[1.02,2.48,z]);
-   neck.rotation.z=-.48;
-   const collar=mesh(new THREE.TorusGeometry(.23,.07,8,18),goldBright,g,[1.27,2.92,z]);
-   collar.rotation.y=Math.PI/2;
-   const headX=1.52+(i%2)*.12;
-   mesh(new THREE.SphereGeometry(.34,20,16),goldBright,g,[headX,3.22,z],[.72,.52,.48]);
-   mesh(new THREE.SphereGeometry(.2,16,12),gold,g,[headX+.23,3.02,z],[.9,.52,.58]);
-   mesh(new THREE.SphereGeometry(.085,12,10),headAccents[i],g,[headX+.27,3.29,z+.31]);
-   mesh(new THREE.SphereGeometry(.055,10,8),mat(0x171020,.1,.2),g,[headX+.31,3.3,z+.36]);
-   // Crown-like horns and swept-back crest.
+   const z=(i-1.5)*.58;
+   const neck=mesh(new THREE.CylinderGeometry(.19,.3,1.62,8),gold,g,[1.04,2.53,z]);neck.rotation.z=-.48;
+   const collar=mesh(new THREE.TorusGeometry(.25,.075,8,18),ringMat,g,[1.32,2.97,z]);collar.rotation.y=Math.PI/2;
+   const headX=1.55+(i%2)*.14;
+   mesh(new THREE.SphereGeometry(.37,8,8),goldBright,g,[headX,3.25,z],[.78,.62,.64]);
+   mesh(new THREE.BoxGeometry(.55,.23,.48),gold,g,[headX+.39,3.04,z]);
+   mesh(new THREE.BoxGeometry(.48,.12,.43),cream,g,[headX+.4,2.91,z]);
+   mesh(new THREE.BoxGeometry(.16,.1,.62),elementMarks[i],g,[headX-.08,3.48,z]);
+   mesh(new THREE.SphereGeometry(.075,12,10),elementMarks[i],g,[headX+.17,3.32,z+.34]);
+   mesh(new THREE.SphereGeometry(.045,10,8),mat(0x171020,.1,.2),g,[headX+.2,3.33,z+.39]);
    for(let side of [-1,1]){
-     const horn=mesh(new THREE.ConeGeometry(.105,.55,9),cream,g,[headX-.08,3.67,z+side*.22]);
-     horn.rotation.z=-.42;horn.rotation.x=side*.25;
+     const horn=mesh(new THREE.ConeGeometry(.13,.62,6),cream,g,[headX-.18,3.72,z+side*.25]);horn.rotation.z=-.38;horn.rotation.x=side*.3;
+     const cheek=mesh(new THREE.ConeGeometry(.11,.42,5),goldBright,g,[headX-.22,3.12,z+side*.37]);cheek.rotation.x=side*.8;cheek.rotation.z=.55;
    }
-   const crest=mesh(new THREE.ConeGeometry(.13,.5,8),gold,g,[headX-.32,3.5,z]);
-   crest.rotation.z=-.95;
+   const crest=mesh(new THREE.ConeGeometry(.16,.62,5),goldBright,g,[headX-.43,3.57,z]);crest.rotation.z=-1.05;
  }
  // Four articulated legs with gold armor cuffs and ivory claws.
  for(let x of [-1.05,1.05])for(let z of [-.55,.55]){
@@ -108,11 +106,11 @@ function makeDragon(){
    g.add(wing);g.userData.wings.push({group:wing,side});
    mesh(new THREE.SphereGeometry(.42,16,12),goldBright,wing,[0,0,0],[.9,.8,.55]);
    for(let blade=0;blade<3;blade++){
-     const feather=mesh(new THREE.ConeGeometry(.38,2.5-blade*.22,5),goldBright,wing,[-.23-blade*.2,.55+blade*.12,side*(.43+blade*.42)]);
-     feather.rotation.x=side*.16;
-     feather.rotation.z=-.18+blade*.12;
-     const ridge=mesh(new THREE.ConeGeometry(.11,1.9-blade*.15,5),cream,wing,[-.2-blade*.2,.67+blade*.12,side*(.5+blade*.42)]);
-     ridge.rotation.x=side*.16;ridge.rotation.z=-.18+blade*.12;
+     const feather=mesh(new THREE.BoxGeometry(1.55-blade*.16,.16,.48),goldBright,wing,[-.78-blade*.2,.58+blade*.12,side*(.62+blade*.55)]);
+     feather.rotation.x=side*.16;feather.rotation.y=side*(.12+blade*.2);feather.rotation.z=-.22+blade*.12;
+     const ridge=mesh(new THREE.BoxGeometry(1.18-blade*.12,.055,.1),cream,wing,[-.78-blade*.2,.69+blade*.12,side*(.62+blade*.55)]);
+     ridge.rotation.x=side*.16;ridge.rotation.y=side*(.12+blade*.2);ridge.rotation.z=-.22+blade*.12;
+     const tip=mesh(new THREE.ConeGeometry(.22,.48,5),goldBright,wing,[-1.58-blade*.2,.58+blade*.12,side*(.62+blade*.55)]);tip.rotation.z=-Math.PI/2;
    }
    const membrane=mesh(new THREE.OctahedronGeometry(1),gold,wing,[-.18,.2,side*.43],[.35,.9,1.35]);
    membrane.rotation.x=side*.2;
