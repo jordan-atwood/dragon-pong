@@ -22,7 +22,7 @@ canvas{display:block;width:100%;height:100%}
 <h1>DRAGON VOLLEYBALL — 3D</h1>
 <p id="help">Move: W = forward · S = backward · A = left · D = right · Jump: J · Hold SPACE when your dragon hits the ball for a golden speed boost<br>First to 7 points wins · Move around your side of the 3D arena</p>
 <div id="bar"><label>Difficulty <select id="difficulty"><option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Hard</option></select></label><button id="restart">Restart Match</button><button id="shopToggle" type="button">🐉 Dragon Shop</button><button id="worldToggle" type="button">🌍 World Select</button></div>
-<div id="worldPanel"><div class="world-card selected"><strong>💎 Crystalized Island</strong><small>Dark skies • Crystal fortress • Main arena</small><span class="badge">CURRENT WORLD</span><button id="chooseCrystalWorld" type="button">Play This World</button></div><div class="world-card"><strong>🌿 Guardian Realm</strong><small>Whispering Wood • Giant ancient trees • Glowing life crystals</small><button id="chooseGuardianWorld" type="button">Enter Guardian Realm</button></div><div class="world-card"><strong>☁️ Sky Temple</strong><small>Floating islands • Stormy skies</small><small>Coming soon</small></div><button id="worldClose" type="button">Close World Select</button></div><div id="skinShop"><strong>🐉 Guardian Dragon</strong><span class="shop-price">1,000 💎</span><span class="shop-description">Unlock this rare emerald, pearl, and gold dragon skin. Earn gems by scoring points!</span><button id="guardianPreview" type="button">Preview Skin</button><button id="guardianBuy">Buy for 1,000 💎</button><button id="shopClose" type="button">Close</button><span id="skinStatus">A rare pearl-and-aqua dragon skin.</span></div><div id="stats"><span>🐉 PLAYER: <b id="ps">0</b></span><span>💎 GEMS: <b id="gems">0</b></span><span>👑 CPU: <b id="cs">0</b></span></div>
+<div id="worldPanel"><div class="world-card selected"><strong>💎 Crystalized Island</strong><small>Dark skies • Crystal fortress • Main arena</small><span class="badge">CURRENT WORLD</span><button id="chooseCrystalWorld" type="button">Play This World</button></div><div class="world-card"><strong>🌿 Guardian Realm</strong><small>Whispering Wood • Giant ancient trees • Glowing life crystals</small><button id="chooseGuardianWorld" type="button">Enter Guardian Realm</button></div><div class="world-card"><strong>☁️ Sky Temple</strong><small>Floating islands • Stormy skies</small><small>Coming soon</small></div><button id="worldClose" type="button">Close World Select</button></div><div id="skinShop"><strong>🐉 Dragon Skins</strong><span class="shop-price">Guardian Dragon — 1,000 💎</span><span class="shop-description">Emerald, pearl and gold guardian dragon.</span><button id="guardianPreview" type="button">Preview Guardian</button><button id="guardianBuy">Buy Guardian — 1,000 💎</button><span class="shop-price">Ultra Dragon — 1,500 💎</span><span class="shop-description">Four golden heads, white-and-gold armor, green patterned wings and a long green tail.</span><button id="ultraPreview" type="button">Preview Ultra Dragon</button><button id="ultraBuy">Buy Ultra Dragon — 1,500 💎</button><button id="shopClose" type="button">Close</button><span id="skinStatus">Choose a dragon skin to preview or unlock.</span></div><div id="stats"><span>🐉 PLAYER: <b id="ps">0</b></span><span>💎 GEMS: <b id="gems">0</b></span><span>👑 CPU: <b id="cs">0</b></span></div>
 <div id="game"><canvas id="view"></canvas></div><div id="message">Press SPACE or click the arena to start!</div>
 <script type="module">
 import * as THREE from 'three';
@@ -493,6 +493,60 @@ function makeKing(){
  return g;
 }
 
+function makeUltraDragon(){
+ const g=new THREE.Group();g.userData.wings=[];
+ const white=mat(0xf0eee0,.28,.32),whiteShade=mat(0xbfc3bb,.35,.38),goldArmor=mat(0xe8b83f,.68,.24),goldBright=mat(0xffd967,.55,.22),joint=mat(0x20252b,.78,.3),green=mat(0x287b3d,.22,.38),greenLight=mat(0x72bd55,.18,.35),greenDark=mat(0x174b2d,.3,.4),horn=mat(0xf4d99a,.35,.3),eye=mat(0xff5b2e,.2,.2,0x8b2100);
+ // Upright, armored body with visible dark mechanical joints.
+ mesh(new THREE.SphereGeometry(.92,20,16),joint,g,[0,1.65,0],[.88,1.15,.72]);
+ mesh(new THREE.BoxGeometry(1.5,1.25,.95),white,g,[0,2.15,0]);
+ mesh(new THREE.BoxGeometry(1.62,.42,1.02),goldArmor,g,[0,2.7,0]);
+ mesh(new THREE.OctahedronGeometry(.34),goldBright,g,[0,2.2,.53]);
+ for(let side of [-1,1]){
+  const shoulder=mesh(new THREE.SphereGeometry(.38,14,12),goldArmor,g,[side*.92,2.55,0]);
+  const arm=mesh(new THREE.CylinderGeometry(.22,.27,.92,10),white,g,[side*1.08,1.92,0]);arm.rotation.z=-side*.18;
+  mesh(new THREE.SphereGeometry(.27,12,10),joint,g,[side*1.14,1.42,0]);
+  mesh(new THREE.BoxGeometry(.48,.48,.48),goldArmor,g,[side*1.14,1.1,.03]);
+  for(let claw=0;claw<3;claw++)mesh(new THREE.ConeGeometry(.075,.28,6),joint,g,[side*1.14+(claw-1)*.14,.84,.18]).rotation.x=-.35;
+  mesh(new THREE.CylinderGeometry(.28,.34,.9,10),joint,g,[side*.43,.68,0]);
+  mesh(new THREE.BoxGeometry(.72,.42,.78),white,g,[side*.43,.32,0]);
+  mesh(new THREE.BoxGeometry(.76,.2,.82),goldArmor,g,[side*.43,.12,0]);
+ }
+ // Four individually colored golden dragon heads on long curved necks.
+ const headColors=[0xff8a28,0x4b9de8,0x69b84c,0xe8e4d8];
+ for(let i=0;i<4;i++){
+  const z=(i-1.5)*.58,headMat=mat(headColors[i],.38,.28);
+  const neck=mesh(new THREE.CylinderGeometry(.18,.25,1.35,10),goldArmor,g,[.18,3.22,z]);neck.rotation.z=-.24;
+  mesh(new THREE.TorusGeometry(.23,.07,8,18),goldBright,g,[.36,3.75,z]).rotation.y=Math.PI/2;
+  mesh(new THREE.SphereGeometry(.34,14,12),goldArmor,g,[.48,4.02,z],[1.05,.88,.82]);
+  mesh(new THREE.BoxGeometry(.55,.22,.42),goldBright,g,[.76,3.82,z]);
+  mesh(new THREE.BoxGeometry(.48,.12,.4),whiteShade,g,[.78,3.69,z]);
+  mesh(new THREE.SphereGeometry(.075,10,8),eye,g,[.59,4.08,z+.31]);
+  mesh(new THREE.SphereGeometry(.035,8,6),joint,g,[.61,4.08,z+.34]);
+  mesh(new THREE.OctahedronGeometry(.14),headMat,g,[.4,4.31,z]);
+  for(let side of [-1,1]){
+   const hornMesh=mesh(new THREE.ConeGeometry(.1,.58,7),horn,g,[.25,4.38,z+side*.2]);hornMesh.rotation.z=-.45;hornMesh.rotation.x=side*.2;
+   const cheek=mesh(new THREE.ConeGeometry(.12,.42,6),goldBright,g,[.22,3.88,z+side*.28]);cheek.rotation.z=.6;
+  }
+ }
+ // Green segmented tail curls behind the armored torso.
+ for(let i=0;i<7;i++){
+  const seg=mesh(new THREE.SphereGeometry(.34-i*.025,12,10),i%2?green:greenLight,g,[-.55-i*.42,1.2-i*.09,-.12],[1.25,.8,.85]);
+  seg.rotation.z=-.18-i*.035;
+ }
+ mesh(new THREE.ConeGeometry(.25,.7,6),greenDark,g,[-3.45,.55,-.12]).rotation.z=-Math.PI/2;
+ // Broad green wings with black articulated spars and pale leaf-like veins.
+ for(let side of [-1,1]){
+  const wing=new THREE.Group();wing.position.set(-.45,2.75,side*.52);g.add(wing);g.userData.wings.push({group:wing,side});
+  const shape=new THREE.Shape();shape.moveTo(0,0);shape.quadraticCurveTo(-.4,1.1,-.65,2.25);shape.lineTo(-1.2,1.8);shape.lineTo(-1.52,2.65);shape.lineTo(-1.92,1.72);shape.lineTo(-2.45,1.25);shape.quadraticCurveTo(-2.2,.25,-1.35,-.22);shape.quadraticCurveTo(-.55,-.2,0,0);
+  const panel=mesh(new THREE.ShapeGeometry(shape,12),new THREE.MeshStandardMaterial({color:0x348b45,roughness:.55,side:THREE.DoubleSide}),wing);panel.rotation.x=side*Math.PI/2;
+  const panel2=mesh(new THREE.ShapeGeometry(shape,12),new THREE.MeshStandardMaterial({color:0x83c85d,roughness:.6,transparent:true,opacity:.45,side:THREE.DoubleSide}),wing,[0,0,side*.012]);panel2.rotation.x=side*Math.PI/2;
+  const ribMat=joint;
+  const ribs=[[0,0,-.65,2.25],[-.08,0,-1.52,2.65],[-.08,0,-2.45,1.25],[-.08,0,-1.35,-.22]];
+  for(const [x,y,tx,ty] of ribs){const dx=tx-x,dy=ty-y,len=Math.hypot(dx,dy);const rib=mesh(new THREE.CylinderGeometry(.045,.07,len,7),ribMat,wing,[(x+tx)/2,(y+ty)/2,side*.025]);rib.rotation.z=-Math.atan2(dx,dy);}
+  const edge=mesh(new THREE.CylinderGeometry(.07,.09,2.2,8),goldArmor,wing,[-.3,1.15,side*.04]);edge.rotation.z=-.28;
+ }
+ return g;
+}
 function makeArcDragon(){
  const g=new THREE.Group();
  // The Arc Dragon of Life: leafy green wings, warm wood-brown body armor,
@@ -619,7 +673,7 @@ function makeArcDragon(){
  }
  return g;
 }
-let guardianOwned=false,guardianEquipped=false;try{guardianOwned=localStorage.getItem('guardianDragonOwned')==='true';guardianEquipped=guardianOwned&&localStorage.getItem('dragonSkin')==='guardian'}catch(e){}
+let guardianOwned=false,guardianEquipped=false,ultraOwned=false,ultraEquipped=false;try{guardianOwned=localStorage.getItem('guardianDragonOwned')==='true';ultraOwned=localStorage.getItem('ultraDragonOwned')==='true';guardianEquipped=guardianOwned&&localStorage.getItem('dragonSkin')==='guardian';ultraEquipped=ultraOwned&&localStorage.getItem('dragonSkin')==='ultra'}catch(e){}
 const playerModel=makeDragon(guardianEquipped);scene.add(playerModel);playerModel.position.set(-12,0,0);
 const cpuModel=new THREE.Group();const kingModel=makeKing();const arcDragonModel=makeArcDragon();arcDragonModel.visible=false;cpuModel.add(kingModel,arcDragonModel);scene.add(cpuModel);cpuModel.position.set(12,0,0);cpuModel.rotation.y=Math.PI;
 const sphere=mesh(new THREE.SphereGeometry(.48,32,24),mat(0xfff0a0,.3,.16,0x9b6500),scene,[0,5,0]);
@@ -640,7 +694,7 @@ let gems=0;try{gems=Math.max(0,Number(localStorage.getItem('dragonPongGems'))||0
 let playerScore=0,cpuScore=0,state='START',space=false,goldGlow=false,pinkGlow=false,greenGlow=false,playerJump=0,cpuJump=0,playerVY=0,cpuVY=0,ballV=new THREE.Vector3(),ballSpeed=0,serveDir=1;
 const keys=new Set();const ps=document.querySelector('#ps'),cs=document.querySelector('#cs'),gemEl=document.querySelector('#gems'),message=document.querySelector('#message');
 function refresh(){ps.textContent=playerScore;cs.textContent=cpuScore;gemEl.textContent=gems}
-const guardianBuy=document.querySelector('#guardianBuy'),guardianPreview=document.querySelector('#guardianPreview'),skinStatus=document.querySelector('#skinStatus');
+const guardianBuy=document.querySelector('#guardianBuy'),guardianPreview=document.querySelector('#guardianPreview'),ultraBuy=document.querySelector('#ultraBuy'),ultraPreview=document.querySelector('#ultraPreview'),skinStatus=document.querySelector('#skinStatus');
 const shopToggle=document.querySelector('#shopToggle');shopToggle.addEventListener('click',()=>document.body.classList.toggle('shop-open'));document.querySelector('#shopClose').addEventListener('click',()=>document.body.classList.remove('shop-open'));
 const worldToggle=document.querySelector('#worldToggle');worldToggle.addEventListener('click',()=>{document.body.classList.toggle('world-open');document.body.classList.remove('shop-open')});document.querySelector('#worldClose').addEventListener('click',()=>document.body.classList.remove('world-open'));function selectWorld(world){
  const guardian=world==='guardian';
@@ -652,12 +706,21 @@ const worldToggle=document.querySelector('#worldToggle');worldToggle.addEventLis
 }
 document.querySelector('#chooseCrystalWorld').addEventListener('click',()=>selectWorld('crystal'));
 document.querySelector('#chooseGuardianWorld').addEventListener('click',()=>selectWorld('guardian'));
-let previewingGuardian=false;
-function setPlayerSkin(useGuardian){const replacement=makeDragon(useGuardian);playerModel.clear();playerModel.add(...replacement.children);playerModel.userData.wings=replacement.userData.wings;}
-function applyEquippedSkin(){setPlayerSkin(guardianEquipped);previewingGuardian=false;}
-function updateSkinShop(){guardianBuy.textContent=guardianOwned?(guardianEquipped?'Unequip Skin':'Equip Skin'):'Buy for 1,000 💎';guardianPreview.textContent=previewingGuardian?'Show Equipped Dragon':'Preview Guardian Dragon';skinStatus.textContent=previewingGuardian?'Free preview: pearl scales, aqua armor, golden horns and icy details.':guardianOwned?(guardianEquipped?'Guardian Dragon is equipped!':'Guardian Dragon unlocked — equip it anytime.'):'Preview the pearl-and-aqua skin for free. Buying it costs 1,000 gems.'}
-guardianPreview.addEventListener('click',()=>{previewingGuardian=!previewingGuardian;setPlayerSkin(previewingGuardian?true:guardianEquipped);updateSkinShop();});
-guardianBuy.addEventListener('click',()=>{if(!guardianOwned){if(gems<1000){skinStatus.textContent=`You need ${1000-gems} more gems to unlock this skin. Keep playing to earn 10 gems per point.`;return}gems-=1000;guardianOwned=true;try{localStorage.setItem('dragonPongGems',String(gems));localStorage.setItem('guardianDragonOwned','true')}catch(e){}guardianEquipped=true;}else{guardianEquipped=!guardianEquipped;}try{localStorage.setItem('dragonSkin',guardianEquipped?'guardian':'golden')}catch(e){}applyEquippedSkin();updateSkinShop();refresh();});
+let previewingSkin=null;
+function setPlayerSkin(skin){const replacement=skin==='ultra'?makeUltraDragon():makeDragon(skin==='guardian');playerModel.clear();playerModel.add(...replacement.children);playerModel.userData.wings=replacement.userData.wings||[];}
+function equippedSkin(){return ultraEquipped?'ultra':guardianEquipped?'guardian':'golden'}
+function applyEquippedSkin(){setPlayerSkin(equippedSkin());previewingSkin=null;}
+function updateSkinShop(){
+ guardianBuy.textContent=guardianOwned?(guardianEquipped?'Unequip Guardian':'Equip Guardian'):'Buy Guardian — 1,000 💎';
+ ultraBuy.textContent=ultraOwned?(ultraEquipped?'Unequip Ultra Dragon':'Equip Ultra Dragon'):'Buy Ultra Dragon — 1,500 💎';
+ guardianPreview.textContent=previewingSkin==='guardian'?'Show Equipped Dragon':'Preview Guardian';
+ ultraPreview.textContent=previewingSkin==='ultra'?'Show Equipped Dragon':'Preview Ultra Dragon';
+ skinStatus.textContent=previewingSkin==='ultra'?'Previewing the four-headed Ultra Dragon with white-and-gold armor and green wings.':previewingSkin==='guardian'?'Previewing the emerald Guardian Dragon.':ultraEquipped?'Ultra Dragon is equipped!':guardianEquipped?'Guardian Dragon is equipped!':'Preview either skin for free, then unlock it with gems.';
+}
+guardianPreview.addEventListener('click',()=>{previewingSkin=previewingSkin==='guardian'?null:'guardian';setPlayerSkin(previewingSkin||equippedSkin());updateSkinShop();});
+ultraPreview.addEventListener('click',()=>{previewingSkin=previewingSkin==='ultra'?null:'ultra';setPlayerSkin(previewingSkin||equippedSkin());updateSkinShop();});
+guardianBuy.addEventListener('click',()=>{if(!guardianOwned){if(gems<1000){skinStatus.textContent=`You need ${1000-gems} more gems to unlock Guardian Dragon. Earn 10 gems per point.`;return}gems-=1000;guardianOwned=true;try{localStorage.setItem('dragonPongGems',String(gems));localStorage.setItem('guardianDragonOwned','true')}catch(e){}}guardianEquipped=!guardianEquipped;if(guardianEquipped)ultraEquipped=false;try{localStorage.setItem('dragonSkin',equippedSkin())}catch(e){}applyEquippedSkin();updateSkinShop();refresh();});
+ultraBuy.addEventListener('click',()=>{if(!ultraOwned){if(gems<1500){skinStatus.textContent=`You need ${1500-gems} more gems to unlock Ultra Dragon. Earn 10 gems per point.`;return}gems-=1500;ultraOwned=true;try{localStorage.setItem('dragonPongGems',String(gems));localStorage.setItem('ultraDragonOwned','true')}catch(e){}}ultraEquipped=!ultraEquipped;if(ultraEquipped)guardianEquipped=false;try{localStorage.setItem('dragonSkin',equippedSkin())}catch(e){}applyEquippedSkin();updateSkinShop();refresh();});
 updateSkinShop();refresh();
 function resetBall(dir){goldGlow=false;goldTrailActive=false;pinkGlow=false;greenGlow=false;sphere.material=mat(0xfff0a0,.3,.16,0x9b6500);ballSpeed=Number(document.querySelector('#difficulty').value==='easy'?0.25:document.querySelector('#difficulty').value==='hard'?.39:.32);sphere.position.set(0,5,0);ballV.set(dir*ballSpeed,.04,(Math.random()-.5)*.12);ballGlow.color.set(0xffd34f);ballGlow.intensity=3;ballGlow.distance=9;goldAura.material.opacity=0;goldHalo.material.opacity=0;pinkAura.material.opacity=0;pinkHalo.material.opacity=0;greenAura.material.opacity=0;greenHalo.material.opacity=0;ballGlow.position.copy(sphere.position)}
 function start(){playerScore=0;cpuScore=0;playerModel.position.set(-12,0,0);cpuModel.position.set(12,0,0);playerJump=cpuJump=playerVY=cpuVY=0;state='PLAYING';message.textContent='Match on!';refresh();resetBall(Math.random()<.5?1:-1)}
