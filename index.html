@@ -1106,6 +1106,7 @@ const shopToggle=document.querySelector('#shopToggle');shopToggle.addEventListen
 let skyRealmActive=false;
 let playerDiveTilt=0;
 let skyCameraYaw=0,skyCameraPitch=.42;
+let skyBodyYaw=0;
 canvas.addEventListener('pointermove',e=>{
  if(!skyRealmActive)return;
  skyCameraYaw-=e.movementX*.004;
@@ -1245,6 +1246,14 @@ function update(){
    wing.group.rotation.z=airborne?-.06+Math.sin(wingTime*.006+Math.PI/2)*.07:0;
  }
  for(const wing of arcDragonModel.userData.wings){wing.group.rotation.x=wing.side*(.12+Math.sin(wingTime*.0025)*.18);wing.group.rotation.z=wing.side*(.08+Math.sin(wingTime*.0025+1)*.08);}
+ if(skyRealmActive){
+   if(keys.has('KeyW')||keys.has('ArrowUp'))skyBodyYaw=0;
+   else if(keys.has('KeyS')||keys.has('ArrowDown'))skyBodyYaw=Math.PI;
+   else if(keys.has('KeyA')||keys.has('ArrowLeft'))skyBodyYaw=Math.PI/2;
+   else if(keys.has('KeyD')||keys.has('ArrowRight'))skyBodyYaw=-Math.PI/2;
+   let yawDiff=((skyBodyYaw-playerModel.rotation.y+Math.PI*3)%(Math.PI*2))-Math.PI;
+   playerModel.rotation.y+=yawDiff*.16;
+ }
  const diving=skyRealmActive&&(keys.has('ShiftLeft')||keys.has('ShiftRight'));
  playerDiveTilt+=((diving?-.58:0)-playerDiveTilt)*.12;
  playerModel.rotation.z=Math.sin(wingTime*.003)*.025+playerDiveTilt;
