@@ -663,12 +663,12 @@ function makeDragon(guardian=false){
 // Crystal King centaur: armored horse body, four legs, upright crowned torso, crystal wings
 function makeKing(){
  const g=new THREE.Group();
- const black=mat(0x171322,.48,.34,0x090611);
- const armor=mat(0x30243d,.42,.3,0x10091b);
- const goldTrim=mat(0xc99a43,.62,.24,0x654018);
- const crystal=mat(0xff42c8,.24,.12,0x8b146f);
+ const black=mat(0x30283b,.48,.34,0x10091b);
+ const armor=mat(0x594866,.42,.38,0x21132e);
+ const goldTrim=mat(0xf0bd59,.55,.3,0x8a541b);
+ const crystal=mat(0xff39c9,.24,.12,0xc51b91);
  const crystalBright=mat(0xff9be7,.2,.1,0xb72b88);
- const violet=mat(0x7629a8,.3,.2,0x351052);
+ const violet=mat(0x9852c4,.3,.2,0x552078);
  // Long, powerful four-legged centaur body.
  mesh(new THREE.SphereGeometry(1,28,20),black,g,[0,1.08,0],[1.95,.76,.82]);
  mesh(new THREE.SphereGeometry(.92,20,16),armor,g,[.55,1.32,0],[1.18,.58,.78]);
@@ -846,6 +846,20 @@ function makeKing(){
   ring.rotation.y=Math.PI/2;
  }
  mesh(new THREE.OctahedronGeometry(.22),crystalBright,g,[-4.28,.96,0]);
+ // Clearer royal silhouette: bright shoulder crests and visible chest/crown accents.
+ for(const side of [-1,1]){
+  const crest=mesh(new THREE.ConeGeometry(.2,.72,5),crystalBright,g,[.12,3.02,side*.7]);
+  crest.rotation.z=-.5;crest.rotation.x=side*.3;
+  const shoulderGem=mesh(new THREE.OctahedronGeometry(.2),crystalBright,g,[.38,2.73,side*.99]);
+  shoulderGem.rotation.z=.3;
+ }
+ for(let i=0;i<3;i++){
+  const chestRivet=mesh(new THREE.OctahedronGeometry(.105),brightGold,g,[1.42,2.43-i*.2,.02]);
+  chestRivet.rotation.z=.25;
+ }
+ // Keep every part of the opponent drawable as the camera follows the player.
+ g.scale.setScalar(1.08);
+ g.traverse(part=>{if(part.isMesh){part.frustumCulled=false;part.castShadow=true;part.receiveShadow=true;}});
 return g;
 }
 
