@@ -159,20 +159,21 @@ const particles=[];
 function burst(color,pos){for(let i=0;i<16;i++){const p=mesh(new THREE.OctahedronGeometry(.12+Math.random()*.13),mat(color,.3,.2,color),scene,[pos.x,pos.y,pos.z]);p.userData.v=new THREE.Vector3((Math.random()-.5)*.22,Math.random()*.22,(Math.random()-.5)*.22);p.userData.life=35;particles.push(p)}}
 let gems=0;try{gems=Math.max(0,Number(localStorage.getItem('dragonPongGems'))||0)}catch(e){}
 let playerScore=0,cpuScore=0,state='START',space=false,goldGlow=false,pinkGlow=false,playerJump=0,cpuJump=0,playerVY=0,cpuVY=0,ballV=new THREE.Vector3(),ballSpeed=0,serveDir=1;
-const keys={};const ps=document.querySelector('#ps'),cs=document.querySelector('#cs'),gemEl=document.querySelector('#gems'),message=document.querySelector('#message');
+const keys=new Set();const ps=document.querySelector('#ps'),cs=document.querySelector('#cs'),gemEl=document.querySelector('#gems'),message=document.querySelector('#message');
 function refresh(){ps.textContent=playerScore;cs.textContent=cpuScore;gemEl.textContent=gems}
 function resetBall(dir){goldGlow=false;pinkGlow=false;sphere.material=mat(0xfff0a0,.3,.16,0x9b6500);ballSpeed=Number(document.querySelector('#difficulty').value==='easy'?0.25:document.querySelector('#difficulty').value==='hard'?.39:.32);sphere.position.set(0,5,0);ballV.set(dir*ballSpeed,.04,(Math.random()-.5)*.12);ballGlow.color.set(0xffd34f);ballGlow.intensity=3;ballGlow.position.copy(sphere.position)}
 function start(){playerScore=0;cpuScore=0;playerModel.position.set(-12,0,0);cpuModel.position.set(12,0,0);playerJump=cpuJump=playerVY=cpuVY=0;state='PLAYING';message.textContent='Match on!';refresh();resetBall(Math.random()<.5?1:-1)}
 function point(playerWon){if(playerWon){playerScore++;gems+=10;try{localStorage.setItem('dragonPongGems',String(gems))}catch(e){}}else cpuScore++;refresh();if(playerScore>=7||cpuScore>=7){state='OVER';message.textContent=playerScore>=7?'YOU WIN! — Press SPACE to play again':'CRYSTAL KING WINS — Press SPACE to try again'}else{message.textContent=playerWon?'+10 GEMS!':'The Crystal King scores!';resetBall(playerWon?-1:1)}}
 document.querySelector('#restart').addEventListener('click',start);
-window.addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.code==='Space'){space=true;e.preventDefault();if(state!=='PLAYING')start()}if(e.key.toLowerCase()==='j'&&state==='PLAYING'&&playerJump<=0){playerVY=.28}if(['arrowup','arrowdown','arrowleft','arrowright'].includes(e.key.toLowerCase()))e.preventDefault()});
-window.addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;if(e.code==='Space')space=false});
+window.addEventListener('keydown',e=>{const code=e.code;if(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(code)){keys.add(code);e.preventDefault()}if(code==='Space'){space=true;e.preventDefault();if(state!=='PLAYING')start()}if(code==='KeyJ'&&state==='PLAYING'&&playerJump<=0){playerVY=.28}},true);
+window.addEventListener('keyup',e=>{keys.delete(e.code);if(e.code==='Space')space=false},true);
+window.addEventListener('blur',()=>{keys.clear();space=false});
 canvas.addEventListener('pointerdown',()=>{if(state!=='PLAYING')start()});
 function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
 function update(){
  if(state==='PLAYING'){
   const p=playerModel.position;
-  if(keys.w||keys.arrowup)p.x+=.22;if(keys.s||keys.arrowdown)p.x-=.22;if(keys.a||keys.arrowleft)p.z-=.22;if(keys.d||keys.arrowright)p.z+=.22;
+  const move=.22;\n   // Camera is behind Player 1: W/S move toward/away from the net, A/D move across the court.\n   if(keys.has('KeyW')||keys.has('ArrowUp'))p.x+=move;\n   if(keys.has('KeyS')||keys.has('ArrowDown'))p.x-=move;\n   if(keys.has('KeyA')||keys.has('ArrowLeft'))p.z-=move;\n   if(keys.has('KeyD')||keys.has('ArrowRight'))p.z+=move;
   p.x=clamp(p.x,-16,-2.1);p.z=clamp(p.z,-9,9);
   if(playerVY!==0||playerJump>0){playerJump+=playerVY;playerVY-=.012;if(playerJump<=0){playerJump=0;playerVY=0}}p.y=playerJump;
   // Crystal King tracks the ball and shifts along its half of the court.
