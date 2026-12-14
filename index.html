@@ -364,14 +364,29 @@
     if (keys.ArrowRight || keys.d || keys.D) player.x += player.speed;
     clampPlayer();
 
-    // Computer AI movement
+    // Computer AI movement: follow the ball vertically and move
+    // forward/backward along its half of the court to line up its hits.
     const aiCenter = computer.y + computer.height / 2;
     if (aiCenter < ball.y - 12) {
       computer.y += computer.speed;
     } else if (aiCenter > ball.y + 12) {
       computer.y -= computer.speed;
     }
+
+    const minComputerX = canvas.width / 2 + 12;
+    const maxComputerX = canvas.width - computer.width - 8;
+    // Aim slightly ahead of the ball, while staying on the computer's side.
+    const targetComputerX = Math.max(minComputerX, Math.min(maxComputerX,
+      ball.x + (ball.dx > 0 ? 48 : 12) - computer.width / 2));
+    const horizontalAISpeed = computer.speed * 0.65;
+    if (computer.x < targetComputerX - 4) {
+      computer.x = Math.min(targetComputerX, computer.x + horizontalAISpeed);
+    } else if (computer.x > targetComputerX + 4) {
+      computer.x = Math.max(targetComputerX, computer.x - horizontalAISpeed);
+    }
+
     clampPaddle(computer);
+    computer.x = Math.max(minComputerX, Math.min(maxComputerX, computer.x));
 
     // Volleyball flight: gravity pulls the ball down into a curved arc.
     ball.x += ball.dx;
