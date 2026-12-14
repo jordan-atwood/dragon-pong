@@ -139,7 +139,8 @@ function makeAncientTree(x,z,height,radius){
 }
 for(let i=0;i<34;i++){
  const x=-28+Math.random()*78,z=-27+Math.random()*54;
- if(Math.abs(x)<19&&Math.abs(z)<13)continue;
+ // Keep a wide, tree-free lane behind Player 1 for an unobstructed third-person view.
+ if((Math.abs(x)<19&&Math.abs(z)<13)||(x<3&&Math.abs(z)<18))continue;
  makeAncientTree(x,z,13+Math.random()*13,1.05+Math.random()*.8);
 }
 // Giant sacred Tree of Life rising beyond the far edge of the arena.
@@ -180,7 +181,8 @@ function forestPlatform(x,y,z,w,d){
 // Broad leafy crowns make the forest feel like a continuous canopy rather than isolated trees.
 for(let i=0;i<24;i++){
  const x=-35+Math.random()*83,z=-31+Math.random()*62;
- if(Math.abs(x)<19&&Math.abs(z)<13)continue;
+ // Keep the canopy clear above the camera lane too.
+ if((Math.abs(x)<19&&Math.abs(z)<13)||(x<3&&Math.abs(z)<18))continue;
  const crown=mesh(new THREE.IcosahedronGeometry(3.2+Math.random()*2.8,1),i%3===0?canopyMat:leafMats[i%leafMats.length],guardianForest,[x,17+Math.random()*9,z]);
  crown.scale.set(1.35,.62,1.15);
 }
