@@ -495,6 +495,121 @@
     ctx.restore();
   }
 
+  function drawOverlordPaddle(paddle) {
+    // Original pixel-art villain inspired by the Crystalized Overlord:
+    // a dark armored ruler with a jagged crown, glowing eyes, and crystal cape.
+    const cx = paddle.x + paddle.width / 2;
+    const cy = paddle.y + paddle.height / 2;
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.imageSmoothingEnabled = false;
+
+    // Ominous violet aura.
+    ctx.shadowColor = 'rgba(208, 45, 255, 0.8)';
+    ctx.shadowBlur = 13;
+
+    // Jagged crystal cape and back spikes.
+    ctx.fillStyle = '#35134f';
+    ctx.beginPath();
+    ctx.moveTo(8, -37); ctx.lineTo(31, -49); ctx.lineTo(24, -23);
+    ctx.lineTo(38, -12); ctx.lineTo(25, 2); ctx.lineTo(34, 28);
+    ctx.lineTo(10, 38); ctx.lineTo(-9, 34); ctx.lineTo(-30, 45);
+    ctx.lineTo(-24, 16); ctx.lineTo(-38, 3); ctx.lineTo(-24, -15);
+    ctx.lineTo(-30, -39); ctx.closePath(); ctx.fill();
+
+    ctx.shadowBlur = 0;
+    // Shoulder armor.
+    ctx.fillStyle = '#171321';
+    ctx.beginPath();
+    ctx.moveTo(-24, -24); ctx.lineTo(-39, -31); ctx.lineTo(-32, -13);
+    ctx.lineTo(-39, -4); ctx.lineTo(-20, 1); ctx.lineTo(-12, -12);
+    ctx.closePath(); ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(24, -24); ctx.lineTo(39, -31); ctx.lineTo(32, -13);
+    ctx.lineTo(39, -4); ctx.lineTo(20, 1); ctx.lineTo(12, -12);
+    ctx.closePath(); ctx.fill();
+
+    // Crown with tall curved horns.
+    ctx.fillStyle = '#24172f';
+    ctx.beginPath();
+    ctx.moveTo(-20, -34); ctx.lineTo(-31, -54); ctx.lineTo(-13, -45);
+    ctx.lineTo(-5, -61); ctx.lineTo(3, -44); ctx.lineTo(19, -57);
+    ctx.lineTo(17, -34); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#8f36b5';
+    ctx.beginPath();
+    ctx.moveTo(-29, -53); ctx.lineTo(-13, -45); ctx.lineTo(-20, -36);
+    ctx.closePath(); ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(-5, -60); ctx.lineTo(3, -44); ctx.lineTo(-4, -36);
+    ctx.closePath(); ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(19, -56); ctx.lineTo(17, -34); ctx.lineTo(8, -39);
+    ctx.closePath(); ctx.fill();
+
+    // Helmet and angular face.
+    ctx.fillStyle = '#090812';
+    ctx.beginPath();
+    ctx.moveTo(-19, -35); ctx.lineTo(19, -35); ctx.lineTo(25, -17);
+    ctx.lineTo(17, 5); ctx.lineTo(0, 18); ctx.lineTo(-17, 5);
+    ctx.lineTo(-25, -17); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#4b2864';
+    ctx.beginPath();
+    ctx.moveTo(-17, -30); ctx.lineTo(0, -38); ctx.lineTo(17, -30);
+    ctx.lineTo(12, -22); ctx.lineTo(-12, -22); ctx.closePath(); ctx.fill();
+
+    // Glowing eyes and central crystal mark.
+    ctx.fillStyle = '#ff315f';
+    ctx.beginPath();
+    ctx.moveTo(-18, -15); ctx.lineTo(-4, -11); ctx.lineTo(-15, -7);
+    ctx.closePath(); ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(18, -15); ctx.lineTo(4, -11); ctx.lineTo(15, -7);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#ef63ff';
+    ctx.beginPath();
+    ctx.moveTo(0, -25); ctx.lineTo(6, -15); ctx.lineTo(0, -5);
+    ctx.lineTo(-6, -15); ctx.closePath(); ctx.fill();
+
+    // Armored chest with purple crystal plates.
+    ctx.fillStyle = '#21152e';
+    ctx.beginPath();
+    ctx.moveTo(-17, 3); ctx.lineTo(17, 3); ctx.lineTo(23, 30);
+    ctx.lineTo(0, 42); ctx.lineTo(-23, 30); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#5c267c';
+    ctx.beginPath();
+    ctx.moveTo(-12, 7); ctx.lineTo(0, 13); ctx.lineTo(-3, 33);
+    ctx.lineTo(-17, 27); ctx.closePath(); ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(12, 7); ctx.lineTo(0, 13); ctx.lineTo(3, 33);
+    ctx.lineTo(17, 27); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#d84aff';
+    ctx.beginPath();
+    ctx.moveTo(0, 13); ctx.lineTo(8, 25); ctx.lineTo(0, 37);
+    ctx.lineTo(-8, 25); ctx.closePath(); ctx.fill();
+
+    // Crystal spikes along the cape edges.
+    ctx.fillStyle = '#a638d0';
+    for (const side of [-1, 1]) {
+      for (const y of [-8, 10, 27]) {
+        ctx.beginPath();
+        ctx.moveTo(side * 25, y);
+        ctx.lineTo(side * 39, y - 9);
+        ctx.lineTo(side * 31, y + 7);
+        ctx.closePath(); ctx.fill();
+      }
+    }
+
+    // Dark lower armor and bright amethyst trim.
+    ctx.fillStyle = '#100d19';
+    ctx.fillRect(-13, 37, 26, 12);
+    ctx.fillStyle = '#8732a8';
+    ctx.fillRect(-15, 35, 30, 4);
+    ctx.fillStyle = '#d65aff';
+    ctx.fillRect(-4, 39, 8, 10);
+
+    ctx.restore();
+  }
+
   function render() {
     // Crystalized final-battle arena background.
     drawBattlefieldBackground();
@@ -515,11 +630,7 @@
       belly: '#ffe08a', horn: '#fff4c4', outline: '#8a510c', shadow: '#70400b',
       highlight: '#fff6c7', scale: '#c98612', claw: '#fff9df', eye: '#35e6ff', glow: 'rgba(255,190,40,0.35)'
     });
-    drawDragonPaddle(computer, -1, {
-      body: '#f7c94b', wing: '#dfa51d', wingVein: '#fff2b5',
-      belly: '#ffdf83', horn: '#fff7d6', outline: '#96600d', shadow: '#74470a',
-      highlight: '#fff8d7', scale: '#d39218', claw: '#fffbe9', eye: '#ff553e', glow: 'rgba(255,196,55,0.35)'
-    });
+    drawOverlordPaddle(computer);
 
     // Ball
     if (gameState === 'PLAYING') {
