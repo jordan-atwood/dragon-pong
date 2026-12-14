@@ -53,12 +53,12 @@ const netTop=mesh(new THREE.BoxGeometry(.42,.18,20.4),goldBright,scene,[0,3.42,0
 // Crystalized Island backdrop (hidden while exploring Guardian Realm).
 const crystalBackdrop=new THREE.Group();scene.add(crystalBackdrop);
 // crystal spires around floating island
-for(let i=0;i<12;i++){let a=i*Math.PI/6,r=19;const crystal=mesh(new THREE.ConeGeometry(.65+Math.random()*.55,2+Math.random()*3,5),mat(i%2?0x7c36bd:0x287f9b,.5,.25),scene,[Math.cos(a)*r,1,Math.sin(a)*r]);crystal.rotation.z=(Math.random()-.5)*.3;}
+for(let i=0;i<12;i++){let a=i*Math.PI/6,r=19;const crystal=mesh(new THREE.ConeGeometry(.65+Math.random()*.55,2+Math.random()*3,5),mat(i%2?0x7c36bd:0x287f9b,.5,.25),crystalBackdrop,[Math.cos(a)*r,1,Math.sin(a)*r]);crystal.rotation.z=(Math.random()-.5)*.3;}
 
 // Crystalized final-battle skyline: storm clouds, distant city and floating crystal fortress.
 const stormMat=new THREE.MeshStandardMaterial({color:0x321344,roughness:1,transparent:true,opacity:.78});
 for(let i=0;i<22;i++){
- const cloud=mesh(new THREE.SphereGeometry(1,14,10),stormMat,scene,[24+Math.random()*24,12+Math.random()*13,-27+Math.random()*54],[3+Math.random()*4,1.1+Math.random()*1.8,3+Math.random()*5]);
+ const cloud=mesh(new THREE.SphereGeometry(1,14,10),stormMat,crystalBackdrop,[24+Math.random()*24,12+Math.random()*13,-27+Math.random()*54],[3+Math.random()*4,1.1+Math.random()*1.8,3+Math.random()*5]);
  cloud.rotation.y=Math.random()*Math.PI;
 }
 const cityDark=mat(0x21152f,.35,.62,0x170b27);
@@ -68,15 +68,15 @@ for(let i=0;i<30;i++){
  const z=-24+i*1.65+(Math.random()-.5)*.8;
  const h=3+Math.random()*8;
  const w=1+Math.random()*1.4;
- const b=mesh(new THREE.BoxGeometry(w,h,1.15+Math.random()),cityDark,scene,[29+Math.random()*3,h/2-1,z]);
+ const b=mesh(new THREE.BoxGeometry(w,h,1.15+Math.random()),cityDark,crystalBackdrop,[29+Math.random()*3,h/2-1,z]);
  // stepped rooftops give the skyline a layered Ninjago-city silhouette
- if(i%3===0)mesh(new THREE.BoxGeometry(w*.58,1.1,1.1),cityLit,scene,[29.1+Math.random()*2,h+.45,z]);
+ if(i%3===0)mesh(new THREE.BoxGeometry(w*.58,1.1,1.1),cityLit,crystalBackdrop,[29.1+Math.random()*2,h+.45,z]);
  for(let y=1.1;y<h-.2;y+=1.45){
-  if(Math.random()>.22)mesh(new THREE.BoxGeometry(.09,.36,.07),windowMat,scene,[28.48,y,z-.24]);
-  if(Math.random()>.25)mesh(new THREE.BoxGeometry(.09,.36,.07),windowMat,scene,[28.48,y,z+.24]);
+  if(Math.random()>.22)mesh(new THREE.BoxGeometry(.09,.36,.07),windowMat,crystalBackdrop,[28.48,y,z-.24]);
+  if(Math.random()>.25)mesh(new THREE.BoxGeometry(.09,.36,.07),windowMat,crystalBackdrop,[28.48,y,z+.24]);
  }
  if(i%2===0){
-  const rooftop=mesh(new THREE.ConeGeometry(.38,.95,5),pink,scene,[29.5,h+.55,z]);rooftop.rotation.z=Math.PI;
+  const rooftop=mesh(new THREE.ConeGeometry(.38,.95,5),pink,crystalBackdrop,[29.5,h+.55,z]);rooftop.rotation.z=Math.PI;
  }
 }
 // Tall glowing crystal formations frame the far city without covering the court.
@@ -99,7 +99,7 @@ for(let i=0;i<7;i++){
 // A brilliant magenta energy column links the fortress to the city.
 const beamMat=new THREE.MeshBasicMaterial({color:0xff65ef,transparent:true,opacity:.42});
 mesh(new THREE.CylinderGeometry(.16,.42,10,12,1,true),beamMat,crystalBackdrop,[32.8,6.5,0]);
-const beamLight=new THREE.PointLight(0xff4de8,95,32);beamLight.position.set(32.8,4.5,0);scene.add(beamLight);
+const beamLight=new THREE.PointLight(0xff4de8,95,32);beamLight.position.set(32.8,4.5,0);crystalBackdrop.add(beamLight);
 // Pink crystal clusters glimmer around the distant skyline.
 for(let i=0;i<18;i++){
  const z=-22+Math.random()*44;
