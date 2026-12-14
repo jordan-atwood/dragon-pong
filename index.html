@@ -120,7 +120,6 @@ function makeDragon(guardian=false){
    const plate=mesh(new THREE.SphereGeometry(.72,8,8),goldBright,g,[x,1.62,0],[.4,.72,.86]);plate.rotation.z=x*.06;
    const dorsal=mesh(new THREE.BoxGeometry(.48,.24,.62),goldBright,g,[x,2.12,0]);dorsal.rotation.z=-.08;
  }
- const ringMat=mat(0xffd96a,.8,.2,0x805000);
  for(let x of [-1.05,-.25,.55]){
    const ring=mesh(new THREE.TorusGeometry(.57,.075,10,28),ringMat,g,[x,1.5,0]);
    ring.rotation.y=Math.PI/2;
