@@ -161,6 +161,83 @@ const forestMistMat=new THREE.MeshBasicMaterial({color:0x9acda0,transparent:true
 for(let i=0;i<9;i++)mesh(new THREE.SphereGeometry(1,12,10),forestMistMat,guardianForest,[-15+i*7,2+Math.random()*2,-16+Math.random()*32],[5,1.2,3]);
 const forestLight=new THREE.PointLight(0x72ff9a,55,55);forestLight.position.set(22,13,-4);guardianForest.add(forestLight);
 const forestFill=new THREE.HemisphereLight(0xc9ffd2,0x203d29,1.8);guardianForest.add(forestFill);
+// Whispering Wood landmarks: a raised tree-house refuge, an old forest monastery,
+// and the luminous Source Circle set among the giant roots.
+const canopyMat=mat(0x8abf58,.02,.9), deepLeafMat=mat(0x16472f,.02,.94);
+const timberMat=mat(0x765038,.04,.88), stoneMat=mat(0x777b62,.18,.78);
+const warmWindowMat=new THREE.MeshBasicMaterial({color:0xffd88a});
+function forestPlatform(x,y,z,w,d){
+ const deck=mesh(new THREE.BoxGeometry(w,.42,d),timberMat,guardianForest,[x,y,z]);
+ for(let i=0;i<4;i++){
+  const px=x+(i%2?1:-1)*w*.42,pz=z+(i<2?-1:1)*d*.42;
+  const post=mesh(new THREE.CylinderGeometry(.16,.22,y,7),barkLight,guardianForest,[px,y/2,pz]);
+ }
+ for(let side of [-1,1]){
+  mesh(new THREE.BoxGeometry(w,.18,.16),barkLight,guardianForest,[x,y+.42,z+side*d*.48]);
+ }
+ return deck;
+}
+// Broad leafy crowns make the forest feel like a continuous canopy rather than isolated trees.
+for(let i=0;i<24;i++){
+ const x=-35+Math.random()*83,z=-31+Math.random()*62;
+ if(Math.abs(x)<19&&Math.abs(z)<13)continue;
+ const crown=mesh(new THREE.IcosahedronGeometry(3.2+Math.random()*2.8,1),i%3===0?canopyMat:leafMats[i%leafMats.length],guardianForest,[x,17+Math.random()*9,z]);
+ crown.scale.set(1.35,.62,1.15);
+}
+// Treetop hideout, with several connected timber decks, ladders and warm windows.
+forestPlatform(-24,8,-17,8,5);
+forestPlatform(-18,11,-13,6,4);
+forestPlatform(-29,6,-11,5,4);
+for(let i=0;i<7;i++){
+ const beam=mesh(new THREE.CylinderGeometry(.12,.17,7,7),barkLight,guardianForest,[-25+i*.85,5,-17]);
+ beam.rotation.z=(i%2?-.22:.22);
+}
+const hut=mesh(new THREE.BoxGeometry(5.4,3.1,4.4),timberMat,guardianForest,[-23.5,10.1,-17]);
+const hutRoof=mesh(new THREE.ConeGeometry(4.2,2.5,4),barkMat,guardianForest,[-23.5,12.85,-17]);
+hutRoof.rotation.y=Math.PI/4;
+for(let side of [-1,1]){
+ mesh(new THREE.BoxGeometry(.12,1.05,.75),warmWindowMat,guardianForest,[-26.24,10.2,-17+side*.9]);
+}
+mesh(new THREE.BoxGeometry(1.1,1.8,.15),barkMat,guardianForest,[-20.74,9.55,-17]);
+// Ancient monastery tucked into the trees on the far side of the arena.
+const monastery=mesh(new THREE.BoxGeometry(8,3.4,5.5),stoneMat,guardianForest,[35,1.7,13]);
+const monasteryRoof=mesh(new THREE.ConeGeometry(6.4,2.5,4),barkMat,guardianForest,[35,4.55,13]);
+monasteryRoof.rotation.y=Math.PI/4;
+for(let i=0;i<5;i++){
+ const col=mesh(new THREE.CylinderGeometry(.22,.3,3.1,8),barkLight,guardianForest,[31.8+i*1.6,.0,10.05]);
+ const cap=mesh(new THREE.BoxGeometry(.72,.2,.72),canopyMat,guardianForest,[31.8+i*1.6,3.15,10.05]);
+}
+for(let i=0;i<3;i++){
+ const window=mesh(new THREE.BoxGeometry(.18,1.2,.55),warmWindowMat,guardianForest,[30.94+i*4,2,10.18]);
+}
+// The Source Circle: a broad ring of old standing stones and a living-energy center.
+const sourceCenter=new THREE.Vector3(28,.08,-17);
+const sourceRing=mesh(new THREE.TorusGeometry(5.4,.28,12,72),lifeGlowMat,guardianForest,sourceCenter.toArray());
+sourceRing.rotation.x=Math.PI/2;
+const sourceInner=mesh(new THREE.CircleGeometry(4.9,64),new THREE.MeshBasicMaterial({color:0x397c4b,transparent:true,opacity:.55,side:THREE.DoubleSide}),guardianForest,[sourceCenter.x,.02,sourceCenter.z]);
+sourceInner.rotation.x=-Math.PI/2;
+for(let i=0;i<9;i++){
+ const a=i*Math.PI*2/9;
+ const stone=mesh(new THREE.CylinderGeometry(.34,.5,2.1+(i%3)*.45,7),stoneMat,guardianForest,[sourceCenter.x+Math.cos(a)*6,.9,sourceCenter.z+Math.sin(a)*6]);
+ const rune=mesh(new THREE.OctahedronGeometry(.23),lifeGlowMat,guardianForest,[sourceCenter.x+Math.cos(a)*6,2.1+(i%3)*.45,sourceCenter.z+Math.sin(a)*6]);
+}
+const sourceCore=mesh(new THREE.OctahedronGeometry(1.25,1),lifeGlowMat,guardianForest,[sourceCenter.x,1.55,sourceCenter.z]);
+const sourceBeam=mesh(new THREE.CylinderGeometry(.12,.55,9,12,1,true),new THREE.MeshBasicMaterial({color:0x8bffae,transparent:true,opacity:.2,side:THREE.DoubleSide}),guardianForest,[sourceCenter.x,5.6,sourceCenter.z]);
+// Small whimsical tree-folk silhouettes dotted around the forest floor.
+const treeFolkMat=mat(0x6d8c49,.05,.85), treeFolkFace=mat(0xffe2a0,.05,.45,0x6d4a18);
+for(let i=0;i<8;i++){
+ const x=-30+Math.random()*66,z=-22+Math.random()*44;
+ if(Math.abs(x)<19&&Math.abs(z)<13)continue;
+ const folk=new THREE.Group();guardianForest.add(folk);
+ mesh(new THREE.CapsuleGeometry(.34,.65,4,7),treeFolkMat,folk,[0,.62,0]);
+ mesh(new THREE.SphereGeometry(.42,10,8),treeFolkMat,folk,[0,1.35,0],[1,.85,.9]);
+ for(let side of [-1,1]){
+  const sprout=mesh(new THREE.ConeGeometry(.12,.55,5),canopyMat,folk,[side*.23,1.78,0]);sprout.rotation.z=-side*.4;
+  mesh(new THREE.SphereGeometry(.055,8,6),treeFolkFace,folk,[side*.14,1.39,.36]);
+ }
+ folk.position.set(x,0,z);
+}
+
 
 // Keep the original materials outside makeDragon so its skin-specific variables cannot shadow them.
 const baseDragonGold=gold,baseDragonBright=goldBright,baseDragonCream=cream;
