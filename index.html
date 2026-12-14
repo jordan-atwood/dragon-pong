@@ -631,8 +631,22 @@
 
     ctx.save();
     ctx.imageSmoothingEnabled = false;
+
+    // A warm golden aura surrounds Player 1's dragon.
+    const aura = ctx.createRadialGradient(
+      paddle.x + paddle.width / 2, paddle.y + paddle.height / 2, 8,
+      paddle.x + paddle.width / 2, paddle.y + paddle.height / 2, 76
+    );
+    aura.addColorStop(0, 'rgba(255, 211, 75, 0.30)');
+    aura.addColorStop(0.55, 'rgba(255, 174, 25, 0.16)');
+    aura.addColorStop(1, 'rgba(255, 174, 25, 0)');
+    ctx.fillStyle = aura;
+    ctx.beginPath();
+    ctx.ellipse(paddle.x + paddle.width / 2, paddle.y + paddle.height / 2, 48, 75, 0, 0, Math.PI * 2);
+    ctx.fill();
+
     ctx.shadowColor = colors.glow;
-    ctx.shadowBlur = 0;
+    ctx.shadowBlur = 13;
     for (let y = 0; y < H; y++) {
       for (let x = 0; x < W; x++) {
         const sourceX = facing === 1 ? x : W - 1 - x;
