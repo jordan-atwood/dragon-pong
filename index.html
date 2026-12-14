@@ -610,6 +610,52 @@ function makeDragon(guardian=false){
  for(let i=0;i<5;i++){
    const x=-2.05-i*.43,y=1.57-i*.045,ridge=mesh(new THREE.OctahedronGeometry(.12-i*.009),scaleMat,g,[x,y+.16,0]);ridge.rotation.z=.35;
  }
+ // Extra artisan detailing: layered shoulder crests, fine armor seams and gem settings.
+ const seamMat=guardian?guardianGold:ringMat;
+ const insetMat=guardian?lifeGemMat:eyeMat;
+ for(const side of [-1,1]){
+   // Raised shoulder crest with small engraved plates and bright rivets.
+   const crest=mesh(new THREE.BoxGeometry(.72,.16,.12),seamMat,g,[.48,2.34,side*.72]);
+   crest.rotation.z=-.24;
+   for(let k=0;k<5;k++){
+     const x=.2+k*.14;
+     const scale=mesh(new THREE.SphereGeometry(.09,9,7),guardian?scaleMat:goldBright,g,[x,2.43,side*(.77+k*.012)],[1,.58,.42]);
+     scale.rotation.z=-.2;
+   }
+   // Layered foreleg and hind-leg guards with inset jewel studs.
+   for(const x of [-1.05,1.05]){
+     const shin=mesh(new THREE.BoxGeometry(.34,.42,.16),guardian?goldBright:gold,g,[x+.12,.53,side*.72]);
+     shin.rotation.z=x<0?.14:-.12;
+     mesh(new THREE.BoxGeometry(.25,.055,.19),seamMat,g,[x+.12,.72,side*.75]).rotation.z=shin.rotation.z;
+     mesh(new THREE.OctahedronGeometry(.085),insetMat,g,[x+.12,.52,side*.82]);
+   }
+   // Small engraved diamonds continue down the tail on both visible sides.
+   for(let i=0;i<5;i++){
+     const x=-2.15-i*.43,y=1.49-i*.045;
+     const stud=mesh(new THREE.OctahedronGeometry(.085-i*.008),i%2?scaleMat:seamMat,g,[x,y,side*.16]);
+     stud.rotation.z=.45;
+   }
+ }
+ // Four tiny forehead plates and bright eye glints make each head more expressive.
+ for(let i=0;i<headCount;i++){
+   const z=guardian?0:(i-1.5)*.58,hx=1.55+(i%2)*.14;
+   for(let j=0;j<3;j++){
+     const plate=mesh(new THREE.BoxGeometry(.16,.07,.24),guardian?guardianGold:goldBright,g,[hx-.18-j*.13,3.73-j*.035,z]);
+     plate.rotation.z=-.18;
+   }
+   for(const side of [-1,1]){
+     mesh(new THREE.SphereGeometry(.024,8,6),new THREE.MeshBasicMaterial({color:0xffffff}),g,[hx+.25,3.45,z+side*.475]);
+   }
+ }
+ // Fine armor bands and raised studs around the wing shoulder hinges.
+ for(const side of [-1,1]){
+   const hingeRing=mesh(new THREE.TorusGeometry(.36,.055,8,24),seamMat,g,[-.72,2.15,side*.77]);
+   hingeRing.rotation.y=Math.PI/2;
+   for(let i=0;i<6;i++){
+     const a=i*Math.PI/3;
+     mesh(new THREE.SphereGeometry(.045,8,6),insetMat,g,[-.72,2.15+Math.cos(a)*.36,side*(.81+Math.sin(a)*.04)]);
+   }
+ }
  const aura=mesh(new THREE.SphereGeometry(2.8,18,14),new THREE.MeshBasicMaterial({color:0xffc642,transparent:true,opacity:.07,side:THREE.BackSide}),g,[0,1.9,0]);
  aura.scale.set(1.5,.85,1.05);
  return g;
