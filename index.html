@@ -24,8 +24,29 @@ canvas{display:block;width:100%;height:100%}
 <div id="bar"><label>Difficulty <select id="difficulty"><option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Hard</option></select></label><button id="restart">Restart Match</button><button id="shopToggle" type="button">🐉 Dragon Shop</button><button id="worldToggle" type="button">🌍 World Select</button></div>
 <div id="worldPanel"><div class="world-card selected"><strong>💎 Crystalized Island</strong><small>Dark skies • Crystal fortress • Main arena</small><span class="badge">CURRENT WORLD</span><button id="chooseCrystalWorld" type="button">Play This World</button></div><div class="world-card"><strong>🌿 Guardian Realm</strong><small>Whispering Wood • Giant ancient trees • Glowing life crystals</small><button id="chooseGuardianWorld" type="button">Enter Guardian Realm</button></div><div class="world-card"><strong>☁️ Sky Realm</strong><small>Cloud Kingdom • Floating islands • Golden sky palaces</small><button id="chooseSkyWorld" type="button">Enter Sky Realm</button></div><button id="worldClose" type="button">Close World Select</button></div><div id="skinShop"><strong>🐉 Dragon Skins</strong><span class="shop-price">Guardian Dragon — 1,000 💎</span><span class="shop-description">Emerald, pearl and gold guardian dragon.</span><button id="guardianPreview" type="button">Preview Guardian</button><button id="guardianBuy">Buy Guardian — 1,000 💎</button><span class="shop-price">Ultra Dragon — 1,500 💎</span><span class="shop-description">Four golden heads, white-and-gold armor, green patterned wings and a long green tail.</span><button id="ultraPreview" type="button">Preview Ultra Dragon</button><button id="ultraBuy">Buy Ultra Dragon — 1,500 💎</button><button id="shopClose" type="button">Close</button><span id="skinStatus">Choose a dragon skin to preview or unlock.</span></div><div id="stats"><span>🐉 PLAYER: <b id="ps">0</b></span><span>💎 GEMS: <b id="gems">0</b></span><span>👑 CPU: <b id="cs">0</b></span></div>
 <div id="game"><canvas id="view"></canvas></div><div id="message">Press SPACE or click the arena to start!</div>
+<script>
+(function(){
+  function showGameError(message){
+    let panel=document.getElementById('gameError');
+    if(!panel){
+      panel=document.createElement('div');panel.id='gameError';
+      panel.style.cssText='max-width:900px;width:min(900px,96vw);margin:12px auto;padding:16px;border:2px solid #ff8b8b;border-radius:12px;background:#32151f;color:#fff;font:14px/1.5 system-ui,sans-serif;white-space:pre-wrap';
+      const host=document.getElementById('game');if(host&&host.parentNode)host.parentNode.insertBefore(panel,host.nextSibling);else document.body.appendChild(panel);
+    }
+    panel.textContent='The game could not start. '+message+' Please refresh the page. If this keeps happening, send this message: '+message;
+  }
+  window.addEventListener('error',function(e){if(e.message)showGameError(e.message);else if(e.target&&e.target.tagName==='SCRIPT')showGameError('A game script could not load. Check your internet connection and refresh.');},true);
+  window.addEventListener('unhandledrejection',function(e){showGameError(e.reason&&e.reason.message?e.reason.message:String(e.reason||'Unknown startup error'));});
+})();
+</script>
 <script type="module">
-import * as THREE from 'three';
+let THREE;
+try{
+  THREE=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
+}catch(primaryError){
+  try{THREE=await import('https://unpkg.com/three@0.160.0/build/three.module.js');}
+  catch(fallbackError){throw new Error('Could not load the 3D graphics library from either source. Check your internet connection.');}
+}
 const canvas=document.querySelector('#view'), host=document.querySelector('#game');
 const scene=new THREE.Scene(); scene.background=new THREE.Color(0x190d31); scene.fog=new THREE.Fog(0x190d31,48,125);
 const camera=new THREE.PerspectiveCamera(48,1,.1,150); camera.position.set(-23,10,0); camera.lookAt(-2,2,0);
