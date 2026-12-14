@@ -745,5 +745,5 @@ function update(){
 }
 function resize(){const w=host.clientWidth,h=host.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
 new ResizeObserver(resize).observe(host);resize();
-function loop(){requestAnimationFrame(loop);update();const p=playerModel.position;const guardianView=guardianForest.visible;const cameraTarget=new THREE.Vector3(p.x+9,1.8,p.z);const cameraPosition=new THREE.Vector3(p.x-18,guardianView?38:15,p.z+1.2);camera.position.lerp(cameraPosition,guardianView?.12:.09);camera.lookAt(cameraTarget);renderer.render(scene,camera)}loop();refresh();
+function loop(){requestAnimationFrame(loop);update();const p=playerModel.position;const guardianView=guardianForest.visible;const cameraTarget=new THREE.Vector3(p.x+9,1.8,p.z);const cameraPosition=new THREE.Vector3(p.x-18,guardianView?24:15,p.z+1.2);camera.position.lerp(cameraPosition,guardianView?.1:.09);camera.lookAt(cameraTarget);renderer.render(scene,camera)}loop();refresh();
 </script></body></html>
