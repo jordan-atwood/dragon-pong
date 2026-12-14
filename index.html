@@ -70,7 +70,7 @@
 
   <h1>DRAGON VOLLEYBALL</h1>
   <div class="controls">
-    Hold <span>SPACE</span> as your dragon hits the ball to launch it at double speed. &nbsp;|&nbsp; Move your dragon: <span>W / S</span> or <span>Up / Down</span> to move vertically, <span>A / D</span> or <span>Left / Right</span> to move forward/backward, or <span>Mouse</span> &nbsp;|&nbsp; First to <span>7</span> Wins
+    Hold <span>SPACE</span> as your dragon hits the ball to launch it at double speed. &nbsp;|&nbsp; Move your dragon: <span>W / S</span> or <span>Up / Down</span> vertically, <span>A / D</span> or <span>Left / Right</span> forward/back, <span>J</span> to jump, or <span>Mouse</span> &nbsp;|&nbsp; First to <span>7</span> Wins
   </div>
   <div class="toolbar">
     <label for="difficulty">Difficulty:</label>
@@ -122,6 +122,8 @@
     height: PADDLE_HEIGHT,
     speed: 7,
     dy: 0,
+    jumpHeight: 0,
+    jumpVelocity: 0,
     score: 0
   };
 
@@ -131,6 +133,9 @@
     width: PADDLE_WIDTH,
     height: PADDLE_HEIGHT,
     speed: difficulties.medium.aiSpeed,
+    jumpHeight: 0,
+    jumpVelocity: 0,
+    jumpCooldown: 0,
     score: 0
   };
 
@@ -189,6 +194,7 @@
   // Keyboard Listeners
   window.addEventListener('keydown', (e) => {
     if (e.code === 'Space') spaceHeld = true;
+    if (e.code === 'KeyJ' && gameState === 'PLAYING' && player.jumpHeight === 0) player.jumpVelocity = 12;
     if (e.key in keys) {
       keys[e.key] = true;
       if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(e.key)) {
@@ -235,6 +241,17 @@
     restartBtn.blur();
   });
 
+  function updateJump(paddle) {
+    if (paddle.jumpVelocity !== 0 || paddle.jumpHeight > 0) {
+      paddle.jumpHeight += paddle.jumpVelocity;
+      paddle.jumpVelocity -= 0.62; // gravity pulls the character back down
+      if (paddle.jumpHeight <= 0) {
+        paddle.jumpHeight = 0;
+        paddle.jumpVelocity = 0;
+      }
+    }
+  }
+
   function clampPaddle(paddle) {
     if (paddle.y < 0) paddle.y = 0;
     if (paddle.y + paddle.height > canvas.height) {
@@ -254,8 +271,8 @@
     return (
       b.x - b.radius < p.x + p.width &&
       b.x + b.radius > p.x &&
-      b.y - b.radius < p.y + p.height &&
-      b.y + b.radius > p.y
+      b.y - b.radius < p.y - (p.jumpHeight || 0) + p.height &&
+      b.y + b.radius > p.y - (p.jumpHeight || 0)
     );
   }
 
@@ -361,6 +378,9 @@
     updateElementalEffects();
     if (gameState !== 'PLAYING') return;
 
+    updateJump(player);
+    updateJump(computer);
+
     // Player movement: vertical controls plus forward/backward along the court.
     if (keys.ArrowUp || keys.w || keys.W) player.y -= player.speed;
     if (keys.ArrowDown || keys.s || keys.S) player.y += player.speed;
@@ -370,11 +390,20 @@
 
     // Computer AI movement: follow the ball vertically and move
     // forward/backward along its half of the court to line up its hits.
-    const aiCenter = computer.y + computer.height / 2;
+    const aiCenter = computer.y - computer.jumpHeight + computer.height / 2;
     if (aiCenter < ball.y - 12) {
       computer.y += computer.speed;
     } else if (aiCenter > ball.y + 12) {
       computer.y -= computer.speed;
+    }
+
+    // The computer makes a short automatic jump when a reachable ball approaches.
+    if (computer.jumpCooldown > 0) computer.jumpCooldown--;
+    const ballApproachingComputer = ball.dx > 0 && ball.x > canvas.width * 0.58;
+    if (ballApproachingComputer && computer.jumpHeight === 0 && computer.jumpCooldown === 0 &&
+        ball.y > computer.y + 8 && ball.y < computer.y + computer.height + 85) {
+      computer.jumpVelocity = 10.5;
+      computer.jumpCooldown = 48;
     }
 
     const minComputerX = canvas.width / 2 + 60;
@@ -942,12 +971,12 @@
     drawText('CPU', (canvas.width * 3) / 4, 92, '14px', '#777');
 
     // Dragon paddles
-    drawDragonPaddle(player, 1, {
+    drawDragonPaddle({ ...player, y: player.y - player.jumpHeight }, 1, {
       body: '#f2bd35', wing: '#d99a16', wingVein: '#fff0a0',
       belly: '#ffe08a', horn: '#fff4c4', outline: '#8a510c', shadow: '#70400b',
       highlight: '#fff6c7', scale: '#c98612', claw: '#fff9df', eye: '#35e6ff', glow: 'rgba(255,190,40,0.35)'
     });
-    drawOverlordPaddle(computer);
+    drawOverlordPaddle({ ...computer, y: computer.y - computer.jumpHeight });
 
     // Ball
     if (gameState === 'PLAYING') {
