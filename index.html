@@ -44,7 +44,7 @@ const underside=mesh(new THREE.ConeGeometry(9,8,6),mat(0x30204b,.4,.5),scene,[0,
 const islandDecor=[];for(let i=0;i<18;i++){const c=mesh(new THREE.OctahedronGeometry(.5+Math.random()*.9),mat(i%2?0x7439aa:0x3c9bb0,.4,.25),scene,[(Math.random()-.5)*42,-1.2-Math.random()*3,-12+Math.random()*24]);c.rotation.set(Math.random()*3,Math.random()*3,Math.random()*3);islandDecor.push(c)}
 const court=mesh(new THREE.BoxGeometry(32,.08,20),mat(0x302044,.15,.65),scene,[0,-.12,0]);
 const lineMat=mat(0xd6b4ff,.2,.3,0x442266);
-function line(x1,z1,x2,z2,y=.0){const dx=x2-x1,dz=z2-z1,len=Math.hypot(dx,dz);const m=mesh(new THREE.BoxGeometry(len,.025,.055),lineMat,scene,[(x1+x2)/2,y,(z1+z2)/2]);m.rotation.y=-Math.atan2(dz,dx)}
+const courtLines=[];function line(x1,z1,x2,z2,y=.0){const dx=x2-x1,dz=z2-z1,len=Math.hypot(dx,dz);const m=mesh(new THREE.BoxGeometry(len,.025,.055),lineMat,scene,[(x1+x2)/2,y,(z1+z2)/2]);m.rotation.y=-Math.atan2(dz,dx);courtLines.push(m)}
 line(-16,-10,16,-10);line(-16,10,16,10);line(-16,-10,-16,10);line(16,-10,16,10);line(0,-10,0,10,.03);
 const netMat=mat(0xc8a5ec,.3,.4,0x3d185c);
 const net=mesh(new THREE.BoxGeometry(.22,3.5,20),netMat,scene,[0,1.65,0]);
@@ -804,22 +804,23 @@ const keys=new Set();const ps=document.querySelector('#ps'),cs=document.querySel
 function refresh(){ps.textContent=playerScore;cs.textContent=cpuScore;gemEl.textContent=gems}
 const guardianBuy=document.querySelector('#guardianBuy'),guardianPreview=document.querySelector('#guardianPreview'),ultraBuy=document.querySelector('#ultraBuy'),ultraPreview=document.querySelector('#ultraPreview'),skinStatus=document.querySelector('#skinStatus');
 const shopToggle=document.querySelector('#shopToggle');shopToggle.addEventListener('click',()=>document.body.classList.toggle('shop-open'));document.querySelector('#shopClose').addEventListener('click',()=>document.body.classList.remove('shop-open'));
-let skyRealmActive=false;\nconst worldToggle=document.querySelector('#worldToggle');worldToggle.addEventListener('click',()=>{document.body.classList.toggle('world-open');document.body.classList.remove('shop-open')});document.querySelector('#worldClose').addEventListener('click',()=>document.body.classList.remove('world-open'));function selectWorld(world){
+let skyRealmActive=false;
+const worldToggle=document.querySelector('#worldToggle');worldToggle.addEventListener('click',()=>{document.body.classList.toggle('world-open');document.body.classList.remove('shop-open')});document.querySelector('#worldClose').addEventListener('click',()=>document.body.classList.remove('world-open'));function selectWorld(world){
  const guardian=world==='guardian',sky=world==='sky';
  skyRealmActive=sky;skyRealm.visible=sky;guardianForest.visible=guardian;crystalBackdrop.visible=!guardian&&!sky;
  kingModel.visible=!guardian&&!sky;arcDragonModel.visible=guardian;
- floor.visible=!sky;underside.visible=!sky;court.visible=!sky;net.visible=!sky;netTop.visible=!sky;
+ floor.visible=!sky;underside.visible=!sky;court.visible=!sky;net.visible=!sky;netTop.visible=!sky;for(const lineMesh of courtLines)lineMesh.visible=!sky;
  for(const post of netPosts)post.visible=!sky;for(const shard of islandDecor)shard.visible=!sky;
  sphere.visible=!sky;ballGlow.visible=!sky;goldAura.visible=!sky;goldHalo.visible=!sky;pinkAura.visible=!sky;pinkHalo.visible=!sky;greenAura.visible=!sky;greenHalo.visible=!sky;shadowBall.visible=!sky;
  if(sky){playerModel.position.set(0,19,0);state='FLYING';playerJump=1;playerVY=0;scene.background=new THREE.Color(0x8fc9ed);scene.fog=new THREE.Fog(0xb9dcf1,95,230);}
  else{
-  if(skyRealmActive===false&&state==='FLYING')state='START';
+  if(state==='FLYING')state='START';
   playerModel.position.set(-12,0,0);playerJump=0;playerVY=0;
   scene.background=new THREE.Color(guardian?0x173d2c:0x190d31);
   scene.fog=new THREE.Fog(guardian?0x315b3c:0x190d31,guardian?34:48,guardian?105:125);
  }
  document.body.classList.remove('world-open');
- message.textContent=sky?'Welcome to the Sky Realm! Free flight: W/S forward and back, A/D turn sideways, SPACE rise, SHIFT descend.':guardian?'Whispering Wood selected! Explore the Guardian Realm. Press SPACE to play.':'Crystalized Island selected! Press SPACE or click the arena to play.';
+ message.textContent=sky?'Welcome to the Sky Realm! Free flight: W/S forward and back, A/D sideways, SPACE rise, SHIFT descend.':guardian?'Whispering Wood selected! Explore the Guardian Realm. Press SPACE to play.':'Crystalized Island selected! Press SPACE or click the arena to play.';
 }
 document.querySelector('#chooseCrystalWorld').addEventListener('click',()=>selectWorld('crystal'));
 document.querySelector('#chooseGuardianWorld').addEventListener('click',()=>selectWorld('guardian'));
@@ -858,7 +859,7 @@ function update(){
   if(keys.has('KeyD')||keys.has('ArrowRight'))p.z+=move;
   if(space)p.y+=move;
   if(keys.has('ShiftLeft')||keys.has('ShiftRight'))p.y-=move;
-  p.x=clamp(p.x,-115,115);p.z=clamp(p.z,-95,95);p.y=clamp(p.y,3,105);
+  p.x=clamp(p.x,-125,125);p.z=clamp(p.z,-110,110);p.y=clamp(p.y,2,115);
   playerJump=1;
  }else if(state==='PLAYING'){
   const p=playerModel.position;
