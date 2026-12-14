@@ -1217,10 +1217,18 @@ function update(){
  const walking=forward||sideways;
  const gait=wingTime*.012;
  for(const leg of (playerModel.userData.legs||[])){
-   const step=walking?Math.sin(gait+leg.phase)*.78:0;
-   const sideStep=sideways?Math.sin(gait+leg.phase)*.34:0;
-   leg.group.rotation.z=forward?step:step*.35;
-   leg.group.rotation.x=sideStep;
+   if(skyRealmActive){
+     // Tuck the legs into a clear flying pose: front legs reach forward,
+     // while the rear legs fold back beneath the dragon.
+     const frontLeg=leg.group.position.x>0;
+     leg.group.rotation.z=frontLeg?.82:-.62;
+     leg.group.rotation.x=frontLeg?-.12:.12;
+   }else{
+     const step=walking?Math.sin(gait+leg.phase)*.78:0;
+     const sideStep=sideways?Math.sin(gait+leg.phase)*.34:0;
+     leg.group.rotation.z=forward?step:step*.35;
+     leg.group.rotation.x=sideStep;
+   }
  }
  // Slow, even wingbeats continue at the same rhythm on the ground and in flight.
  const flap=.38+Math.sin(wingTime*.006)*.52;
