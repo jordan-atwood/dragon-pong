@@ -256,6 +256,24 @@
     }
   }
 
+  function blastPinkCrystals(x, y, direction) {
+    // The Overlord fires sharp amethyst shards toward the ball.
+    for (let i = 0; i < 30; i++) {
+      const spread = (Math.random() - 0.5) * 1.65;
+      const speed = 2.5 + Math.random() * 5;
+      elementalEffects.push({
+        x, y,
+        vx: direction * speed * (0.7 + Math.random() * 0.45),
+        vy: Math.sin(spread) * speed,
+        life: 24 + Math.random() * 16,
+        maxLife: 40,
+        size: 4 + Math.random() * 7,
+        element: 'crystal',
+        color: Math.random() < 0.4 ? '#ffd5ff' : (Math.random() < 0.5 ? '#f05bff' : '#b52bd6')
+      });
+    }
+  }
+
   function updateElementalEffects() {
     for (let i = elementalEffects.length - 1; i >= 0; i--) {
       const p = elementalEffects[i];
@@ -279,6 +297,27 @@
         ctx.moveTo(p.x, p.y);
         ctx.lineTo(p.x - p.vx * 1.5 + (Math.random() - 0.5) * 5, p.y - p.vy * 1.5 - 5);
         ctx.stroke();
+      } else if (p.element === 'crystal') {
+        // Faceted diamond shards with a bright central glint.
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate((p.x + p.y) * 0.025);
+        ctx.beginPath();
+        ctx.moveTo(0, -p.size);
+        ctx.lineTo(p.size * 0.58, -p.size * 0.18);
+        ctx.lineTo(p.size * 0.28, p.size);
+        ctx.lineTo(-p.size * 0.48, p.size * 0.35);
+        ctx.lineTo(-p.size * 0.62, -p.size * 0.25);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,0.8)';
+        ctx.beginPath();
+        ctx.moveTo(0, -p.size * 0.72);
+        ctx.lineTo(p.size * 0.18, -p.size * 0.05);
+        ctx.lineTo(-p.size * 0.18, p.size * 0.12);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
       } else if (p.element === 'ice' || p.element === 'earth') {
         ctx.save();
         ctx.translate(p.x, p.y);
@@ -334,6 +373,8 @@
     if (checkCollision(ball, activePaddle)) {
       if (activePaddle === player) {
         blastElement(player.x + player.width + 3, ball.y, 1);
+      } else {
+        blastPinkCrystals(computer.x - 3, ball.y, -1);
       }
       // Calculate bounce angle based on where the ball hit the paddle
       const collidePoint = (ball.y - (activePaddle.y + activePaddle.height / 2)) / (activePaddle.height / 2);
