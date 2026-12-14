@@ -157,6 +157,7 @@
   };
 
   let spaceHeld = false;
+  let goldBallGlow = false;
 
   const keys = {
     ArrowUp: false,
@@ -189,6 +190,7 @@
   }
 
   function resetBall(direction) {
+    goldBallGlow = false;
     const level = difficulties[difficultySelect.value];
     ball.x = canvas.width / 2;
     ball.y = canvas.height / 2;
@@ -466,7 +468,8 @@
         ball.x = computer.x - ball.radius;
       }
       // Lower contacts lift the shot. Space boosts only this flight.
-      const speed = activePaddle === player && spaceHeld ? ball.speed * 2 : ball.speed;
+      goldBallGlow = activePaddle === player && spaceHeld;
+      const speed = goldBallGlow ? ball.speed * 2 : ball.speed;
       const targetY = 300 - hitOffset * (hitOffset > 0 ? 210 : 110);
       launchBall(direction, speed, targetY);
     }
@@ -1005,11 +1008,11 @@
     if (gameState === 'PLAYING') {
       const elementStyle = elementStyles[activeElement];
       ctx.save();
-      ctx.shadowColor = elementStyle.color;
-      ctx.shadowBlur = 17;
+      ctx.shadowColor = goldBallGlow ? '#ffd700' : elementStyle.color;
+      ctx.shadowBlur = goldBallGlow ? 32 : 17;
       ctx.beginPath();
       ctx.arc(ball.x, ball.y, ball.radius + 1, 0, Math.PI * 2);
-      ctx.fillStyle = elementStyle.light;
+      ctx.fillStyle = goldBallGlow ? '#fff2a6' : elementStyle.light;
       ctx.fill();
       ctx.closePath();
       ctx.restore();
