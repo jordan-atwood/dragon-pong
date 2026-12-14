@@ -781,20 +781,15 @@ function makeKing(){
  }
  for(let i=0;i<4;i++)mesh(new THREE.BoxGeometry(.7,.035,.035),darkSeam,g,[-.9+i*.38,1.65,.86]);
 
- // Major silhouette upgrade: royal layered cape flowing behind the centaur torso.
- const capeMat=mat(0x351044,.72,.18),capeLining=mat(0x8c236f,.58,.22);
- const capeShape=new THREE.Shape();
- capeShape.moveTo(.35,2.72);capeShape.quadraticCurveTo(-.45,2.45,-.75,1.65);
- capeShape.lineTo(-1.35,.88);capeShape.quadraticCurveTo(-.55,1.02,.02,.72);
- capeShape.quadraticCurveTo(.42,1.28,.55,2.1);capeShape.lineTo(.35,2.72);
- const cape=mesh(new THREE.ShapeGeometry(capeShape,18),capeMat,g,[-.25,0,-.18]);
- cape.material.side=THREE.DoubleSide;
- const capeEdge=new THREE.CatmullRomCurve3([
-  new THREE.Vector3(.1,2.68,-.17),new THREE.Vector3(-.62,1.9,-.17),
-  new THREE.Vector3(-1.42,.9,-.17),new THREE.Vector3(-.55,1.05,-.17),
-  new THREE.Vector3(.05,.72,-.17)
- ]);
- mesh(new THREE.TubeGeometry(capeEdge,36,.045,7,false),brightGold,g);
+ // Extra small armor ornaments instead of a large cape, keeping the computer clearly visible.
+ for(const side of [-1,1]){
+  for(let i=0;i<3;i++){
+   const badge=mesh(new THREE.OctahedronGeometry(.12),crystalBright,g,[-.92+i*.38,2.02,side*.79]);
+   badge.rotation.z=.25;
+  }
+  const backRidge=mesh(new THREE.BoxGeometry(.72,.09,.12),brightGold,g,[-.48,2.48,side*.48]);
+  backRidge.rotation.z=-.12;
+ }
  // Layered breastplate and abdominal armor make the upper body read as crafted plate.
  for(let i=0;i<4;i++){
   const y=2.43-i*.22,w=.72-i*.075;
