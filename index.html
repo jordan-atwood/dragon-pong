@@ -871,7 +871,9 @@ function makeUltraDragon(){
 }
 let guardianOwned=false,guardianEquipped=false,ultraOwned=false,ultraEquipped=false;try{guardianOwned=localStorage.getItem('guardianDragonOwned')==='true';ultraOwned=localStorage.getItem('ultraDragonOwned')==='true';const savedDragonSkin=localStorage.getItem('dragonSkin');guardianEquipped=guardianOwned&&savedDragonSkin==='guardian';ultraEquipped=savedDragonSkin==='ultra'||(!savedDragonSkin&&!guardianEquipped);if(ultraEquipped)ultraOwned=true;}catch(e){ultraEquipped=true;ultraOwned=true;}
 const playerModel=ultraEquipped?makeUltraDragon():makeDragon(guardianEquipped);scene.add(playerModel);playerModel.position.set(-12,0,0);
-const cpuModel=new THREE.Group();const kingModel=makeKing();const arcDragonModel=makeArcDragon();arcDragonModel.visible=false;cpuModel.add(kingModel,arcDragonModel);scene.add(cpuModel);cpuModel.position.set(12,0,0);cpuModel.rotation.y=Math.PI;
+const cpuModel=new THREE.Group();const kingModel=makeKing();
+// Keep Guardian Realm startup safe if the specialized Arc Dragon builder is unavailable.
+const arcDragonModel=typeof makeArcDragon==='function'?makeArcDragon():makeDragon(true);arcDragonModel.visible=false;cpuModel.add(kingModel,arcDragonModel);scene.add(cpuModel);cpuModel.position.set(12,0,0);cpuModel.rotation.y=Math.PI;
 // Sky Realm: a bright Cloud Kingdom-inspired free-flight world.
 const skyRealm=new THREE.Group();scene.add(skyRealm);skyRealm.visible=false;
 const cloudWhite=new THREE.MeshStandardMaterial({color:0xf4fbff,roughness:.92});
