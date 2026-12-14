@@ -880,6 +880,21 @@ const skyRealm=new THREE.Group();scene.add(skyRealm);skyRealm.visible=false;
 const cloudWhite=new THREE.MeshStandardMaterial({color:0xf4fbff,roughness:.92});
 const cloudShade=new THREE.MeshStandardMaterial({color:0xb9d8ef,roughness:1});
 const skyStone=mat(0xd9e5ec,.22,.72), skyGold=mat(0xe7b94e,.68,.28,0x60400d), skyBlue=mat(0x76c8e8,.28,.32,0x164c68);
+ // Broad floating cloud-ground beneath the Sky Realm, so the world has a clear lower surface.
+ const skyGroundTop=-.35;
+ const skyGroundDeck=mesh(new THREE.BoxGeometry(240,2.2,190),cloudWhite,skyRealm,[0,skyGroundTop-1.1,0]);
+ const skyGroundUnderside=mesh(new THREE.ConeGeometry(118,34,12),mat(0x91aabd,.2,.88),skyRealm,[0,-20,0]);
+ skyGroundUnderside.rotation.y=Math.PI/12;
+ // Pale stone promenade and gold grid lines across the cloud meadow.
+ mesh(new THREE.BoxGeometry(150,.18,12),skyIvory,skyRealm,[0,skyGroundTop+.12,0]);
+ mesh(new THREE.BoxGeometry(12,.2,112),skyIvory,skyRealm,[0,skyGroundTop+.13,0]);
+ for(let gx=-90;gx<=90;gx+=30) mesh(new THREE.BoxGeometry(1.1,.16,190),skyGold,skyRealm,[gx,skyGroundTop+.1,0]);
+ for(let gz=-70;gz<=70;gz+=28) mesh(new THREE.BoxGeometry(240,.16,1),skyGold,skyRealm,[0,skyGroundTop+.1,gz]);
+ for(let i=0;i<36;i++){
+  const a=i*Math.PI*2/36, r=91+Math.random()*8;
+  skyCloud(Math.cos(a)*r,-.1+Math.random()*1.2,Math.sin(a)*r,5+Math.random()*5,1.8,4+Math.random()*4);
+ }
+
 function skyCloud(x,y,z,sx,sy,sz,parent=skyRealm){
  const puff=mesh(new THREE.SphereGeometry(1,14,10),Math.random()>.25?cloudWhite:cloudShade,parent,[x,y,z],[sx,sy,sz]);return puff;
 }
