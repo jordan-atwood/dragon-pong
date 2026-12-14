@@ -278,16 +278,19 @@ const sphere=mesh(new THREE.SphereGeometry(.48,32,24),mat(0xfff0a0,.3,.16,0x9b65
 const ballGlow=new THREE.PointLight(0xffd34f,3,9);scene.add(ballGlow);
 const goldAura=new THREE.Mesh(new THREE.SphereGeometry(.78,24,18),new THREE.MeshBasicMaterial({color:0xffc52e,transparent:true,opacity:.0,blending:THREE.AdditiveBlending,depthWrite:false}));scene.add(goldAura);
 const goldHalo=new THREE.Mesh(new THREE.SphereGeometry(1.08,24,18),new THREE.MeshBasicMaterial({color:0xffe18a,transparent:true,opacity:.0,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.BackSide}));scene.add(goldHalo);
+const pinkAura=new THREE.Mesh(new THREE.SphereGeometry(.92,24,18),new THREE.MeshBasicMaterial({color:0xff35cf,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}));scene.add(pinkAura);
+const pinkHalo=new THREE.Mesh(new THREE.SphereGeometry(1.35,24,18),new THREE.MeshBasicMaterial({color:0xff8be8,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.BackSide}));scene.add(pinkHalo);
 const shadowBall=mesh(new THREE.CircleGeometry(.8,24),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.35}),scene,[0,.02,0]);shadowBall.rotation.x=-Math.PI/2;
 const particles=[];
 const goldTrail=[];let trailTick=0;
 function burst(color,pos){for(let i=0;i<16;i++){const p=mesh(new THREE.OctahedronGeometry(.12+Math.random()*.13),mat(color,.3,.2,color),scene,[pos.x,pos.y,pos.z]);p.userData.v=new THREE.Vector3((Math.random()-.5)*.22,Math.random()*.22,(Math.random()-.5)*.22);p.userData.life=35;particles.push(p)}}
+function crystalBurst(pos){const colors=[0xff36c9,0xff79e3,0xd52aff,0xffb0ef];for(let i=0;i<18;i++){const size=.18+Math.random()*.3;const p=mesh(new THREE.OctahedronGeometry(size,0),mat(colors[i%colors.length],.38,.16,colors[i%colors.length]),scene,[pos.x,pos.y,pos.z]);p.rotation.set(Math.random()*6,Math.random()*6,Math.random()*6);const a=Math.random()*Math.PI*2,speed=.12+Math.random()*.23;p.userData.v=new THREE.Vector3(Math.cos(a)*speed,(Math.random()-.25)*.3,Math.sin(a)*speed);p.userData.spin=new THREE.Vector3((Math.random()-.5)*.18,(Math.random()-.5)*.18,(Math.random()-.5)*.18);p.userData.life=48+Math.floor(Math.random()*18);particles.push(p)}}
 let goldTrailActive=false;
 let gems=0;try{gems=Math.max(0,Number(localStorage.getItem('dragonPongGems'))||0)}catch(e){}
 let playerScore=0,cpuScore=0,state='START',space=false,goldGlow=false,pinkGlow=false,playerJump=0,cpuJump=0,playerVY=0,cpuVY=0,ballV=new THREE.Vector3(),ballSpeed=0,serveDir=1;
 const keys=new Set();const ps=document.querySelector('#ps'),cs=document.querySelector('#cs'),gemEl=document.querySelector('#gems'),message=document.querySelector('#message');
 function refresh(){ps.textContent=playerScore;cs.textContent=cpuScore;gemEl.textContent=gems}
-function resetBall(dir){goldGlow=false;goldTrailActive=false;pinkGlow=false;sphere.material=mat(0xfff0a0,.3,.16,0x9b6500);ballSpeed=Number(document.querySelector('#difficulty').value==='easy'?0.25:document.querySelector('#difficulty').value==='hard'?.39:.32);sphere.position.set(0,5,0);ballV.set(dir*ballSpeed,.04,(Math.random()-.5)*.12);ballGlow.color.set(0xffd34f);ballGlow.intensity=3;ballGlow.distance=9;goldAura.material.opacity=0;goldHalo.material.opacity=0;ballGlow.position.copy(sphere.position)}
+function resetBall(dir){goldGlow=false;goldTrailActive=false;pinkGlow=false;sphere.material=mat(0xfff0a0,.3,.16,0x9b6500);ballSpeed=Number(document.querySelector('#difficulty').value==='easy'?0.25:document.querySelector('#difficulty').value==='hard'?.39:.32);sphere.position.set(0,5,0);ballV.set(dir*ballSpeed,.04,(Math.random()-.5)*.12);ballGlow.color.set(0xffd34f);ballGlow.intensity=3;ballGlow.distance=9;goldAura.material.opacity=0;goldHalo.material.opacity=0;pinkAura.material.opacity=0;pinkHalo.material.opacity=0;ballGlow.position.copy(sphere.position)}
 function start(){playerScore=0;cpuScore=0;playerModel.position.set(-12,0,0);cpuModel.position.set(12,0,0);playerJump=cpuJump=playerVY=cpuVY=0;state='PLAYING';message.textContent='Match on!';refresh();resetBall(Math.random()<.5?1:-1)}
 function point(playerWon){if(playerWon){playerScore++;gems+=10;try{localStorage.setItem('dragonPongGems',String(gems))}catch(e){}}else cpuScore++;refresh();if(playerScore>=7||cpuScore>=7){state='OVER';message.textContent=playerScore>=7?'YOU WIN! — Press SPACE to play again':'CRYSTAL KING WINS — Press SPACE to try again'}else{message.textContent=playerWon?'+10 GEMS!':'The Crystal King scores!';resetBall(playerWon?-1:1)}}
 document.querySelector('#restart').addEventListener('click',start);
@@ -325,7 +328,7 @@ function update(){
   const kdx=sphere.position.x-(c.x-.9),kdz=sphere.position.z-c.z,kdy=sphere.position.y-(2+cpuJump);
   if(ballV.x>0&&Math.abs(kdx)<1.5&&Math.abs(kdz)<1.5&&Math.abs(kdy)<1.5){
    ballV.x=-(Math.abs(ballV.x)+.025);ballV.y=.13;ballV.z+=(sphere.position.z-c.z)*.02;
-   pinkGlow=true;goldGlow=false;goldTrailActive=false;ballGlow.color.set(0xff35c8);ballGlow.intensity=9;sphere.material=mat(0xffa5e5,.3,.15,0xb9007c);burst(0xff35c8,sphere.position);sphere.position.x=c.x-1.55;
+   pinkGlow=true;goldGlow=false;goldTrailActive=false;ballGlow.color.set(0xff35c8);ballGlow.intensity=22;ballGlow.distance=17;sphere.material=mat(0xffa5e5,.3,.15,0xff18b9);crystalBurst(sphere.position);sphere.position.x=c.x-1.55;
   }
   ballV.x=clamp(ballV.x,-.58,.58);ballV.z=clamp(ballV.z,-.3,.3);
   if(sphere.position.y<.5){point(sphere.position.x>0);return}
@@ -357,11 +360,15 @@ function update(){
  }
  playerModel.rotation.z=Math.sin(wingTime*.003)*.025;cpuModel.rotation.z=Math.sin(wingTime*.002)*.018;
  sphere.rotation.x+=.025;sphere.rotation.z+=.018;ballGlow.position.copy(sphere.position);
- goldAura.position.copy(sphere.position);goldHalo.position.copy(sphere.position);
+ goldAura.position.copy(sphere.position);goldHalo.position.copy(sphere.position);pinkAura.position.copy(sphere.position);pinkHalo.position.copy(sphere.position);
  const glowPulse=goldGlow?1+Math.sin(performance.now()*.012)*.12:0;
+ const pinkPulse=pinkGlow?1+Math.sin(performance.now()*.014)*.16:0;
  goldAura.material.opacity=goldGlow?.32*glowPulse:0;goldAura.scale.setScalar(goldGlow?1.05+Math.sin(performance.now()*.01)*.09:.01);
  goldHalo.material.opacity=goldGlow?.18*glowPulse:0;goldHalo.scale.setScalar(goldGlow?1.28+Math.sin(performance.now()*.01+1)*.1:.01);
  if(goldGlow){ballGlow.intensity=24*glowPulse;ballGlow.distance=16}
+ pinkAura.material.opacity=pinkGlow?.38*pinkPulse:0;pinkAura.scale.setScalar(pinkGlow?1.12+Math.sin(performance.now()*.012)*.1:.01);
+ pinkHalo.material.opacity=pinkGlow?.24*pinkPulse:0;pinkHalo.scale.setScalar(pinkGlow?1.5+Math.sin(performance.now()*.01+1)*.13:.01);
+ if(pinkGlow){ballGlow.intensity=22*pinkPulse;ballGlow.distance=17}
  shadowBall.position.set(sphere.position.x,.015,sphere.position.z);shadowBall.scale.setScalar(clamp(1.2-sphere.position.y*.07,.35,1.2));
 }
 function resize(){const w=host.clientWidth,h=host.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
