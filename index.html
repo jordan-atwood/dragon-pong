@@ -94,14 +94,15 @@
   const PADDLE_WIDTH = 42;
   const PADDLE_HEIGHT = 90;
   const BALL_RADIUS = 9;
-  const GRAVITY = 0.24;
+  const GRAVITY = 0.11;
   const COURT_FLOOR = 466;
+  const COURT_MARGIN = 8;
   const NET_TOP = 330;
 
   const difficulties = {
-    easy:   { aiSpeed: 3.5, ballSpeed: 5.0 },
-    medium: { aiSpeed: 5.2, ballSpeed: 6.5 },
-    hard:   { aiSpeed: 7.5, ballSpeed: 8.0 }
+    easy:   { aiSpeed: 3.5, ballSpeed: 6.0 },
+    medium: { aiSpeed: 5.2, ballSpeed: 7.5 },
+    hard:   { aiSpeed: 7.5, ballSpeed: 9.0 }
   };
 
   let gameState = 'START'; // 'START', 'PLAYING', 'GAMEOVER'
@@ -165,15 +166,23 @@
     computer.speed = level.aiSpeed;
   }
 
+  function launchBall(direction, speed, targetY) {
+    // Aim at the farthest legal contact point, even when hitting from midfield.
+    const inset = COURT_MARGIN + PADDLE_WIDTH + ball.radius - 1;
+    const targetX = direction > 0 ? canvas.width - inset : inset;
+    const frames = Math.ceil(Math.abs(targetX - ball.x) / speed);
+    ball.dx = (targetX - ball.x) / frames;
+    // update() moves before applying gravity, so the first step has no drop.
+    ball.dy = (targetY - ball.y) / frames - GRAVITY * (frames - 1) / 2;
+  }
+
   function resetBall(direction) {
     const level = difficulties[difficultySelect.value];
     ball.x = canvas.width / 2;
     ball.y = canvas.height / 2;
     ball.speed = level.ballSpeed;
 
-    const angle = (Math.random() * Math.PI / 3) - (Math.PI / 6); // -30 to +30 deg
-    ball.dx = direction * (ball.speed * 0.78);
-    ball.dy = -ball.speed * 0.88 - Math.random() * 1.2;
+    launchBall(direction, ball.speed, 220 + Math.random() * 120);
   }
 
   function resetGame() {
@@ -244,7 +253,7 @@
 
   // Player 1 can move around their own half of the court, but cannot cross the net.
   function clampPlayer() {
-    const minX = 8;
+    const minX = COURT_MARGIN;
     const maxX = canvas.width / 2 - player.width - 32;
     player.x = Math.max(minX, Math.min(maxX, player.x));
     clampPaddle(player);
@@ -378,7 +387,7 @@
     }
 
     const minComputerX = canvas.width / 2 + 60;
-    const maxComputerX = canvas.width - computer.width - 8;
+    const maxComputerX = canvas.width - computer.width - COURT_MARGIN;
     // Aim slightly ahead of the ball, while staying on the computer's side.
     const targetComputerX = Math.max(minComputerX, Math.min(maxComputerX,
       ball.x + (ball.dx > 0 ? 48 : 12) - computer.width / 2));
@@ -415,15 +424,15 @@
         blastPinkCrystals(computer.x - 3, ball.y, -1);
       }
       ball.speed = Math.min(ball.speed + 0.12, 10);
-      // Holding Space when the player dragon hits doubles this shot's speed.
-      if (activePaddle === player && spaceHeld) ball.speed *= 2;
-      ball.dx = direction * ball.speed * (0.72 + Math.abs(hitOffset) * 0.12);
-      ball.dy = -7.2 - hitOffset * 3.4;
       if (activePaddle === player) {
         ball.x = player.x + player.width + ball.radius;
       } else {
         ball.x = computer.x - ball.radius;
       }
+      // Lower contacts lift the shot. Space boosts only this flight.
+      const speed = activePaddle === player && spaceHeld ? ball.speed * 2 : ball.speed;
+      const targetY = 300 - hitOffset * (hitOffset > 0 ? 210 : 110);
+      launchBall(direction, speed, targetY);
     }
 
     // The center net blocks low shots; high arcs sail over it.
