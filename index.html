@@ -279,6 +279,11 @@ function makeDragon(guardian=false){
    const ring=mesh(new THREE.TorusGeometry(.57,.075,10,28),ringMat,g,[x,1.5,0]);
    ring.rotation.y=Math.PI/2;
  }
+ // Materials used by the detailed heads and their later scale decorations.
+ const scaleMat=guardian?mat(0x35a957,.38,.28,0x124b25):mat(0xffe08a,.62,.22,0x8c5b12);
+ const darkScale=guardian?guardianDark:mat(0x9b650d,.7,.22,0x593400);
+ const eyeMat=mat(0xfff3b0,.22,.16,0x9c6b13);
+ const pupilMat=mat(0x17131d,.12,.18);
  // Four long golden necks with elemental markings and angular dragon faces.
  const elementMarks=guardian?[guardianGold]:[mat(0xff542e,.35,.22,0x8d2100),mat(0x58dfff,.35,.22,0x126c91),mat(0x8ed65a,.35,.22,0x315c12),mat(0x879cff,.4,.2,0x293e9b)];
  const headCount=guardian?1:4;
@@ -400,10 +405,6 @@ function makeDragon(guardian=false){
  const tip=mesh(new THREE.ConeGeometry(.42,.95,5),goldBright,g,[-4.55,1.22,0]);
  tip.rotation.z=-Math.PI/2;
  // High-detail finish: layered scales, engraved armor, facial features and claws.
- const scaleMat=guardian?mat(0x35a957,.38,.28,0x124b25):mat(0xffe08a,.62,.22,0x8c5b12);
- const darkScale=guardian?guardianDark:mat(0x9b650d,.7,.22,0x593400);
- const eyeMat=mat(0xfff3b0,.22,.16,0x9c6b13);
- const pupilMat=mat(0x17131d,.12,.18);
  // Rows of overlapping scale plates along both flanks.
  for(let side of [-1,1]){
    for(let row=0;row<3;row++)for(let col=0;col<7;col++){
