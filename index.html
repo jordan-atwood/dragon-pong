@@ -493,89 +493,130 @@ function makeKing(){
 
 function makeArcDragon(){
  const g=new THREE.Group();
- const emerald=mat(0x397c45,.28,.34,0x10351b);
- const leaf=mat(0x6da85a,.18,.36,0x244d20);
- const deep=mat(0x1c4934,.32,.34,0x09281b);
- const ivory=mat(0xe8dfbd,.16,.42);
- const gold=mat(0xd7b45d,.62,.27,0x49340e);
- const life=mat(0x9bff9a,.25,.2,0x39b94a);
- const horn=mat(0xd9c58c,.38,.3);
+ // The Arc Dragon of Life: leafy green wings, warm wood-brown body armor,
+ // tan underside, branching horns and a small saddle.
+ const green=mat(0x4c8b35,.22,.42,0x1c3d13);
+ const bright=mat(0x80b943,.16,.4,0x304d13);
+ const darkGreen=mat(0x244d2b,.3,.38,0x0d2815);
+ const leafEdge=mat(0x9bc95a,.22,.36,0x294719);
+ const bark=mat(0x75472c,.48,.36,0x29160d);
+ const barkLight=mat(0x9b6840,.38,.34,0x392012);
+ const tan=mat(0xc6a77b,.3,.52);
+ const cream=mat(0xe4d2a8,.22,.48);
+ const gold=mat(0xd6ad4e,.58,.28,0x48300b);
+ const life=mat(0x9dff65,.2,.2,0x49a92b);
+ const horn=mat(0xdbc99b,.36,.32);
+ const membrane=new THREE.MeshStandardMaterial({color:0x65a83c,roughness:.7,metalness:.05,side:THREE.DoubleSide});
+ const membraneLight=new THREE.MeshStandardMaterial({color:0xa4cf5a,roughness:.65,metalness:.04,transparent:true,opacity:.82,side:THREE.DoubleSide});
  g.userData.wings=[];
- // Long, powerful four-legged body with layered life-green scales.
- mesh(new THREE.SphereGeometry(1,24,18),emerald,g,[-.05,1.42,0],[1.95,.83,.86]);
- mesh(new THREE.SphereGeometry(.82,20,16),leaf,g,[.48,1.86,0],[1.18,.48,.78]);
- // Pale segmented chest and belly plates.
- for(let i=0;i<5;i++){
-  const plate=mesh(new THREE.SphereGeometry(.42,12,10),ivory,g,[.95-i*.48,1.18,.04],[.56,.18,.67]);
+ // Muscular, elongated body with brown segmented back plates.
+ mesh(new THREE.SphereGeometry(1,26,18),green,g,[-.15,1.42,0],[2.0,.82,.86]);
+ mesh(new THREE.SphereGeometry(.9,20,16),bark,g,[-.5,1.62,0],[1.15,.68,.9]);
+ mesh(new THREE.SphereGeometry(.8,20,16),bright,g,[.62,1.72,0],[1.15,.56,.78]);
+ // Warm tan belly plates run from the chest toward the tail.
+ for(let i=0;i<6;i++){
+  const plate=mesh(new THREE.SphereGeometry(.38,12,10),i%2?cream:tan,g,[1.0-i*.48,1.13,.02],[.58,.2,.65]);
   plate.rotation.z=-.12;
  }
- // Four strong legs with leaf-shaped armor and pale claws.
- for(let x of [-1.12,1.18])for(let side of [-1,1]){
-  const z=side*.55;
-  const upper=mesh(new THREE.CylinderGeometry(.23,.31,.78,12),emerald,g,[x,.83,z]);
-  upper.rotation.z=x*.08;
-  mesh(new THREE.SphereGeometry(.29,14,12),leaf,g,[x+.08,.43,z],[.9,1,.9]);
-  mesh(new THREE.TorusGeometry(.25,.065,8,18),gold,g,[x,.72,z]).rotation.x=Math.PI/2;
-  mesh(new THREE.SphereGeometry(.24,12,10),ivory,g,[x+.16,.16,z],[1,.48,1]);
+ // Four stout legs, brown joints, green armor and ivory claws.
+ for(let x of [-1.18,1.12])for(let side of [-1,1]){
+  const z=side*.57;
+  const upper=mesh(new THREE.CylinderGeometry(.25,.34,.82,12),bark,g,[x,.82,z]);
+  upper.rotation.z=x*.07;
+  mesh(new THREE.SphereGeometry(.31,14,12),green,g,[x+.08,.44,z],[.95,1,.92]);
+  mesh(new THREE.BoxGeometry(.43,.3,.5),barkLight,g,[x+.02,.53,z+side*.12]);
+  mesh(new THREE.SphereGeometry(.25,12,10),tan,g,[x+.18,.17,z],[1,.5,1]);
   for(let toe=-1;toe<=1;toe++){
-   const claw=mesh(new THREE.ConeGeometry(.075,.27,7),horn,g,[x+.34,.12,z+toe*.13]);
+   const claw=mesh(new THREE.ConeGeometry(.085,.29,7),horn,g,[x+.36,.12,z+toe*.14]);
    claw.rotation.z=-Math.PI/2;
   }
  }
- // Long rising neck and noble dragon head.
- const neck=mesh(new THREE.CylinderGeometry(.27,.48,1.62,14),emerald,g,[1.27,2.37,0]);
- neck.rotation.z=-.36;
- mesh(new THREE.SphereGeometry(.46,18,14),leaf,g,[1.82,3.05,0],[1.18,.78,.78]);
- mesh(new THREE.BoxGeometry(.78,.28,.62),emerald,g,[2.18,2.83,0]);
- mesh(new THREE.BoxGeometry(.56,.12,.54),ivory,g,[2.2,2.68,0]);
+ // Tall arched neck, broad head, articulated lower jaw and leafy cheek frills.
+ const neck=mesh(new THREE.CylinderGeometry(.34,.56,1.85,16),green,g,[1.28,2.35,0]);
+ neck.rotation.z=-.34;
+ mesh(new THREE.SphereGeometry(.48,18,14),barkLight,g,[1.83,3.03,0],[1.2,.82,.8]);
+ mesh(new THREE.SphereGeometry(.38,18,14),bright,g,[2.02,3.12,0],[1.12,.72,.78]);
+ mesh(new THREE.BoxGeometry(.82,.25,.62),green,g,[2.31,2.88,0]);
+ mesh(new THREE.BoxGeometry(.66,.16,.57),tan,g,[2.34,2.73,0]);
+ mesh(new THREE.BoxGeometry(.55,.1,.5),cream,g,[2.42,2.68,0]);
  for(let side of [-1,1]){
-  mesh(new THREE.SphereGeometry(.095,12,10),life,g,[2.03,3.16,side*.36]);
-  mesh(new THREE.SphereGeometry(.045,8,8),deep,g,[2.07,3.16,side*.405]);
-  const hornA=mesh(new THREE.ConeGeometry(.16,.78,7),horn,g,[1.48,3.65,side*.34]);
-  hornA.rotation.z=-.48;hornA.rotation.x=side*.3;
-  const cheek=mesh(new THREE.ConeGeometry(.13,.48,6),gold,g,[1.64,2.86,side*.47]);
-  cheek.rotation.z=.65;cheek.rotation.x=side*.45;
+  mesh(new THREE.SphereGeometry(.085,12,10),life,g,[2.18,3.2,side*.36]);
+  mesh(new THREE.SphereGeometry(.038,8,8),darkGreen,g,[2.21,3.2,side*.395]);
+  // Two tall, backward-curving branch horns on either side of the skull.
+  const hornBase=mesh(new THREE.CylinderGeometry(.095,.15,.48,8),bark,g,[1.65,3.48,side*.3]);
+  hornBase.rotation.z=-.32;
+  const hornMid=mesh(new THREE.CylinderGeometry(.065,.105,.55,8),horn,g,[1.47,3.83,side*.39]);
+  hornMid.rotation.z=-.48;hornMid.rotation.x=side*.2;
+  const hornTip=mesh(new THREE.ConeGeometry(.095,.58,7),horn,g,[1.25,4.28,side*.46]);
+  hornTip.rotation.z=-.52;hornTip.rotation.x=side*.24;
+  // Layered leaf-shaped cheek fins.
+  for(let j=0;j<2;j++){
+   const fin=mesh(new THREE.ConeGeometry(.19,.62,5),leafEdge,g,[1.7-j*.2,2.92-j*.2,side*(.52+j*.08)]);
+   fin.rotation.z=.7;fin.rotation.x=side*.65;
+  }
  }
- // Leaf-like crown and luminous life-gem on the forehead.
- for(let i=0;i<3;i++){
-  const crest=mesh(new THREE.ConeGeometry(.18,.72,5),leaf,g,[1.42-i*.25,3.48+i*.08,(i-1)*.2]);
-  crest.rotation.z=-.8;crest.rotation.x=(i-1)*.22;
+ // Crown of green leaf spines along the head and nape.
+ for(let i=0;i<5;i++){
+  const crest=mesh(new THREE.ConeGeometry(.15,.55,5),i%2?bright:leafEdge,g,[1.55-i*.34,3.42-i*.12,0]);
+  crest.rotation.z=-.72;
  }
- const forehead=mesh(new THREE.OctahedronGeometry(.2),life,g,[2.0,3.42,0]);
- // Broad forest-green wings with gold leading ribs.
+ const browGem=mesh(new THREE.OctahedronGeometry(.16),life,g,[2.15,3.48,0]);
+ // Broad saddle and harness on the dragon's back.
+ mesh(new THREE.BoxGeometry(1.0,.18,.78),barkLight,g,[-.15,2.16,0]);
+ mesh(new THREE.BoxGeometry(.62,.34,.7),tan,g,[-.12,2.36,0]);
  for(let side of [-1,1]){
-  const root=new THREE.Group();root.position.set(-.45,2.05,side*.62);g.add(root);
-  const membrane=mesh(new THREE.SphereGeometry(1,16,12),deep,root,[-.12,.48,side*.92],[.18,1.12,1.12]);
-  membrane.rotation.x=side*.2;
-  const outer=mesh(new THREE.ConeGeometry(.42,2.45,5),leaf,root,[-.18,.88,side*1.45]);
-  outer.rotation.z=-.12;outer.rotation.x=side*.48;
-  const inner=mesh(new THREE.ConeGeometry(.3,1.75,5),emerald,root,[.02,.42,side*.82]);
-  inner.rotation.z=.24;inner.rotation.x=side*.45;
-  const rib=mesh(new THREE.CylinderGeometry(.045,.075,2.45,8),gold,root,[-.28,.65,side*1.1]);
-  rib.rotation.x=side*.42;rib.rotation.z=-.18;
-  for(let i=0;i<3;i++){
-   const vein=mesh(new THREE.CylinderGeometry(.025,.04,1.2,6),leaf,root,[-.1+i*.12,.55,side*(.45+i*.45)]);
-   vein.rotation.x=side*.55;vein.rotation.z=.28;
+  mesh(new THREE.TorusGeometry(.36,.055,8,20),gold,g,[-.12,2.23,side*.35]).rotation.x=Math.PI/2;
+  mesh(new THREE.BoxGeometry(.14,.48,.12),bark,g,[-.78,1.75,side*.68]);
+ }
+ // Wide leaf-like wings with visible branching ribs and translucent panels.
+ for(let side of [-1,1]){
+  const root=new THREE.Group();root.position.set(-.58,2.02,side*.48);g.add(root);
+  const shape=new THREE.Shape();
+  shape.moveTo(0,0);
+  shape.quadraticCurveTo(-.35,.95,-.62,2.05);
+  shape.lineTo(-1.12,1.48);
+  shape.quadraticCurveTo(-1.02,2.05,-1.38,2.48);
+  shape.lineTo(-1.86,1.55);
+  shape.quadraticCurveTo(-1.82,1.98,-2.12,2.13);
+  shape.quadraticCurveTo(-2.38,1.05,-1.78,.25);
+  shape.quadraticCurveTo(-.95,-.2,0,0);
+  const panel=mesh(new THREE.ShapeGeometry(shape,12),membrane,root,[0,0,0]);
+  panel.rotation.x=side*Math.PI/2;
+  const panel2=mesh(new THREE.ShapeGeometry(shape,12),membraneLight,root,[-.015,0,side*.012]);
+  panel2.rotation.x=side*Math.PI/2;
+  // Main woody wing strut and branching veins.
+  const rib=mesh(new THREE.CylinderGeometry(.055,.095,2.65,8),barkLight,root,[-.92,1.08,side*.035]);
+  rib.rotation.z=-.38;
+  for(let j=0;j<4;j++){
+   const vein=mesh(new THREE.CylinderGeometry(.025,.045,1.35,6),leafEdge,root,[-.55-j*.28,.62+j*.25,side*.045]);
+   vein.rotation.z=.45-j*.14;
+  }
+  for(let j=0;j<3;j++){
+   const spot=mesh(new THREE.SphereGeometry(.12,8,6),bright,root,[-.7-j*.45,1.25+j*.2,side*.06],[1,.45,.16]);
   }
   g.userData.wings.push({group:root,side});
  }
- // Long flexible tail ending in a leaf-shaped fin.
- let previous=new THREE.Vector3(-1.62,1.45,0);
- for(let i=0;i<7;i++){
-  const next=new THREE.Vector3(-2.05-i*.38,1.35-i*.045,0);
-  const segment=mesh(new THREE.CylinderGeometry(.17-i*.014,.21-i*.014,previous.distanceTo(next),10),i%2?emerald:leaf,g,previous.clone().add(next).multiplyScalar(.5).toArray());
+ // Long tapering tail with alternating green and bark-like segments and leaf fin.
+ let previous=new THREE.Vector3(-1.7,1.48,0);
+ for(let i=0;i<8;i++){
+  const next=new THREE.Vector3(-2.02-i*.37,1.37-i*.045,0);
+  const segment=mesh(new THREE.CylinderGeometry(.18-i*.015,.22-i*.015,previous.distanceTo(next),10),i%2?green:barkLight,g,previous.clone().add(next).multiplyScalar(.5).toArray());
   segment.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),next.clone().sub(previous).normalize());
   previous=next;
  }
- const tailFin=mesh(new THREE.ConeGeometry(.43,1.15,5),leaf,g,[-4.55,1.05,0]);
- tailFin.rotation.z=-Math.PI/2;
- for(let i=0;i<7;i++){
-  const spike=mesh(new THREE.ConeGeometry(.12,.48,5),gold,g,[-1.25+i*.42,2.03,0]);
-  spike.rotation.z=-.45;
+ const tailLeaf=mesh(new THREE.ConeGeometry(.42,1.2,5),bright,g,[-4.95,1.0,0]);
+ tailLeaf.rotation.z=-Math.PI/2;
+ for(let side of [-1,1]){
+  const leaf=mesh(new THREE.SphereGeometry(.34,10,8),leafEdge,g,[-4.72,1.13,side*.22],[1.1,.28,.58]);
+  leaf.rotation.y=side*.35;
+ }
+ // Small leafy dorsal plates from shoulders down to the tail.
+ for(let i=0;i<8;i++){
+  const spike=mesh(new THREE.ConeGeometry(.15,.52,5),i%2?bright:leafEdge,g,[-1.38+i*.38,2.0,0]);
+  spike.rotation.z=-.42;
  }
  return g;
 }
-
 let guardianOwned=false,guardianEquipped=false;try{guardianOwned=localStorage.getItem('guardianDragonOwned')==='true';guardianEquipped=guardianOwned&&localStorage.getItem('dragonSkin')==='guardian'}catch(e){}
 const playerModel=makeDragon(guardianEquipped);scene.add(playerModel);playerModel.position.set(-12,0,0);
 const cpuModel=new THREE.Group();const kingModel=makeKing();const arcDragonModel=makeArcDragon();arcDragonModel.visible=false;cpuModel.add(kingModel,arcDragonModel);scene.add(cpuModel);cpuModel.position.set(12,0,0);cpuModel.rotation.y=Math.PI;
