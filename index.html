@@ -1105,6 +1105,12 @@ const guardianBuy=document.querySelector('#guardianBuy'),guardianPreview=documen
 const shopToggle=document.querySelector('#shopToggle');shopToggle.addEventListener('click',()=>document.body.classList.toggle('shop-open'));document.querySelector('#shopClose').addEventListener('click',()=>document.body.classList.remove('shop-open'));
 let skyRealmActive=false;
 let playerDiveTilt=0;
+let skyCameraYaw=0,skyCameraPitch=.42;
+canvas.addEventListener('pointermove',e=>{
+ if(!skyRealmActive)return;
+ skyCameraYaw-=e.movementX*.004;
+ skyCameraPitch=Math.max(.05,Math.min(1.15,skyCameraPitch+e.movementY*.003));
+});
 const worldToggle=document.querySelector('#worldToggle');worldToggle.addEventListener('click',()=>{document.body.classList.toggle('world-open');document.body.classList.remove('shop-open')});document.querySelector('#worldClose').addEventListener('click',()=>document.body.classList.remove('world-open'));function selectWorld(world){
  const guardian=world==='guardian',sky=world==='sky';
  skyRealmActive=sky;skyRealm.visible=sky;guardianForest.visible=guardian;crystalBackdrop.visible=!guardian&&!sky;
@@ -1261,5 +1267,5 @@ function update(){
 }
 function resize(){const w=host.clientWidth,h=host.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
 new ResizeObserver(resize).observe(host);resize();
-function loop(){requestAnimationFrame(loop);update();const p=playerModel.position;const guardianView=guardianForest.visible;const skyView=skyRealmActive;const cameraTarget=new THREE.Vector3(p.x+(skyView?3:2.8),p.y+(skyView?1.5:2.25),p.z);const cameraPosition=new THREE.Vector3(p.x-(skyView?13:guardianView?14:18),p.y+(skyView?6:guardianView?8.5:15),p.z+1.1);camera.position.lerp(cameraPosition,skyView?.12:guardianView?.14:.09);camera.lookAt(cameraTarget);renderer.render(scene,camera)}loop();refresh();
+function loop(){requestAnimationFrame(loop);update();const p=playerModel.position;const guardianView=guardianForest.visible;const skyView=skyRealmActive;const cameraTarget=new THREE.Vector3(p.x+(skyView?3:2.8),p.y+(skyView?1.5:2.25),p.z);const cameraPosition=skyView?new THREE.Vector3(cameraTarget.x-Math.cos(skyCameraYaw)*13*Math.cos(skyCameraPitch),cameraTarget.y+Math.sin(skyCameraPitch)*13,cameraTarget.z+Math.sin(skyCameraYaw)*13*Math.cos(skyCameraPitch)):new THREE.Vector3(p.x-(guardianView?14:18),p.y+(guardianView?8.5:15),p.z+1.1);camera.position.lerp(cameraPosition,skyView?.12:guardianView?.14:.09);camera.lookAt(cameraTarget);renderer.render(scene,camera)}loop();refresh();
 </script></body></html>
