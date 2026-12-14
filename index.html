@@ -22,7 +22,7 @@ canvas{display:block;width:100%;height:100%}
 <h1>DRAGON VOLLEYBALL — 3D</h1>
 <p id="help">Move: W = forward · S = backward · A = left · D = right · Jump: J · Hold SPACE when your dragon hits the ball for a golden speed boost<br>First to 7 points wins · Move around your side of the 3D arena</p>
 <div id="bar"><label>Difficulty <select id="difficulty"><option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Hard</option></select></label><button id="restart">Restart Match</button><button id="shopToggle" type="button">🐉 Dragon Shop</button><button id="worldToggle" type="button">🌍 World Select</button></div>
-<div id="worldPanel"><div class="world-card selected"><strong>💎 Crystalized Island</strong><small>Dark skies • Crystal fortress • Main arena</small><span class="badge">CURRENT WORLD</span><button id="chooseCrystalWorld" type="button">Play This World</button></div><div class="world-card"><strong>🌿 Guardian Realm</strong><small>Whispering Wood • Giant ancient trees • Glowing life crystals</small><button id="chooseGuardianWorld" type="button">Enter Guardian Realm</button></div><div class="world-card"><strong>☁️ Sky Temple</strong><small>Floating islands • Stormy skies</small><small>Coming soon</small></div><button id="worldClose" type="button">Close World Select</button></div><div id="skinShop"><strong>🐉 Dragon Skins</strong><span class="shop-price">Guardian Dragon — 1,000 💎</span><span class="shop-description">Emerald, pearl and gold guardian dragon.</span><button id="guardianPreview" type="button">Preview Guardian</button><button id="guardianBuy">Buy Guardian — 1,000 💎</button><span class="shop-price">Ultra Dragon — 1,500 💎</span><span class="shop-description">Four golden heads, white-and-gold armor, green patterned wings and a long green tail.</span><button id="ultraPreview" type="button">Preview Ultra Dragon</button><button id="ultraBuy">Buy Ultra Dragon — 1,500 💎</button><button id="shopClose" type="button">Close</button><span id="skinStatus">Choose a dragon skin to preview or unlock.</span></div><div id="stats"><span>🐉 PLAYER: <b id="ps">0</b></span><span>💎 GEMS: <b id="gems">0</b></span><span>👑 CPU: <b id="cs">0</b></span></div>
+<div id="worldPanel"><div class="world-card selected"><strong>💎 Crystalized Island</strong><small>Dark skies • Crystal fortress • Main arena</small><span class="badge">CURRENT WORLD</span><button id="chooseCrystalWorld" type="button">Play This World</button></div><div class="world-card"><strong>🌿 Guardian Realm</strong><small>Whispering Wood • Giant ancient trees • Glowing life crystals</small><button id="chooseGuardianWorld" type="button">Enter Guardian Realm</button></div><div class="world-card"><strong>☁️ Sky Realm</strong><small>Cloud Kingdom • Floating islands • Golden sky palaces</small><button id="chooseSkyWorld" type="button">Enter Sky Realm</button></div><button id="worldClose" type="button">Close World Select</button></div><div id="skinShop"><strong>🐉 Dragon Skins</strong><span class="shop-price">Guardian Dragon — 1,000 💎</span><span class="shop-description">Emerald, pearl and gold guardian dragon.</span><button id="guardianPreview" type="button">Preview Guardian</button><button id="guardianBuy">Buy Guardian — 1,000 💎</button><span class="shop-price">Ultra Dragon — 1,500 💎</span><span class="shop-description">Four golden heads, white-and-gold armor, green patterned wings and a long green tail.</span><button id="ultraPreview" type="button">Preview Ultra Dragon</button><button id="ultraBuy">Buy Ultra Dragon — 1,500 💎</button><button id="shopClose" type="button">Close</button><span id="skinStatus">Choose a dragon skin to preview or unlock.</span></div><div id="stats"><span>🐉 PLAYER: <b id="ps">0</b></span><span>💎 GEMS: <b id="gems">0</b></span><span>👑 CPU: <b id="cs">0</b></span></div>
 <div id="game"><canvas id="view"></canvas></div><div id="message">Press SPACE or click the arena to start!</div>
 <script type="module">
 import * as THREE from 'three';
@@ -41,14 +41,14 @@ function ballGeo(r){return new THREE.SphereGeometry(r,24,18)}
 // Floating crystal island arena and court
 const floor=mesh(new THREE.BoxGeometry(38,.7,25),floorMat,scene,[0,-.55,0]);
 const underside=mesh(new THREE.ConeGeometry(9,8,6),mat(0x30204b,.4,.5),scene,[0,-4,0]); underside.rotation.y=Math.PI/6;
-for(let i=0;i<18;i++){const c=mesh(new THREE.OctahedronGeometry(.5+Math.random()*.9),mat(i%2?0x7439aa:0x3c9bb0,.4,.25),scene,[(Math.random()-.5)*42,-1.2-Math.random()*3,-12+Math.random()*24]);c.rotation.set(Math.random()*3,Math.random()*3,Math.random()*3)}
+const islandDecor=[];for(let i=0;i<18;i++){const c=mesh(new THREE.OctahedronGeometry(.5+Math.random()*.9),mat(i%2?0x7439aa:0x3c9bb0,.4,.25),scene,[(Math.random()-.5)*42,-1.2-Math.random()*3,-12+Math.random()*24]);c.rotation.set(Math.random()*3,Math.random()*3,Math.random()*3);islandDecor.push(c)}
 const court=mesh(new THREE.BoxGeometry(32,.08,20),mat(0x302044,.15,.65),scene,[0,-.12,0]);
 const lineMat=mat(0xd6b4ff,.2,.3,0x442266);
 function line(x1,z1,x2,z2,y=.0){const dx=x2-x1,dz=z2-z1,len=Math.hypot(dx,dz);const m=mesh(new THREE.BoxGeometry(len,.025,.055),lineMat,scene,[(x1+x2)/2,y,(z1+z2)/2]);m.rotation.y=-Math.atan2(dz,dx)}
 line(-16,-10,16,-10);line(-16,10,16,10);line(-16,-10,-16,10);line(16,-10,16,10);line(0,-10,0,10,.03);
 const netMat=mat(0xc8a5ec,.3,.4,0x3d185c);
 const net=mesh(new THREE.BoxGeometry(.22,3.5,20),netMat,scene,[0,1.65,0]);
-for(let z=-10;z<=10;z+=1){const post=mesh(new THREE.CylinderGeometry(.035,.035,3.4,8),mat(0xf1d6ff,.6,.25),scene,[0,1.65,z]);}
+const netPosts=[];for(let z=-10;z<=10;z+=1){const post=mesh(new THREE.CylinderGeometry(.035,.035,3.4,8),mat(0xf1d6ff,.6,.25),scene,[0,1.65,z]);netPosts.push(post)}
 const netTop=mesh(new THREE.BoxGeometry(.42,.18,20.4),goldBright,scene,[0,3.42,0]);
 // Crystalized Island backdrop (hidden while exploring Guardian Realm).
 const crystalBackdrop=new THREE.Group();scene.add(crystalBackdrop);
@@ -710,6 +710,80 @@ function makeArcDragon(){
 let guardianOwned=false,guardianEquipped=false,ultraOwned=false,ultraEquipped=false;try{guardianOwned=localStorage.getItem('guardianDragonOwned')==='true';ultraOwned=localStorage.getItem('ultraDragonOwned')==='true';guardianEquipped=guardianOwned&&localStorage.getItem('dragonSkin')==='guardian';ultraEquipped=ultraOwned&&localStorage.getItem('dragonSkin')==='ultra'}catch(e){}
 const playerModel=ultraEquipped?makeUltraDragon():makeDragon(guardianEquipped);scene.add(playerModel);playerModel.position.set(-12,0,0);
 const cpuModel=new THREE.Group();const kingModel=makeKing();const arcDragonModel=makeArcDragon();arcDragonModel.visible=false;cpuModel.add(kingModel,arcDragonModel);scene.add(cpuModel);cpuModel.position.set(12,0,0);cpuModel.rotation.y=Math.PI;
+// Sky Realm: a bright Cloud Kingdom-inspired free-flight world.
+const skyRealm=new THREE.Group();scene.add(skyRealm);skyRealm.visible=false;
+const cloudWhite=new THREE.MeshStandardMaterial({color:0xf4fbff,roughness:.92});
+const cloudShade=new THREE.MeshStandardMaterial({color:0xb9d8ef,roughness:1});
+const skyStone=mat(0xd9e5ec,.22,.72), skyGold=mat(0xe7b94e,.68,.28,0x60400d), skyBlue=mat(0x76c8e8,.28,.32,0x164c68);
+function skyCloud(x,y,z,sx,sy,sz,parent=skyRealm){
+ const puff=mesh(new THREE.SphereGeometry(1,14,10),Math.random()>.25?cloudWhite:cloudShade,parent,[x,y,z],[sx,sy,sz]);return puff;
+}
+for(let i=0;i<95;i++){
+ const x=(Math.random()-.5)*190,y=2+Math.random()*48,z=(Math.random()-.5)*150;
+ const size=2.2+Math.random()*5;
+ skyCloud(x,y,z,size,size*.48,size*.72);
+ if(i%3===0)skyCloud(x+size*.72,y+.35,z+size*.2,size*.72,size*.38,size*.55);
+}
+function floatingSkyIsland(x,y,z,r){
+ const island=new THREE.Group();island.position.set(x,y,z);skyRealm.add(island);
+ mesh(new THREE.CylinderGeometry(r*.82,r*.36,1.8,9),skyStone,island,[0,0,0]);
+ const underside=mesh(new THREE.ConeGeometry(r*.78,r*1.25,9),mat(0x8399a8,.18,.9),island,[0,-r*.55,0]);underside.rotation.y=.2;
+ mesh(new THREE.CylinderGeometry(r*.8,r*.84,.38,9),cloudWhite,island,[0,.95,0]);
+ for(let i=0;i<5;i++){
+  const a=i*Math.PI*2/5,px=Math.cos(a)*r*.55,pz=Math.sin(a)*r*.55;
+  skyCloud(px,.8,pz,r*.24,.65,r*.24,island);
+ }
+ return island;
+}
+const cloudIslands=[
+ floatingSkyIsland(28,15,0,15),floatingSkyIsland(-24,24,-24,9),
+ floatingSkyIsland(52,31,27,10),floatingSkyIsland(-43,12,34,8),
+ floatingSkyIsland(4,42,-48,11),floatingSkyIsland(72,18,-34,9),
+ floatingSkyIsland(-68,32,-12,12)
+];
+// Cloud Kingdom's central palace: white towers, gold roofs, bridges and sky-blue windows.
+const palace=new THREE.Group();palace.position.set(28,16,0);skyRealm.add(palace);
+mesh(new THREE.BoxGeometry(13,1,10),skyStone,palace,[0,1.25,0]);
+mesh(new THREE.BoxGeometry(9,.5,7),skyGold,palace,[0,2,0]);
+mesh(new THREE.BoxGeometry(5,5.5,4.8),cloudWhite,palace,[0,4.8,0]);
+mesh(new THREE.ConeGeometry(4.2,3.4,4),skyGold,palace,[0,9.2,0]).rotation.y=Math.PI/4;
+for(let side of [-1,1]){
+ for(let front of [-1,1]){
+  const x=side*4.3,z=front*3;
+  mesh(new THREE.CylinderGeometry(.65,.82,8,8),cloudWhite,palace,[x,5,z]);
+  mesh(new THREE.ConeGeometry(1.05,2.1,4),skyGold,palace,[x,10,z]).rotation.y=Math.PI/4;
+  mesh(new THREE.BoxGeometry(.16,2.2,.12),skyBlue,palace,[x,5,z+front*.83]);
+ }
+}
+for(let i=0;i<3;i++){
+ const x=-6+i*6;
+ mesh(new THREE.CylinderGeometry(.28,.36,7,8),cloudWhite,palace,[x,4.8,-5.1]);
+ mesh(new THREE.ConeGeometry(.8,1.8,4),skyGold,palace,[x,9.1,-5.1]).rotation.y=Math.PI/4;
+}
+const palaceArch=mesh(new THREE.TorusGeometry(3.2,.22,10,32,Math.PI),skyGold,palace,[0,3.3,5.15]);palaceArch.rotation.z=Math.PI;
+for(let i=0;i<12;i++){
+ const a=i*Math.PI*2/12;
+ const spire=mesh(new THREE.ConeGeometry(.45,2.2,5),skyGold,palace,[Math.cos(a)*6.4,2.8,Math.sin(a)*4.8]);
+ spire.rotation.z=(Math.random()-.5)*.12;
+}
+function skyTempleIsland(x,y,z,r){
+ const island=floatingSkyIsland(x,y,z,r);
+ for(let i=0;i<4;i++){
+  const a=i*Math.PI/2,px=Math.cos(a)*r*.36,pz=Math.sin(a)*r*.36;
+  mesh(new THREE.CylinderGeometry(.42,.58,4.5,7),cloudWhite,island,[px,3.2,pz]);
+  mesh(new THREE.ConeGeometry(.85,1.8,4),skyGold,island,[px,6.2,pz]).rotation.y=Math.PI/4;
+ }
+ mesh(new THREE.BoxGeometry(r*.75,.55,r*.55),skyGold,island,[0,2.15,0]);
+ return island;
+}
+skyTempleIsland(-24,24,-24,9);skyTempleIsland(52,31,27,10);skyTempleIsland(4,42,-48,11);
+for(let i=0;i<7;i++){
+ const x=-42+i*13;
+ const bridge=mesh(new THREE.BoxGeometry(9,.22,.8),skyStone,skyRealm,[x,20+Math.sin(i)*4,-8+i*2]);
+ bridge.rotation.z=.04;
+}
+const skySun=new THREE.Mesh(new THREE.SphereGeometry(7,24,18),new THREE.MeshBasicMaterial({color:0xfff1c4}));skySun.position.set(-65,62,-85);skyRealm.add(skySun);
+const skyGlow=new THREE.PointLight(0xffe7b0,110,180);skyGlow.position.set(-40,55,-50);skyRealm.add(skyGlow);
 const sphere=mesh(new THREE.SphereGeometry(.48,32,24),mat(0xfff0a0,.3,.16,0x9b6500),scene,[0,5,0]);
 const ballGlow=new THREE.PointLight(0xffd34f,3,9);scene.add(ballGlow);
 const goldAura=new THREE.Mesh(new THREE.SphereGeometry(.78,24,18),new THREE.MeshBasicMaterial({color:0xffc52e,transparent:true,opacity:.0,blending:THREE.AdditiveBlending,depthWrite:false}));scene.add(goldAura);
@@ -730,16 +804,26 @@ const keys=new Set();const ps=document.querySelector('#ps'),cs=document.querySel
 function refresh(){ps.textContent=playerScore;cs.textContent=cpuScore;gemEl.textContent=gems}
 const guardianBuy=document.querySelector('#guardianBuy'),guardianPreview=document.querySelector('#guardianPreview'),ultraBuy=document.querySelector('#ultraBuy'),ultraPreview=document.querySelector('#ultraPreview'),skinStatus=document.querySelector('#skinStatus');
 const shopToggle=document.querySelector('#shopToggle');shopToggle.addEventListener('click',()=>document.body.classList.toggle('shop-open'));document.querySelector('#shopClose').addEventListener('click',()=>document.body.classList.remove('shop-open'));
-const worldToggle=document.querySelector('#worldToggle');worldToggle.addEventListener('click',()=>{document.body.classList.toggle('world-open');document.body.classList.remove('shop-open')});document.querySelector('#worldClose').addEventListener('click',()=>document.body.classList.remove('world-open'));function selectWorld(world){
- const guardian=world==='guardian';
- crystalBackdrop.visible=!guardian;guardianForest.visible=guardian;kingModel.visible=!guardian;arcDragonModel.visible=guardian;
- scene.background=new THREE.Color(guardian?0x173d2c:0x190d31);
- scene.fog=new THREE.Fog(guardian?0x315b3c:0x190d31,guardian?34:48,guardian?105:125);
+let skyRealmActive=false;\nconst worldToggle=document.querySelector('#worldToggle');worldToggle.addEventListener('click',()=>{document.body.classList.toggle('world-open');document.body.classList.remove('shop-open')});document.querySelector('#worldClose').addEventListener('click',()=>document.body.classList.remove('world-open'));function selectWorld(world){
+ const guardian=world==='guardian',sky=world==='sky';
+ skyRealmActive=sky;skyRealm.visible=sky;guardianForest.visible=guardian;crystalBackdrop.visible=!guardian&&!sky;
+ kingModel.visible=!guardian&&!sky;arcDragonModel.visible=guardian;
+ floor.visible=!sky;underside.visible=!sky;court.visible=!sky;net.visible=!sky;netTop.visible=!sky;
+ for(const post of netPosts)post.visible=!sky;for(const shard of islandDecor)shard.visible=!sky;
+ sphere.visible=!sky;ballGlow.visible=!sky;goldAura.visible=!sky;goldHalo.visible=!sky;pinkAura.visible=!sky;pinkHalo.visible=!sky;greenAura.visible=!sky;greenHalo.visible=!sky;shadowBall.visible=!sky;
+ if(sky){playerModel.position.set(0,19,0);state='FLYING';playerJump=1;playerVY=0;scene.background=new THREE.Color(0x8fc9ed);scene.fog=new THREE.Fog(0xb9dcf1,95,230);}
+ else{
+  if(skyRealmActive===false&&state==='FLYING')state='START';
+  playerModel.position.set(-12,0,0);playerJump=0;playerVY=0;
+  scene.background=new THREE.Color(guardian?0x173d2c:0x190d31);
+  scene.fog=new THREE.Fog(guardian?0x315b3c:0x190d31,guardian?34:48,guardian?105:125);
+ }
  document.body.classList.remove('world-open');
- message.textContent=guardian?'Whispering Wood selected! Explore the Guardian Realm. Press SPACE to play.':'Crystalized Island selected! Press SPACE or click the arena to play.';
+ message.textContent=sky?'Welcome to the Sky Realm! Free flight: W/S forward and back, A/D turn sideways, SPACE rise, SHIFT descend.':guardian?'Whispering Wood selected! Explore the Guardian Realm. Press SPACE to play.':'Crystalized Island selected! Press SPACE or click the arena to play.';
 }
 document.querySelector('#chooseCrystalWorld').addEventListener('click',()=>selectWorld('crystal'));
 document.querySelector('#chooseGuardianWorld').addEventListener('click',()=>selectWorld('guardian'));
+document.querySelector('#chooseSkyWorld').addEventListener('click',()=>selectWorld('sky'));
 let previewingSkin=null;
 function setPlayerSkin(skin){const replacement=skin==='ultra'?makeUltraDragon():makeDragon(skin==='guardian');playerModel.clear();playerModel.add(...replacement.children);playerModel.userData.wings=replacement.userData.wings||[];playerModel.userData.legs=replacement.userData.legs||[];}
 function equippedSkin(){return ultraEquipped?'ultra':guardianEquipped?'guardian':'golden'}
@@ -757,16 +841,26 @@ guardianBuy.addEventListener('click',()=>{if(!guardianOwned){if(gems<1000){skinS
 ultraBuy.addEventListener('click',()=>{if(!ultraOwned){if(gems<1500){skinStatus.textContent=`You need ${1500-gems} more gems to unlock Ultra Dragon. Earn 10 gems per point.`;return}gems-=1500;ultraOwned=true;try{localStorage.setItem('dragonPongGems',String(gems));localStorage.setItem('ultraDragonOwned','true')}catch(e){}}ultraEquipped=!ultraEquipped;if(ultraEquipped)guardianEquipped=false;try{localStorage.setItem('dragonSkin',equippedSkin())}catch(e){}applyEquippedSkin();updateSkinShop();refresh();});
 updateSkinShop();refresh();
 function resetBall(dir){goldGlow=false;goldTrailActive=false;pinkGlow=false;greenGlow=false;sphere.material=mat(0xfff0a0,.3,.16,0x9b6500);ballSpeed=Number(document.querySelector('#difficulty').value==='easy'?0.25:document.querySelector('#difficulty').value==='hard'?.39:.32);sphere.position.set(0,5,0);ballV.set(dir*ballSpeed,.04,(Math.random()-.5)*.12);ballGlow.color.set(0xffd34f);ballGlow.intensity=3;ballGlow.distance=9;goldAura.material.opacity=0;goldHalo.material.opacity=0;pinkAura.material.opacity=0;pinkHalo.material.opacity=0;greenAura.material.opacity=0;greenHalo.material.opacity=0;ballGlow.position.copy(sphere.position)}
-function start(){playerScore=0;cpuScore=0;playerModel.position.set(-12,0,0);cpuModel.position.set(12,0,0);playerJump=cpuJump=playerVY=cpuVY=0;state='PLAYING';message.textContent='Match on!';refresh();resetBall(Math.random()<.5?1:-1)}
+function start(){if(skyRealmActive)return;playerScore=0;cpuScore=0;playerModel.position.set(-12,0,0);cpuModel.position.set(12,0,0);playerJump=cpuJump=playerVY=cpuVY=0;state='PLAYING';message.textContent='Match on!';refresh();resetBall(Math.random()<.5?1:-1)}
 function point(playerWon){if(playerWon){playerScore++;gems+=10;try{localStorage.setItem('dragonPongGems',String(gems))}catch(e){}}else cpuScore++;refresh();if(playerScore>=7||cpuScore>=7){state='OVER';message.textContent=playerScore>=7?'YOU WIN! — Press SPACE to play again':'CRYSTAL KING WINS — Press SPACE to try again'}else{message.textContent=playerWon?'+10 GEMS!':'The Crystal King scores!';resetBall(playerWon?-1:1)}}
 document.querySelector('#restart').addEventListener('click',start);
-window.addEventListener('keydown',e=>{const code=e.code;if(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(code)){keys.add(code);e.preventDefault()}if(code==='Space'){space=true;e.preventDefault();if(state!=='PLAYING')start()}if(code==='KeyJ'&&state==='PLAYING'&&playerJump<=0){playerVY=.28}},true);
+window.addEventListener('keydown',e=>{const code=e.code;if(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','ShiftLeft','ShiftRight'].includes(code)){keys.add(code);e.preventDefault()}if(code==='Space'){space=true;e.preventDefault();if(!skyRealmActive&&state!=='PLAYING')start()}if(code==='KeyJ'&&state==='PLAYING'&&playerJump<=0){playerVY=.28}},true);
 window.addEventListener('keyup',e=>{keys.delete(e.code);if(e.code==='Space')space=false},true);
 window.addEventListener('blur',()=>{keys.clear();space=false});
-canvas.addEventListener('pointerdown',()=>{if(state!=='PLAYING')start()});
+canvas.addEventListener('pointerdown',()=>{if(!skyRealmActive&&state!=='PLAYING')start()});
 function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
 function update(){
- if(state==='PLAYING'){
+ if(skyRealmActive){
+  const p=playerModel.position,move=.48;
+  if(keys.has('KeyW')||keys.has('ArrowUp'))p.x+=move;
+  if(keys.has('KeyS')||keys.has('ArrowDown'))p.x-=move;
+  if(keys.has('KeyA')||keys.has('ArrowLeft'))p.z-=move;
+  if(keys.has('KeyD')||keys.has('ArrowRight'))p.z+=move;
+  if(space)p.y+=move;
+  if(keys.has('ShiftLeft')||keys.has('ShiftRight'))p.y-=move;
+  p.x=clamp(p.x,-115,115);p.z=clamp(p.z,-95,95);p.y=clamp(p.y,3,105);
+  playerJump=1;
+ }else if(state==='PLAYING'){
   const p=playerModel.position;
   const move=.22;
    // Camera is behind Player 1: W/S move toward/away from the net, A/D move across the court.
@@ -829,7 +923,7 @@ function update(){
    leg.group.rotation.x=sideStep;
  }
  // Strong, clearly visible wing strokes while airborne; subtle movement while grounded.
- const airborne=playerJump>.015||playerVY!==0;
+ const airborne=skyRealmActive||playerJump>.015||playerVY!==0;
  const flap=airborne ? .25+Math.sin(wingTime*.032)*1.05 : .08+Math.sin(wingTime*.003)*.025;
  for(const wing of playerModel.userData.wings){
    wing.group.rotation.x=wing.side*flap;
@@ -855,5 +949,5 @@ function update(){
 }
 function resize(){const w=host.clientWidth,h=host.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
 new ResizeObserver(resize).observe(host);resize();
-function loop(){requestAnimationFrame(loop);update();const p=playerModel.position;const guardianView=guardianForest.visible;const cameraTarget=new THREE.Vector3(p.x+2.8,2.25,p.z);const cameraPosition=new THREE.Vector3(p.x-(guardianView?14:18),guardianView?8.5:15,p.z+1.1);camera.position.lerp(cameraPosition,guardianView?.14:.09);camera.lookAt(cameraTarget);renderer.render(scene,camera)}loop();refresh();
+function loop(){requestAnimationFrame(loop);update();const p=playerModel.position;const guardianView=guardianForest.visible;const skyView=skyRealmActive;const cameraTarget=new THREE.Vector3(p.x+(skyView?3:2.8),p.y+(skyView?1.5:2.25),p.z);const cameraPosition=new THREE.Vector3(p.x-(skyView?13:guardianView?14:18),p.y+(skyView?6:guardianView?8.5:15),p.z+1.1);camera.position.lerp(cameraPosition,skyView?.12:guardianView?.14:.09);camera.lookAt(cameraTarget);renderer.render(scene,camera)}loop();refresh();
 </script></body></html>
