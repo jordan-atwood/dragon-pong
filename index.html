@@ -390,6 +390,8 @@ function makeDragon(guardian=false){
    const membrane=mesh(new THREE.OctahedronGeometry(1),gold,wing,[-.18,.2,side*.43],[.35,.9,1.35]);
    membrane.rotation.x=side*.2;
    }
+   // Larger wings for Player 1, retaining the existing shoulder-flap animation.
+   wing.scale.setScalar(1.45);
  }
  // Long articulated tail with overlapping golden segments and a broad blade tip.
  let previous=new THREE.Vector3(-1.55,1.55,0);
@@ -623,6 +625,8 @@ function makeUltraDragon(){
   }
   const leading=mesh(new THREE.CylinderGeometry(.07,.1,2.55,8),black,wing,[-.3,1.28,side*.045]);leading.rotation.z=-.22;
   const goldEdge=mesh(new THREE.CylinderGeometry(.045,.065,2.3,8),gold,wing,[-.34,1.24,side*.065]);goldEdge.rotation.z=-.22;
+  // Give the Ultra Dragon extra-large wings as well.
+  wing.scale.setScalar(1.4);
  }
  // Small dorsal gold spikes and a raised chest crest complete the brick-built look.
  for(let i=0;i<5;i++){
