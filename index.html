@@ -35,11 +35,14 @@ canvas{display:block;width:100%;height:100%}
     }
     panel.textContent='The game could not start. '+message+' Please refresh the page. If this keeps happening, send this message: '+message;
   }
+  window.showGameError=showGameError;
   window.addEventListener('error',function(e){if(e.message)showGameError(e.message);else if(e.target&&e.target.tagName==='SCRIPT')showGameError('A game script could not load. Check your internet connection and refresh.');},true);
   window.addEventListener('unhandledrejection',function(e){showGameError(e.reason&&e.reason.message?e.reason.message:String(e.reason||'Unknown startup error'));});
 })();
 </script>
 <script type="module">
+try {
+
 let THREE;
 try{
   THREE=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
@@ -1426,4 +1429,10 @@ function update(){
 function resize(){const w=host.clientWidth,h=host.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
 new ResizeObserver(resize).observe(host);resize();
 function loop(){requestAnimationFrame(loop);update();const p=playerModel.position;const guardianView=guardianForest.visible;const skyView=skyRealmActive;const cameraTarget=skyView?new THREE.Vector3(p.x,p.y+1.8,p.z):new THREE.Vector3(p.x+2.8,p.y+2.25,p.z);const followYaw=playerModel.rotation.y+skyCameraYaw;const cameraPosition=skyView?new THREE.Vector3(cameraTarget.x-Math.cos(followYaw)*13*Math.cos(skyCameraPitch),cameraTarget.y+Math.sin(skyCameraPitch)*13,cameraTarget.z+Math.sin(followYaw)*13*Math.cos(skyCameraPitch)):new THREE.Vector3(p.x-(guardianView?14:18),p.y+(guardianView?8.5:15),p.z+1.1);camera.position.lerp(cameraPosition,skyView?.2:guardianView?.14:.09);camera.lookAt(cameraTarget);renderer.render(scene,camera)}loop();refresh();
+
+} catch(startupError) {
+  const detail=startupError&&startupError.stack?startupError.stack:(startupError&&startupError.message?startupError.message:String(startupError));
+  if(window.showGameError) window.showGameError(detail);
+  else { const panel=document.createElement('pre'); panel.style.cssText='white-space:pre-wrap;color:white;background:#32151f;padding:16px'; panel.textContent='Game startup failed: '+detail; document.body.appendChild(panel); }
+}
 </script></body></html>
