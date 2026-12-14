@@ -313,6 +313,45 @@ function makeDragon(guardian=false){
    const crest=mesh(new THREE.ConeGeometry(.13,.42,6),goldBright,g,[headX-.34,3.66,z]);crest.rotation.z=-.9;
    if(guardian)mesh(new THREE.TorusGeometry(.28,.055,8,20),guardianGold,g,[headX-.02,3.2,z]);
  }
+ // Extra body armor: layered belly plates, overlapping rib guards, trim and jewel studs.
+ const bellyMat=guardian?cream:goldBright;
+ const bellyEdge=guardian?guardianGold:ringMat;
+ for(let i=0;i<6;i++){
+   const x=-1.18+i*.43;
+   const plate=mesh(new THREE.SphereGeometry(.34,12,10),bellyMat,g,[x,1.13,.02],[.72,.22,.62]);
+   plate.rotation.z=-.08;
+   const seam=mesh(new THREE.TorusGeometry(.245,.026,6,16),bellyEdge,g,[x,1.14,.025]);
+   seam.scale.set(1.18,.72,1);
+ }
+ for(const side of [-1,1]){
+   for(let i=0;i<5;i++){
+     const x=-.98+i*.48;
+     const rib=mesh(new THREE.BoxGeometry(.38,.34,.12),guardian?goldBright:gold,g,[x,1.48,side*.765]);
+     rib.rotation.z=-.12;
+     const ribEdge=mesh(new THREE.BoxGeometry(.29,.045,.035),bellyEdge,g,[x,1.64,side*.835]);
+     ribEdge.rotation.z=-.12;
+     for(const rivetX of [-.11,.11])mesh(new THREE.SphereGeometry(.035,8,6),bellyEdge,g,[x+rivetX,1.49,side*.85]);
+   }
+   for(const x of [-1.28,1.12]){
+     const guard=mesh(new THREE.SphereGeometry(.38,12,10),goldBright,g,[x,1.78,side*.69],[.72,.86,.34]);
+     guard.rotation.z=x<0?.18:-.16;
+     mesh(new THREE.TorusGeometry(.29,.035,7,18),bellyEdge,g,[x,1.78,side*.76]);
+     mesh(new THREE.OctahedronGeometry(.105),guardian?guardianGold:eyeMat,g,[x,1.82,side*.81]);
+   }
+ }
+ const breast=mesh(new THREE.SphereGeometry(.48,14,12),bellyMat,g,[1.02,1.67,0],[.72,.92,.9]);
+ breast.rotation.z=-.18;
+ for(let i=0;i<3;i++){
+   const crest=mesh(new THREE.OctahedronGeometry(.105-i*.012),bellyEdge,g,[1.34-i*.12,1.78-i*.2,0]);
+   crest.rotation.z=.35;
+ }
+ for(const side of [-1,1]){
+   for(let i=0;i<8;i++){
+     const x=-1.52+i*.39;
+     const scale=mesh(new THREE.SphereGeometry(.115,9,7),i%2?scaleMat:goldBright,g,[x,1.02,side*.66],[1,.72,.32]);
+     scale.rotation.z=-.1;
+   }
+ }
  // Four articulated legs attached at the hips so they can walk.
  g.userData.legs=[];
  for(let x of [-1.05,1.05])for(let z of [-.55,.55]){
