@@ -1296,6 +1296,15 @@ const greenHalo=new THREE.Mesh(new THREE.SphereGeometry(1.32,28,20),new THREE.Me
 const shadowBall=mesh(new THREE.CircleGeometry(.8,24),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.35}),scene,[0,.02,0]);shadowBall.rotation.x=-Math.PI/2;
 const particles=[];
 const goldTrail=[];let trailTick=0;
+// Crystalized Island fire-grab ability: Shift catches a nearby ball, charges it with flame, then launches it at 5x speed.
+let fireGrabRequested=false,fireGrabTimer=0,fireGrabActive=false,fireShotBoost=false;
+const fireBreath=new THREE.Group();scene.add(fireBreath);fireBreath.visible=false;
+const fireCore=new THREE.Mesh(new THREE.ConeGeometry(.48,1.9,12),new THREE.MeshBasicMaterial({color:0xff5a12,transparent:true,opacity:.9,blending:THREE.AdditiveBlending,depthWrite:false}));
+fireCore.rotation.z=-Math.PI/2;fireBreath.add(fireCore);
+const fireInner=new THREE.Mesh(new THREE.ConeGeometry(.25,1.55,12),new THREE.MeshBasicMaterial({color:0xffe36b,transparent:true,opacity:.95,blending:THREE.AdditiveBlending,depthWrite:false}));
+fireInner.rotation.z=-Math.PI/2;fireInner.position.x=.08;fireBreath.add(fireInner);
+const fireFlare=new THREE.Mesh(new THREE.SphereGeometry(.55,16,12),new THREE.MeshBasicMaterial({color:0xff9a24,transparent:true,opacity:.8,blending:THREE.AdditiveBlending,depthWrite:false}));
+fireBreath.add(fireFlare);
 function burst(color,pos){for(let i=0;i<16;i++){const p=mesh(new THREE.OctahedronGeometry(.12+Math.random()*.13),mat(color,.3,.2,color),scene,[pos.x,pos.y,pos.z]);p.userData.v=new THREE.Vector3((Math.random()-.5)*.22,Math.random()*.22,(Math.random()-.5)*.22);p.userData.life=35;particles.push(p)}}
 function crystalBurst(pos){const colors=[0xff36c9,0xff79e3,0xd52aff,0xffb0ef];for(let i=0;i<18;i++){const size=.18+Math.random()*.3;const p=mesh(new THREE.OctahedronGeometry(size,0),mat(colors[i%colors.length],.38,.16,colors[i%colors.length]),scene,[pos.x,pos.y,pos.z]);p.rotation.set(Math.random()*6,Math.random()*6,Math.random()*6);const a=Math.random()*Math.PI*2,speed=.12+Math.random()*.23;p.userData.v=new THREE.Vector3(Math.cos(a)*speed,(Math.random()-.25)*.3,Math.sin(a)*speed);p.userData.spin=new THREE.Vector3((Math.random()-.5)*.18,(Math.random()-.5)*.18,(Math.random()-.5)*.18);p.userData.life=48+Math.floor(Math.random()*18);particles.push(p)}}
 let goldTrailActive=false;
@@ -1356,11 +1365,11 @@ ultraPreview.addEventListener('click',()=>{previewingSkin=previewingSkin==='ultr
 guardianBuy.addEventListener('click',()=>{if(!guardianOwned){if(gems<1000){skinStatus.textContent=`You need ${1000-gems} more gems to unlock Guardian Dragon. Earn 10 gems per point.`;return}gems-=1000;guardianOwned=true;try{localStorage.setItem('dragonPongGems',String(gems));localStorage.setItem('guardianDragonOwned','true')}catch(e){}}guardianEquipped=!guardianEquipped;if(guardianEquipped)ultraEquipped=false;try{localStorage.setItem('dragonSkin',equippedSkin())}catch(e){}applyEquippedSkin();updateSkinShop();refresh();});
 ultraBuy.addEventListener('click',()=>{if(!ultraOwned){if(gems<1500){skinStatus.textContent=`You need ${1500-gems} more gems to unlock Ultra Dragon. Earn 10 gems per point.`;return}gems-=1500;ultraOwned=true;try{localStorage.setItem('dragonPongGems',String(gems));localStorage.setItem('ultraDragonOwned','true')}catch(e){}}ultraEquipped=!ultraEquipped;if(ultraEquipped)guardianEquipped=false;try{localStorage.setItem('dragonSkin',equippedSkin())}catch(e){}applyEquippedSkin();updateSkinShop();refresh();});
 updateSkinShop();refresh();
-function resetBall(dir){goldGlow=false;goldTrailActive=false;pinkGlow=false;greenGlow=false;sphere.material=mat(0xfff0a0,.3,.16,0x9b6500);ballSpeed=Number(document.querySelector('#difficulty').value==='easy'?0.25:document.querySelector('#difficulty').value==='hard'?.39:.32);sphere.position.set(0,5,0);ballV.set(dir*ballSpeed,.04,(Math.random()-.5)*.12);ballGlow.color.set(0xffd34f);ballGlow.intensity=3;ballGlow.distance=9;goldAura.material.opacity=0;goldHalo.material.opacity=0;pinkAura.material.opacity=0;pinkHalo.material.opacity=0;greenAura.material.opacity=0;greenHalo.material.opacity=0;ballGlow.position.copy(sphere.position)}
+function resetBall(dir){fireGrabActive=false;fireGrabTimer=0;fireShotBoost=false;fireBreath.visible=false;goldGlow=false;goldTrailActive=false;pinkGlow=false;greenGlow=false;sphere.material=mat(0xfff0a0,.3,.16,0x9b6500);ballSpeed=Number(document.querySelector('#difficulty').value==='easy'?0.25:document.querySelector('#difficulty').value==='hard'?.39:.32);sphere.position.set(0,5,0);ballV.set(dir*ballSpeed,.04,(Math.random()-.5)*.12);ballGlow.color.set(0xffd34f);ballGlow.intensity=3;ballGlow.distance=9;goldAura.material.opacity=0;goldHalo.material.opacity=0;pinkAura.material.opacity=0;pinkHalo.material.opacity=0;greenAura.material.opacity=0;greenHalo.material.opacity=0;ballGlow.position.copy(sphere.position)}
 function start(){if(skyRealmActive)return;playerScore=0;cpuScore=0;playerModel.position.set(-12,0,0);cpuModel.position.set(12,0,0);playerJump=cpuJump=playerVY=cpuVY=0;state='PLAYING';message.textContent='Match on!';refresh();resetBall(Math.random()<.5?1:-1)}
 function point(playerWon){if(playerWon){playerScore++;gems+=10;try{localStorage.setItem('dragonPongGems',String(gems))}catch(e){}}else cpuScore++;refresh();if(playerScore>=7||cpuScore>=7){state='OVER';message.textContent=playerScore>=7?'YOU WIN! — Press SPACE to play again':'CRYSTAL KING WINS — Press SPACE to try again'}else{message.textContent=playerWon?'+10 GEMS!':'The Crystal King scores!';resetBall(playerWon?-1:1)}}
 document.querySelector('#restart').addEventListener('click',start);
-window.addEventListener('keydown',e=>{const code=e.code;if(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','ShiftLeft','ShiftRight'].includes(code)){keys.add(code);e.preventDefault()}if(code==='Space'){space=true;e.preventDefault();if(!skyRealmActive&&state!=='PLAYING')start()}if(code==='KeyJ'&&state==='PLAYING'&&playerJump<=0){playerVY=.28}},true);
+window.addEventListener('keydown',e=>{const code=e.code;if((code==='ShiftLeft'||code==='ShiftRight')&&!e.repeat&&!skyRealmActive&&!guardianForest.visible&&state==='PLAYING')fireGrabRequested=true;if(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','ShiftLeft','ShiftRight'].includes(code)){keys.add(code);e.preventDefault()}if(code==='Space'){space=true;e.preventDefault();if(!skyRealmActive&&state!=='PLAYING')start()}if(code==='KeyJ'&&state==='PLAYING'&&playerJump<=0){playerVY=.28}},true);
 window.addEventListener('keyup',e=>{keys.delete(e.code);if(e.code==='Space')space=false},true);
 window.addEventListener('blur',()=>{keys.clear();space=false});
 canvas.addEventListener('pointerdown',()=>{if(!skyRealmActive&&state!=='PLAYING')start()});
@@ -1390,7 +1399,34 @@ function update(){
   const c=cpuModel.position;c.z+=clamp(sphere.position.z-c.z,-.12,.12);c.x+=clamp((sphere.position.x+10)-c.x,-.07,.07);c.x=clamp(c.x,2.2,16);c.z=clamp(c.z,-9,9);
   if(sphere.position.x>4&&Math.abs(sphere.position.z-c.z)<2.5&&sphere.position.y<5.5&&cpuJump===0)cpuVY=.22;
   if(cpuVY!==0||cpuJump>0){cpuJump+=cpuVY;cpuVY-=.012;if(cpuJump<=0){cpuJump=0;cpuVY=0}}c.y=cpuJump;
-  sphere.position.add(ballV);ballV.y-=.0048;
+  // Shift can only grab the ball on Crystalized Island. It stays attached while Player 1 breathes fire onto it.
+  if(fireGrabRequested){
+   fireGrabRequested=false;
+   const grabDx=sphere.position.x-(p.x+1.0),grabDz=sphere.position.z-p.z,grabDy=sphere.position.y-(2.35+playerJump);
+   if(!fireGrabActive&&ballV.x<0&&Math.abs(grabDx)<3.2&&Math.abs(grabDz)<2.2&&Math.abs(grabDy)<2.1){
+    fireGrabActive=true;fireGrabTimer=.82;fireShotBoost=false;ballV.set(0,0,0);goldTrailActive=false;goldGlow=false;greenGlow=false;pinkGlow=false;
+    sphere.material=mat(0xff8a28,.25,.12,0xff3b00);ballGlow.color.set(0xff6a12);ballGlow.intensity=34;ballGlow.distance=20;
+    message.textContent='FIRE DRAGON! Charging the ball...';
+   }
+  }
+  if(fireGrabActive){
+   fireGrabTimer-=.016;
+   sphere.position.set(p.x+2.45,2.55+playerJump,p.z);
+   fireBreath.visible=true;fireBreath.position.set(p.x+1.65,2.55+playerJump,p.z);
+   const pulse=1+Math.sin(performance.now()*.035)*.12;fireBreath.scale.set(pulse,pulse,pulse);
+   fireFlare.position.set(.78+Math.sin(performance.now()*.025)*.08,0,0);
+   ballGlow.position.copy(sphere.position);
+   if(fireGrabTimer<=0){
+    fireGrabActive=false;fireBreath.visible=false;fireShotBoost=true;goldTrailActive=true;goldGlow=true;
+    const aimZ=clamp((c.z-sphere.position.z)*.045,-.22,.22);
+    ballV.set(ballSpeed*5,.22,aimZ);
+    ballGlow.color.set(0xff4b08);ballGlow.intensity=38;ballGlow.distance=24;
+    sphere.material=mat(0xffb13b,.28,.1,0xff3b00);burst(0xff6818,sphere.position);
+    message.textContent='FIREBALL! 5× SPEED!';
+   }
+  }else{
+   sphere.position.add(ballV);ballV.y-=.0048;
+  }
   if(sphere.position.z>9.3||sphere.position.z< -9.3){sphere.position.z=clamp(sphere.position.z,-9.3,9.3);ballV.z*=-.85}
   // Low shots bounce off the net; high arcs clear it.
   if(Math.abs(sphere.position.x)<.55&&sphere.position.y<3.65){sphere.position.x=Math.sign(ballV.x||1)*.56;ballV.x*=-.78;ballV.y=Math.max(ballV.y,.045)}
@@ -1406,7 +1442,7 @@ function update(){
    ballV.x=-(Math.abs(ballV.x)+.025);ballV.y=.13;ballV.z+=(sphere.position.z-c.z)*.02;
    pinkGlow=true;goldGlow=false;greenGlow=false;goldTrailActive=false;ballGlow.color.set(0xff35c8);ballGlow.intensity=22;ballGlow.distance=17;sphere.material=mat(0xffa5e5,.3,.15,0xff18b9);crystalBurst(sphere.position);sphere.position.x=c.x-1.55;
   }
-  ballV.x=clamp(ballV.x,-.58,.58);ballV.z=clamp(ballV.z,-.3,.3);
+  ballV.x=clamp(ballV.x,-.58,fireShotBoost?ballSpeed*5:.58);ballV.z=clamp(ballV.z,-.3,.3);
   if(sphere.position.y<.5){point(sphere.position.x>0);return}
   if(sphere.position.x>18||sphere.position.x< -18){ballV.x*=-.8;sphere.position.x=clamp(sphere.position.x,-18,18)}
  }
