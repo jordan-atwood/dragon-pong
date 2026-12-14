@@ -304,6 +304,108 @@
     }
   }
 
+  function drawBattlefieldBackground() {
+    // Original crystal-war arena: a stormy violet sky, distant ruined skyline,
+    // glowing magenta crystal spires, and a dark reflective battlefield.
+    const sky = ctx.createLinearGradient(0, 0, 0, canvas.height);
+    sky.addColorStop(0, '#100b29');
+    sky.addColorStop(0.48, '#34204f');
+    sky.addColorStop(1, '#100d20');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // Distant storm glow.
+    const glow = ctx.createRadialGradient(canvas.width / 2, 190, 15, canvas.width / 2, 190, 390);
+    glow.addColorStop(0, 'rgba(190, 65, 220, 0.30)');
+    glow.addColorStop(1, 'rgba(80, 25, 125, 0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // Broken silhouettes of a distant city and mountain ridge.
+    ctx.fillStyle = '#171329';
+    ctx.beginPath();
+    ctx.moveTo(0, 285);
+    ctx.lineTo(70, 238); ctx.lineTo(115, 265); ctx.lineTo(175, 205);
+    ctx.lineTo(225, 254); ctx.lineTo(290, 218); ctx.lineTo(345, 270);
+    ctx.lineTo(420, 220); ctx.lineTo(480, 258); ctx.lineTo(555, 198);
+    ctx.lineTo(620, 250); ctx.lineTo(690, 215); ctx.lineTo(755, 255);
+    ctx.lineTo(800, 220); ctx.lineTo(800, 500); ctx.lineTo(0, 500);
+    ctx.closePath(); ctx.fill();
+
+    // Ruined towers in the far distance.
+    ctx.fillStyle = '#211936';
+    for (const tower of [
+      [38, 218, 25, 95], [91, 248, 20, 66], [180, 204, 31, 112],
+      [267, 235, 24, 81], [518, 220, 30, 96], [604, 245, 24, 72],
+      [704, 210, 28, 108], [758, 248, 22, 72]
+    ]) {
+      ctx.fillRect(tower[0], tower[1], tower[2], tower[3]);
+      ctx.fillStyle = '#39234c';
+      ctx.fillRect(tower[0] + 5, tower[1] + 14, 4, 10);
+      ctx.fillStyle = '#211936';
+    }
+
+    // Crystal clusters along the arena edges.
+    function crystal(x, base, width, height, color) {
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(x, base);
+      ctx.lineTo(x + width * 0.22, base - height * 0.72);
+      ctx.lineTo(x + width * 0.48, base - height);
+      ctx.lineTo(x + width * 0.72, base - height * 0.66);
+      ctx.lineTo(x + width, base);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255, 190, 255, 0.28)';
+      ctx.beginPath();
+      ctx.moveTo(x + width * 0.48, base - height);
+      ctx.lineTo(x + width * 0.72, base - height * 0.66);
+      ctx.lineTo(x + width * 0.56, base - height * 0.12);
+      ctx.closePath();
+      ctx.fill();
+    }
+    crystal(0, 440, 58, 155, '#742d9c');
+    crystal(42, 455, 35, 100, '#a33cb8');
+    crystal(108, 460, 46, 125, '#542477');
+    crystal(690, 455, 55, 150, '#67288f');
+    crystal(745, 445, 55, 180, '#9637ae');
+    crystal(650, 465, 34, 92, '#a33cb8');
+
+    // Floating crystal shards in the storm.
+    ctx.save();
+    ctx.globalAlpha = 0.58;
+    for (const shard of [[140,130,9,23],[230,92,7,18],[370,145,8,22],[565,105,9,25],[675,150,7,18],[455,72,6,16]]) {
+      ctx.fillStyle = '#d76bea';
+      ctx.beginPath();
+      ctx.moveTo(shard[0], shard[1] - shard[3] / 2);
+      ctx.lineTo(shard[0] + shard[2] / 2, shard[1]);
+      ctx.lineTo(shard[0], shard[1] + shard[3] / 2);
+      ctx.lineTo(shard[0] - shard[2] / 2, shard[1]);
+      ctx.closePath(); ctx.fill();
+    }
+    ctx.restore();
+
+    // Foreground stone floor and subtle glowing cracks.
+    ctx.fillStyle = '#0b0a16';
+    ctx.beginPath();
+    ctx.moveTo(0, 425); ctx.lineTo(180, 398); ctx.lineTo(330, 430);
+    ctx.lineTo(500, 402); ctx.lineTo(650, 432); ctx.lineTo(800, 405);
+    ctx.lineTo(800, 500); ctx.lineTo(0, 500); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = 'rgba(194, 76, 226, 0.34)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(75, 463); ctx.lineTo(145, 442); ctx.lineTo(210, 461);
+    ctx.moveTo(530, 470); ctx.lineTo(590, 443); ctx.lineTo(670, 463);
+    ctx.stroke();
+
+    // Darken the center slightly so the ball, scores, and dragons stay clear.
+    const shade = ctx.createRadialGradient(400, 245, 80, 400, 245, 410);
+    shade.addColorStop(0, 'rgba(8, 5, 18, 0.05)');
+    shade.addColorStop(1, 'rgba(5, 4, 14, 0.48)');
+    ctx.fillStyle = shade;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+  }
+
   function drawNet() {
     ctx.fillStyle = '#444';
     const segmentHeight = 16;
@@ -394,9 +496,8 @@
   }
 
   function render() {
-    // Clear background
-    ctx.fillStyle = '#000';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    // Crystalized final-battle arena background.
+    drawBattlefieldBackground();
 
     drawNet();
 
