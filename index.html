@@ -173,7 +173,12 @@ function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
 function update(){
  if(state==='PLAYING'){
   const p=playerModel.position;
-  const move=.22;\n   // Camera is behind Player 1: W/S move toward/away from the net, A/D move across the court.\n   if(keys.has('KeyW')||keys.has('ArrowUp'))p.x+=move;\n   if(keys.has('KeyS')||keys.has('ArrowDown'))p.x-=move;\n   if(keys.has('KeyA')||keys.has('ArrowLeft'))p.z-=move;\n   if(keys.has('KeyD')||keys.has('ArrowRight'))p.z+=move;
+  const move=.22;
+   // Camera is behind Player 1: W/S move toward/away from the net, A/D move across the court.
+   if(keys.has('KeyW')||keys.has('ArrowUp'))p.x+=move;
+   if(keys.has('KeyS')||keys.has('ArrowDown'))p.x-=move;
+   if(keys.has('KeyA')||keys.has('ArrowLeft'))p.z-=move;
+   if(keys.has('KeyD')||keys.has('ArrowRight'))p.z+=move;
   p.x=clamp(p.x,-16,-2.1);p.z=clamp(p.z,-9,9);
   if(playerVY!==0||playerJump>0){playerJump+=playerVY;playerVY-=.012;if(playerJump<=0){playerJump=0;playerVY=0}}p.y=playerJump;
   // Crystal King tracks the ball and shifts along its half of the court.
