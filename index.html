@@ -107,7 +107,13 @@
 
   let gameState = 'START'; // 'START', 'PLAYING', 'GAMEOVER'
   let winnerText = '';
-  let gems = 0; // Gems are kept when a new match starts.
+  // Keep the player's gems between matches and page reloads.
+  let gems = 0;
+  try {
+    gems = Math.max(0, Number(localStorage.getItem('dragonPongGems')) || 0);
+  } catch (error) {
+    // The game still works if browser storage is unavailable.
+  }
   const elementalEffects = [];
   let activeElement = 'fire';
   const elementStyles = {
@@ -482,6 +488,11 @@
       } else {
         player.score++;
         gems += 10;
+        try {
+          localStorage.setItem('dragonPongGems', String(gems));
+        } catch (error) {
+          // Gems remain available for the current page session.
+        }
         checkWinOrContinue(-1);
       }
     }
