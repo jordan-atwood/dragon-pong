@@ -364,6 +364,8 @@ const goldAura=new THREE.Mesh(new THREE.SphereGeometry(.78,24,18),new THREE.Mesh
 const goldHalo=new THREE.Mesh(new THREE.SphereGeometry(1.08,24,18),new THREE.MeshBasicMaterial({color:0xffe18a,transparent:true,opacity:.0,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.BackSide}));scene.add(goldHalo);
 const pinkAura=new THREE.Mesh(new THREE.SphereGeometry(.92,24,18),new THREE.MeshBasicMaterial({color:0xff35cf,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}));scene.add(pinkAura);
 const pinkHalo=new THREE.Mesh(new THREE.SphereGeometry(1.35,24,18),new THREE.MeshBasicMaterial({color:0xff8be8,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.BackSide}));scene.add(pinkHalo);
+const greenAura=new THREE.Mesh(new THREE.SphereGeometry(.9,28,20),new THREE.MeshBasicMaterial({color:0x35ff83,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}));scene.add(greenAura);
+const greenHalo=new THREE.Mesh(new THREE.SphereGeometry(1.32,28,20),new THREE.MeshBasicMaterial({color:0xa5ffc5,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.BackSide}));scene.add(greenHalo);
 const shadowBall=mesh(new THREE.CircleGeometry(.8,24),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.35}),scene,[0,.02,0]);shadowBall.rotation.x=-Math.PI/2;
 const particles=[];
 const goldTrail=[];let trailTick=0;
@@ -371,7 +373,7 @@ function burst(color,pos){for(let i=0;i<16;i++){const p=mesh(new THREE.Octahedro
 function crystalBurst(pos){const colors=[0xff36c9,0xff79e3,0xd52aff,0xffb0ef];for(let i=0;i<18;i++){const size=.18+Math.random()*.3;const p=mesh(new THREE.OctahedronGeometry(size,0),mat(colors[i%colors.length],.38,.16,colors[i%colors.length]),scene,[pos.x,pos.y,pos.z]);p.rotation.set(Math.random()*6,Math.random()*6,Math.random()*6);const a=Math.random()*Math.PI*2,speed=.12+Math.random()*.23;p.userData.v=new THREE.Vector3(Math.cos(a)*speed,(Math.random()-.25)*.3,Math.sin(a)*speed);p.userData.spin=new THREE.Vector3((Math.random()-.5)*.18,(Math.random()-.5)*.18,(Math.random()-.5)*.18);p.userData.life=48+Math.floor(Math.random()*18);particles.push(p)}}
 let goldTrailActive=false;
 let gems=0;try{gems=Math.max(0,Number(localStorage.getItem('dragonPongGems'))||0)}catch(e){}
-let playerScore=0,cpuScore=0,state='START',space=false,goldGlow=false,pinkGlow=false,playerJump=0,cpuJump=0,playerVY=0,cpuVY=0,ballV=new THREE.Vector3(),ballSpeed=0,serveDir=1;
+let playerScore=0,cpuScore=0,state='START',space=false,goldGlow=false,pinkGlow=false,greenGlow=false,playerJump=0,cpuJump=0,playerVY=0,cpuVY=0,ballV=new THREE.Vector3(),ballSpeed=0,serveDir=1;
 const keys=new Set();const ps=document.querySelector('#ps'),cs=document.querySelector('#cs'),gemEl=document.querySelector('#gems'),message=document.querySelector('#message');
 function refresh(){ps.textContent=playerScore;cs.textContent=cpuScore;gemEl.textContent=gems}
 const guardianBuy=document.querySelector('#guardianBuy'),guardianPreview=document.querySelector('#guardianPreview'),skinStatus=document.querySelector('#skinStatus');
@@ -382,7 +384,7 @@ function updateSkinShop(){guardianBuy.textContent=guardianOwned?(guardianEquippe
 guardianPreview.addEventListener('click',()=>{previewingGuardian=!previewingGuardian;setPlayerSkin(previewingGuardian?true:guardianEquipped);updateSkinShop();});
 guardianBuy.addEventListener('click',()=>{if(!guardianOwned){if(gems<1000){skinStatus.textContent=`You need ${1000-gems} more gems to unlock this skin. Keep playing to earn 10 gems per point.`;return}gems-=1000;guardianOwned=true;try{localStorage.setItem('dragonPongGems',String(gems));localStorage.setItem('guardianDragonOwned','true')}catch(e){}guardianEquipped=true;}else{guardianEquipped=!guardianEquipped;}try{localStorage.setItem('dragonSkin',guardianEquipped?'guardian':'golden')}catch(e){}applyEquippedSkin();updateSkinShop();refresh();});
 updateSkinShop();refresh();
-function resetBall(dir){goldGlow=false;goldTrailActive=false;pinkGlow=false;sphere.material=mat(0xfff0a0,.3,.16,0x9b6500);ballSpeed=Number(document.querySelector('#difficulty').value==='easy'?0.25:document.querySelector('#difficulty').value==='hard'?.39:.32);sphere.position.set(0,5,0);ballV.set(dir*ballSpeed,.04,(Math.random()-.5)*.12);ballGlow.color.set(0xffd34f);ballGlow.intensity=3;ballGlow.distance=9;goldAura.material.opacity=0;goldHalo.material.opacity=0;pinkAura.material.opacity=0;pinkHalo.material.opacity=0;ballGlow.position.copy(sphere.position)}
+function resetBall(dir){goldGlow=false;goldTrailActive=false;pinkGlow=false;greenGlow=false;sphere.material=mat(0xfff0a0,.3,.16,0x9b6500);ballSpeed=Number(document.querySelector('#difficulty').value==='easy'?0.25:document.querySelector('#difficulty').value==='hard'?.39:.32);sphere.position.set(0,5,0);ballV.set(dir*ballSpeed,.04,(Math.random()-.5)*.12);ballGlow.color.set(0xffd34f);ballGlow.intensity=3;ballGlow.distance=9;goldAura.material.opacity=0;goldHalo.material.opacity=0;pinkAura.material.opacity=0;pinkHalo.material.opacity=0;greenAura.material.opacity=0;greenHalo.material.opacity=0;ballGlow.position.copy(sphere.position)}
 function start(){playerScore=0;cpuScore=0;playerModel.position.set(-12,0,0);cpuModel.position.set(12,0,0);playerJump=cpuJump=playerVY=cpuVY=0;state='PLAYING';message.textContent='Match on!';refresh();resetBall(Math.random()<.5?1:-1)}
 function point(playerWon){if(playerWon){playerScore++;gems+=10;try{localStorage.setItem('dragonPongGems',String(gems))}catch(e){}}else cpuScore++;refresh();if(playerScore>=7||cpuScore>=7){state='OVER';message.textContent=playerScore>=7?'YOU WIN! — Press SPACE to play again':'CRYSTAL KING WINS — Press SPACE to try again'}else{message.textContent=playerWon?'+10 GEMS!':'The Crystal King scores!';resetBall(playerWon?-1:1)}}
 document.querySelector('#restart').addEventListener('click',start);
@@ -414,13 +416,13 @@ function update(){
   const dx=sphere.position.x-(p.x+.9),dz=sphere.position.z-p.z,dy=sphere.position.y-(2.2+playerJump);
   if(ballV.x<0&&Math.abs(dx)<1.45&&Math.abs(dz)<1.45&&Math.abs(dy)<1.5){
    ballV.x=Math.abs(ballV.x)+(space?.17:0);ballV.y=.12+Math.max(-.04,Math.min(.16,(sphere.position.y-2.2)*.035));ballV.z+=(sphere.position.z-p.z)*.025;
-   goldGlow=true;goldTrailActive=space;pinkGlow=false;ballGlow.color.set(0xffc400);ballGlow.intensity=24;ballGlow.distance=16;sphere.material=mat(0xfff1a1,.35,.1,0xffd000);burst(0xffd000,sphere.position);sphere.position.x=p.x+1.55;
+   greenGlow=guardianEquipped;goldGlow=!guardianEquipped;goldTrailActive=space;pinkGlow=false;ballGlow.color.set(guardianEquipped?0x38ff83:0xffc400);ballGlow.intensity=guardianEquipped?28:24;ballGlow.distance=guardianEquipped?19:16;sphere.material=guardianEquipped?mat(0xcaffd9,.35,.1,0x16ff68):mat(0xfff1a1,.35,.1,0xffd000);burst(guardianEquipped?0x35ff83:0xffd000,sphere.position);sphere.position.x=p.x+1.55;
   }
   // Crystal King contact.
   const kdx=sphere.position.x-(c.x-.9),kdz=sphere.position.z-c.z,kdy=sphere.position.y-(2+cpuJump);
   if(ballV.x>0&&Math.abs(kdx)<1.5&&Math.abs(kdz)<1.5&&Math.abs(kdy)<1.5){
    ballV.x=-(Math.abs(ballV.x)+.025);ballV.y=.13;ballV.z+=(sphere.position.z-c.z)*.02;
-   pinkGlow=true;goldGlow=false;goldTrailActive=false;ballGlow.color.set(0xff35c8);ballGlow.intensity=22;ballGlow.distance=17;sphere.material=mat(0xffa5e5,.3,.15,0xff18b9);crystalBurst(sphere.position);sphere.position.x=c.x-1.55;
+   pinkGlow=true;goldGlow=false;greenGlow=false;goldTrailActive=false;ballGlow.color.set(0xff35c8);ballGlow.intensity=22;ballGlow.distance=17;sphere.material=mat(0xffa5e5,.3,.15,0xff18b9);crystalBurst(sphere.position);sphere.position.x=c.x-1.55;
   }
   ballV.x=clamp(ballV.x,-.58,.58);ballV.z=clamp(ballV.z,-.3,.3);
   if(sphere.position.y<.5){point(sphere.position.x>0);return}
@@ -452,12 +454,16 @@ function update(){
  }
  playerModel.rotation.z=Math.sin(wingTime*.003)*.025;cpuModel.rotation.z=Math.sin(wingTime*.002)*.018;
  sphere.rotation.x+=.025;sphere.rotation.z+=.018;ballGlow.position.copy(sphere.position);
- goldAura.position.copy(sphere.position);goldHalo.position.copy(sphere.position);pinkAura.position.copy(sphere.position);pinkHalo.position.copy(sphere.position);
+ goldAura.position.copy(sphere.position);goldHalo.position.copy(sphere.position);pinkAura.position.copy(sphere.position);pinkHalo.position.copy(sphere.position);greenAura.position.copy(sphere.position);greenHalo.position.copy(sphere.position);
  const glowPulse=goldGlow?1+Math.sin(performance.now()*.012)*.12:0;
  const pinkPulse=pinkGlow?1+Math.sin(performance.now()*.014)*.16:0;
  goldAura.material.opacity=goldGlow?.32*glowPulse:0;goldAura.scale.setScalar(goldGlow?1.05+Math.sin(performance.now()*.01)*.09:.01);
  goldHalo.material.opacity=goldGlow?.18*glowPulse:0;goldHalo.scale.setScalar(goldGlow?1.28+Math.sin(performance.now()*.01+1)*.1:.01);
  if(goldGlow){ballGlow.intensity=24*glowPulse;ballGlow.distance=16}
+  const greenPulse=greenGlow?1+Math.sin(performance.now()*.013)*.18:0;
+  greenAura.material.opacity=greenGlow?.48*greenPulse:0;greenAura.scale.setScalar(greenGlow?1.18+Math.sin(performance.now()*.011)*.12:.01);
+  greenHalo.material.opacity=greenGlow?.3*greenPulse:0;greenHalo.scale.setScalar(greenGlow?1.48+Math.sin(performance.now()*.01+1)*.14:.01);
+  if(greenGlow){ballGlow.color.set(0x35ff83);ballGlow.intensity=29*greenPulse;ballGlow.distance=19}
  pinkAura.material.opacity=pinkGlow?.38*pinkPulse:0;pinkAura.scale.setScalar(pinkGlow?1.12+Math.sin(performance.now()*.012)*.1:.01);
  pinkHalo.material.opacity=pinkGlow?.24*pinkPulse:0;pinkHalo.scale.setScalar(pinkGlow?1.5+Math.sin(performance.now()*.01+1)*.13:.01);
  if(pinkGlow){ballGlow.intensity=22*pinkPulse;ballGlow.distance=17}
