@@ -417,77 +417,121 @@
   }
 
   function drawBattlefieldBackground() {
-    // Original crystal-war arena: a stormy violet sky, distant ruined skyline,
-    // glowing magenta crystal spires, and a dark reflective battlefield.
+    // Original floating Crystal Island-inspired arena, drawn for this game.
     const sky = ctx.createLinearGradient(0, 0, 0, canvas.height);
-    sky.addColorStop(0, '#100b29');
-    sky.addColorStop(0.48, '#34204f');
-    sky.addColorStop(1, '#100d20');
+    sky.addColorStop(0, '#100b2b');
+    sky.addColorStop(0.42, '#39205b');
+    sky.addColorStop(0.78, '#21163b');
+    sky.addColorStop(1, '#0a0918');
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-    // Distant storm glow.
-    const glow = ctx.createRadialGradient(canvas.width / 2, 190, 15, canvas.width / 2, 190, 390);
-    glow.addColorStop(0, 'rgba(190, 65, 220, 0.30)');
-    glow.addColorStop(1, 'rgba(80, 25, 125, 0)');
-    ctx.fillStyle = glow;
+    // Glowing opening in the storm clouds behind the island.
+    const skyGlow = ctx.createRadialGradient(405, 175, 12, 405, 175, 340);
+    skyGlow.addColorStop(0, 'rgba(220, 115, 255, 0.34)');
+    skyGlow.addColorStop(0.55, 'rgba(123, 54, 181, 0.16)');
+    skyGlow.addColorStop(1, 'rgba(35, 13, 64, 0)');
+    ctx.fillStyle = skyGlow;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-    // Broken silhouettes of a distant city and mountain ridge.
-    ctx.fillStyle = '#171329';
+    // Distant jagged mountain islands fading into the clouds.
+    ctx.fillStyle = '#211738';
     ctx.beginPath();
-    ctx.moveTo(0, 285);
-    ctx.lineTo(70, 238); ctx.lineTo(115, 265); ctx.lineTo(175, 205);
-    ctx.lineTo(225, 254); ctx.lineTo(290, 218); ctx.lineTo(345, 270);
-    ctx.lineTo(420, 220); ctx.lineTo(480, 258); ctx.lineTo(555, 198);
-    ctx.lineTo(620, 250); ctx.lineTo(690, 215); ctx.lineTo(755, 255);
-    ctx.lineTo(800, 220); ctx.lineTo(800, 500); ctx.lineTo(0, 500);
+    ctx.moveTo(0, 280); ctx.lineTo(62, 220); ctx.lineTo(105, 250);
+    ctx.lineTo(163, 184); ctx.lineTo(220, 246); ctx.lineTo(285, 202);
+    ctx.lineTo(350, 260); ctx.lineTo(420, 190); ctx.lineTo(485, 245);
+    ctx.lineTo(555, 195); ctx.lineTo(625, 254); ctx.lineTo(700, 205);
+    ctx.lineTo(760, 250); ctx.lineTo(800, 218); ctx.lineTo(800, 430);
+    ctx.lineTo(0, 430); ctx.closePath(); ctx.fill();
+
+    ctx.fillStyle = '#33204e';
+    ctx.beginPath();
+    ctx.moveTo(0, 290); ctx.lineTo(75, 238); ctx.lineTo(105, 260);
+    ctx.lineTo(164, 204); ctx.lineTo(208, 257); ctx.lineTo(280, 225);
+    ctx.lineTo(344, 278); ctx.lineTo(418, 218); ctx.lineTo(470, 266);
+    ctx.lineTo(550, 220); ctx.lineTo(625, 275); ctx.lineTo(700, 230);
+    ctx.lineTo(800, 280); ctx.lineTo(800, 430); ctx.lineTo(0, 430);
     ctx.closePath(); ctx.fill();
 
-    // Ruined towers in the far distance.
-    ctx.fillStyle = '#211936';
-    for (const tower of [
-      [38, 218, 25, 95], [91, 248, 20, 66], [180, 204, 31, 112],
-      [267, 235, 24, 81], [518, 220, 30, 96], [604, 245, 24, 72],
-      [704, 210, 28, 108], [758, 248, 22, 72]
-    ]) {
-      ctx.fillRect(tower[0], tower[1], tower[2], tower[3]);
-      ctx.fillStyle = '#39234c';
-      ctx.fillRect(tower[0] + 5, tower[1] + 14, 4, 10);
-      ctx.fillStyle = '#211936';
+    // A broad floating island with a fractured underside.
+    ctx.fillStyle = '#100e20';
+    ctx.beginPath();
+    ctx.moveTo(0, 318); ctx.lineTo(90, 300); ctx.lineTo(175, 307);
+    ctx.lineTo(260, 292); ctx.lineTo(360, 304); ctx.lineTo(455, 289);
+    ctx.lineTo(555, 306); ctx.lineTo(655, 294); ctx.lineTo(740, 305);
+    ctx.lineTo(800, 292); ctx.lineTo(800, 430); ctx.lineTo(730, 449);
+    ctx.lineTo(690, 430); ctx.lineTo(645, 474); ctx.lineTo(600, 431);
+    ctx.lineTo(550, 462); ctx.lineTo(495, 426); ctx.lineTo(435, 470);
+    ctx.lineTo(385, 425); ctx.lineTo(325, 463); ctx.lineTo(275, 423);
+    ctx.lineTo(220, 458); ctx.lineTo(175, 420); ctx.lineTo(120, 451);
+    ctx.lineTo(80, 414); ctx.lineTo(0, 432); ctx.closePath(); ctx.fill();
+
+    // Island top surface and layered rocky ledges.
+    ctx.fillStyle = '#49315f';
+    ctx.beginPath();
+    ctx.moveTo(0, 319); ctx.lineTo(90, 300); ctx.lineTo(175, 307);
+    ctx.lineTo(260, 292); ctx.lineTo(360, 304); ctx.lineTo(455, 289);
+    ctx.lineTo(555, 306); ctx.lineTo(655, 294); ctx.lineTo(740, 305);
+    ctx.lineTo(800, 292); ctx.lineTo(800, 340); ctx.lineTo(690, 354);
+    ctx.lineTo(570, 342); ctx.lineTo(455, 358); ctx.lineTo(330, 344);
+    ctx.lineTo(210, 359); ctx.lineTo(90, 342); ctx.lineTo(0, 352);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = 'rgba(212, 142, 255, 0.42)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(0, 320); ctx.lineTo(90, 301); ctx.lineTo(175, 308);
+    ctx.lineTo(260, 293); ctx.lineTo(360, 305); ctx.lineTo(455, 290);
+    ctx.lineTo(555, 307); ctx.lineTo(655, 295); ctx.lineTo(740, 306);
+    ctx.lineTo(800, 293);
+    ctx.stroke();
+
+    // Crystal spires, each with a bright cut-glass face.
+    function islandCrystal(x, base, w, h, main, shine) {
+      ctx.fillStyle = main;
+      ctx.beginPath();
+      ctx.moveTo(x - w * 0.48, base);
+      ctx.lineTo(x - w * 0.34, base - h * 0.64);
+      ctx.lineTo(x, base - h);
+      ctx.lineTo(x + w * 0.31, base - h * 0.72);
+      ctx.lineTo(x + w * 0.5, base);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = shine;
+      ctx.beginPath();
+      ctx.moveTo(x, base - h);
+      ctx.lineTo(x + w * 0.31, base - h * 0.72);
+      ctx.lineTo(x + w * 0.13, base - h * 0.12);
+      ctx.lineTo(x - w * 0.06, base - h * 0.35);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = 'rgba(255, 226, 255, 0.45)';
+      ctx.beginPath();
+      ctx.moveTo(x, base - h);
+      ctx.lineTo(x - w * 0.06, base - h * 0.35);
+      ctx.lineTo(x - w * 0.20, base - h * 0.68);
+      ctx.closePath(); ctx.fill();
     }
 
-    // Crystal clusters along the arena edges.
-    function crystal(x, base, width, height, color) {
-      ctx.fillStyle = color;
-      ctx.beginPath();
-      ctx.moveTo(x, base);
-      ctx.lineTo(x + width * 0.22, base - height * 0.72);
-      ctx.lineTo(x + width * 0.48, base - height);
-      ctx.lineTo(x + width * 0.72, base - height * 0.66);
-      ctx.lineTo(x + width, base);
-      ctx.closePath();
-      ctx.fill();
-      ctx.fillStyle = 'rgba(255, 190, 255, 0.28)';
-      ctx.beginPath();
-      ctx.moveTo(x + width * 0.48, base - height);
-      ctx.lineTo(x + width * 0.72, base - height * 0.66);
-      ctx.lineTo(x + width * 0.56, base - height * 0.12);
-      ctx.closePath();
-      ctx.fill();
-    }
-    crystal(0, 440, 58, 155, '#742d9c');
-    crystal(42, 455, 35, 100, '#a33cb8');
-    crystal(108, 460, 46, 125, '#542477');
-    crystal(690, 455, 55, 150, '#67288f');
-    crystal(745, 445, 55, 180, '#9637ae');
-    crystal(650, 465, 34, 92, '#a33cb8');
+    islandCrystal(38, 319, 58, 145, '#702c9d', '#c45ae2');
+    islandCrystal(94, 316, 42, 96, '#8735ae', '#df80f0');
+    islandCrystal(155, 311, 54, 126, '#542477', '#a64acb');
+    islandCrystal(246, 299, 44, 91, '#71309a', '#c65be0');
+    islandCrystal(344, 307, 56, 128, '#5b287f', '#b34bd5');
+    islandCrystal(456, 293, 65, 156, '#68258f', '#d15be8');
+    islandCrystal(555, 307, 50, 118, '#522271', '#a949cb');
+    islandCrystal(650, 296, 60, 145, '#6e2997', '#c85ae2');
+    islandCrystal(733, 303, 55, 130, '#8433a8', '#df76ed');
+    islandCrystal(785, 298, 40, 105, '#57247d', '#b54cda');
 
-    // Floating crystal shards in the storm.
+    // Smaller crystal outcrops on the island rim.
+    islandCrystal(195, 350, 24, 42, '#a044c3', '#e38af4');
+    islandCrystal(405, 350, 28, 51, '#8536aa', '#d46be8');
+    islandCrystal(605, 347, 25, 44, '#913ab7', '#e08bf1');
+
+    // Floating shards and distant glints in the atmosphere.
     ctx.save();
-    ctx.globalAlpha = 0.58;
-    for (const shard of [[140,130,9,23],[230,92,7,18],[370,145,8,22],[565,105,9,25],[675,150,7,18],[455,72,6,16]]) {
-      ctx.fillStyle = '#d76bea';
+    ctx.globalAlpha = 0.68;
+    for (const shard of [[95, 125, 8, 22], [205, 92, 7, 19], [315, 155, 8, 24],
+      [515, 100, 9, 25], [625, 145, 7, 20], [725, 85, 8, 22], [420, 72, 6, 17]]) {
+      ctx.fillStyle = '#e38aff';
       ctx.beginPath();
       ctx.moveTo(shard[0], shard[1] - shard[3] / 2);
       ctx.lineTo(shard[0] + shard[2] / 2, shard[1]);
@@ -497,25 +541,19 @@
     }
     ctx.restore();
 
-    // Foreground stone floor and subtle glowing cracks.
-    ctx.fillStyle = '#0b0a16';
-    ctx.beginPath();
-    ctx.moveTo(0, 425); ctx.lineTo(180, 398); ctx.lineTo(330, 430);
-    ctx.lineTo(500, 402); ctx.lineTo(650, 432); ctx.lineTo(800, 405);
-    ctx.lineTo(800, 500); ctx.lineTo(0, 500); ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = 'rgba(194, 76, 226, 0.34)';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(75, 463); ctx.lineTo(145, 442); ctx.lineTo(210, 461);
-    ctx.moveTo(530, 470); ctx.lineTo(590, 443); ctx.lineTo(670, 463);
-    ctx.stroke();
-
-    // Darken the center slightly so the ball, scores, and dragons stay clear.
-    const shade = ctx.createRadialGradient(400, 245, 80, 400, 245, 410);
-    shade.addColorStop(0, 'rgba(8, 5, 18, 0.05)');
-    shade.addColorStop(1, 'rgba(5, 4, 14, 0.48)');
+    // Foreground shadow keeps the gameplay readable against the island.
+    const shade = ctx.createRadialGradient(400, 245, 85, 400, 245, 425);
+    shade.addColorStop(0, 'rgba(7, 4, 16, 0.08)');
+    shade.addColorStop(1, 'rgba(5, 3, 13, 0.55)');
     ctx.fillStyle = shade;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // Subtle dark playing-floor edge.
+    const floor = ctx.createLinearGradient(0, 390, 0, 500);
+    floor.addColorStop(0, 'rgba(11, 8, 22, 0)');
+    floor.addColorStop(1, 'rgba(7, 6, 16, 0.8)');
+    ctx.fillStyle = floor;
+    ctx.fillRect(0, 390, canvas.width, 110);
   }
 
   function drawNet() {
