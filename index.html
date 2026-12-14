@@ -245,7 +245,7 @@
   // Player 1 can move around their own half of the court, but cannot cross the net.
   function clampPlayer() {
     const minX = 8;
-    const maxX = canvas.width / 2 - player.width - 12;
+    const maxX = canvas.width / 2 - player.width - 32;
     player.x = Math.max(minX, Math.min(maxX, player.x));
     clampPaddle(player);
   }
@@ -377,7 +377,7 @@
       computer.y -= computer.speed;
     }
 
-    const minComputerX = canvas.width / 2 + 12;
+    const minComputerX = canvas.width / 2 + 32;
     const maxComputerX = canvas.width - computer.width - 8;
     // Aim slightly ahead of the ball, while staying on the computer's side.
     const targetComputerX = Math.max(minComputerX, Math.min(maxComputerX,
