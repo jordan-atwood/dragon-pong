@@ -2,1046 +2,159 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Dragon Volleyball — Player vs Computer</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dragon Volleyball 3D</title>
 <style>
-  * {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-  }
-  body {
-    background-color: #111;
-    color: #fff;
-    font-family: 'Courier New', Courier, monospace;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    min-height: 100vh;
-    user-select: none;
-  }
-  h1 {
-    font-size: 2rem;
-    letter-spacing: 4px;
-    margin-bottom: 10px;
-    text-transform: uppercase;
-  }
-  .controls {
-    font-size: 0.9rem;
-    color: #aaa;
-    margin-bottom: 15px;
-    text-align: center;
-  }
-  .controls span {
-    color: #fff;
-    font-weight: bold;
-  }
-  .toolbar {
-    margin-bottom: 12px;
-    display: flex;
-    gap: 12px;
-    align-items: center;
-  }
-  select, button {
-    background: #222;
-    color: #fff;
-    border: 1px solid #555;
-    padding: 6px 12px;
-    font-family: inherit;
-    font-size: 0.9rem;
-    cursor: pointer;
-    border-radius: 4px;
-  }
-  button:hover, select:hover {
-    background: #333;
-    border-color: #888;
-  }
-  canvas {
-    background-color: #000;
-    border: 3px solid #fff;
-    box-shadow: 0 0 20px rgba(255, 255, 255, 0.15);
-    display: block;
-    max-width: 100%;
-  }
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at top,#342052,#090714 70%);color:#fff;font-family:system-ui, sans-serif;display:flex;flex-direction:column;align-items:center;padding:18px}
+h1{margin:0 0 8px;letter-spacing:4px;text-align:center;text-shadow:0 0 18px #b45cff}
+#help{color:#d8cce8;text-align:center;margin:0 0 12px;font-size:14px;line-height:1.6}
+#bar{display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap;margin-bottom:12px}
+select,button{background:#211832;color:white;border:1px solid #9472b8;border-radius:7px;padding:8px 12px;font:inherit}
+#stats{display:flex;gap:28px;justify-content:center;align-items:center;margin:0 0 10px;font-weight:800;text-shadow:0 0 10px #b77aff}
+#game{width:min(1100px,96vw);height:min(680px,66vw);min-height:390px;border:2px solid #b98aff;border-radius:12px;overflow:hidden;box-shadow:0 0 35px #7b36b9;background:#090714}
+canvas{display:block;width:100%;height:100%}
+#message{margin-top:10px;color:#ffe8a6;text-align:center;min-height:24px;font-weight:700}
 </style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 </head>
 <body>
-
-  <h1>DRAGON VOLLEYBALL</h1>
-  <div class="controls">
-    Hold <span>SPACE</span> as your dragon hits the ball to launch it at double speed. &nbsp;|&nbsp; Move your dragon: <span>W / S</span> or <span>Up / Down</span> vertically, <span>A / D</span> or <span>Left / Right</span> forward/back, <span>J</span> to jump, or <span>Mouse</span> &nbsp;|&nbsp; First to <span>7</span> Wins
-  </div>
-  <div class="toolbar">
-    <label for="difficulty">Difficulty:</label>
-    <select id="difficulty">
-      <option value="easy">Easy</option>
-      <option value="medium" selected>Medium</option>
-      <option value="hard">Hard</option>
-    </select>
-    <button id="restartBtn">Restart Game</button>
-  </div>
-
-  <canvas id="pongCanvas" width="800" height="500"></canvas>
-
-<script>
-  const canvas = document.getElementById('pongCanvas');
-  const ctx = canvas.getContext('2d');
-  const difficultySelect = document.getElementById('difficulty');
-  const restartBtn = document.getElementById('restartBtn');
-
-  const WINNING_SCORE = 7;
-  const PADDLE_WIDTH = 42;
-  const PADDLE_HEIGHT = 90;
-  const BALL_RADIUS = 9;
-  const GRAVITY = 0.11;
-  const COURT_FLOOR = 466;
-  const COURT_MARGIN = 8;
-  const NET_TOP = 330;
-
-  const difficulties = {
-    easy:   { aiSpeed: 3.5, ballSpeed: 6.0 },
-    medium: { aiSpeed: 5.2, ballSpeed: 7.5 },
-    hard:   { aiSpeed: 7.5, ballSpeed: 9.0 }
-  };
-
-  let gameState = 'START'; // 'START', 'PLAYING', 'GAMEOVER'
-  let winnerText = '';
-  // Keep the player's gems between matches and page reloads.
-  let gems = 0;
-  try {
-    gems = Math.max(0, Number(localStorage.getItem('dragonPongGems')) || 0);
-  } catch (error) {
-    // The game still works if browser storage is unavailable.
+<h1>DRAGON VOLLEYBALL — 3D</h1>
+<p id="help">Move: W/A/S/D or arrow keys · Jump: J · Hold SPACE when your dragon hits the ball for a golden speed boost<br>First to 7 points wins · Move around your side of the 3D arena</p>
+<div id="bar"><label>Difficulty <select id="difficulty"><option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Hard</option></select></label><button id="restart">Restart Match</button></div>
+<div id="stats"><span>🐉 PLAYER: <b id="ps">0</b></span><span>💎 GEMS: <b id="gems">0</b></span><span>👑 CPU: <b id="cs">0</b></span></div>
+<div id="game"><canvas id="view"></canvas></div><div id="message">Press SPACE or click the arena to start!</div>
+<script type="module">
+import * as THREE from 'three';
+const canvas=document.querySelector('#view'), host=document.querySelector('#game');
+const scene=new THREE.Scene(); scene.background=new THREE.Color(0x100b24); scene.fog=new THREE.Fog(0x100b24,35,85);
+const camera=new THREE.PerspectiveCamera(48,1,.1,150); camera.position.set(0,25,34); camera.lookAt(0,2,0);
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true}); renderer.setPixelRatio(Math.min(devicePixelRatio,2)); renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap; renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.25;
+scene.add(new THREE.HemisphereLight(0xc7b7ff,0x171020,2));
+const key=new THREE.DirectionalLight(0xffe7c2,3.2); key.position.set(-8,22,12); key.castShadow=true; scene.add(key);
+const purple=new THREE.PointLight(0xb34dff,65,45); purple.position.set(0,10,-12); scene.add(purple);
+const goldLight=new THREE.PointLight(0xffc34a,30,18); goldLight.position.set(-12,7,0); scene.add(goldLight);
+const mat=(color,metalness=0,roughness=.45,emissive=0x000000)=>new THREE.MeshStandardMaterial({color,metalness,roughness,emissive,emissiveIntensity:.65});
+const floorMat=mat(0x24163a,.35,.7), gold=mat(0xe5a91f,.65,.28,0x4a2600), goldBright=mat(0xffd85c,.45,.25,0x6c4300), cream=mat(0xffedb0,.15,.3), cyan=mat(0x52eaff,.3,.2,0x126c91), dark=mat(0x21162f,.8,.3), purpleCrystal=mat(0x9b37e8,.65,.22,0x4d0878), pink=mat(0xff49c8,.35,.2,0x9e1268), red=mat(0xff334e,.2,.2,0x9e0018);
+function mesh(geo,material,parent,pos=[0,0,0],scale){const m=new THREE.Mesh(geo,material);m.position.set(...pos);if(scale)m.scale.set(...scale);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
+function ballGeo(r){return new THREE.SphereGeometry(r,24,18)}
+// Floating crystal island arena and court
+const floor=mesh(new THREE.BoxGeometry(38,.7,25),floorMat,scene,[0,-.55,0]);
+const underside=mesh(new THREE.ConeGeometry(9,8,6),mat(0x30204b,.4,.5),scene,[0,-4,0]); underside.rotation.y=Math.PI/6;
+for(let i=0;i<18;i++){const c=mesh(new THREE.OctahedronGeometry(.5+Math.random()*.9),mat(i%2?0x7439aa:0x3c9bb0,.4,.25),scene,[(Math.random()-.5)*42,-1.2-Math.random()*3,-12+Math.random()*24]);c.rotation.set(Math.random()*3,Math.random()*3,Math.random()*3)}
+const court=mesh(new THREE.BoxGeometry(32,.08,20),mat(0x302044,.15,.65),scene,[0,-.12,0]);
+const lineMat=mat(0xd6b4ff,.2,.3,0x442266);
+function line(x1,z1,x2,z2,y=.0){const dx=x2-x1,dz=z2-z1,len=Math.hypot(dx,dz);const m=mesh(new THREE.BoxGeometry(len,.025,.055),lineMat,scene,[(x1+x2)/2,y,(z1+z2)/2]);m.rotation.y=-Math.atan2(dz,dx)}
+line(-16,-10,16,-10);line(-16,10,16,10);line(-16,-10,-16,10);line(16,-10,16,10);line(0,-10,0,10,.03);
+const netMat=mat(0xc8a5ec,.3,.4,0x3d185c);
+const net=mesh(new THREE.BoxGeometry(.22,3.5,20),netMat,scene,[0,1.65,0]);
+for(let z=-10;z<=10;z+=1){const post=mesh(new THREE.CylinderGeometry(.035,.035,3.4,8),mat(0xf1d6ff,.6,.25),scene,[0,1.65,z]);}
+const netTop=mesh(new THREE.BoxGeometry(.42,.18,20.4),goldBright,scene,[0,3.42,0]);
+// crystal spires around floating island
+for(let i=0;i<12;i++){let a=i*Math.PI/6,r=19;const crystal=mesh(new THREE.ConeGeometry(.65+Math.random()*.55,2+Math.random()*3,5),mat(i%2?0x7c36bd:0x287f9b,.5,.25),scene,[Math.cos(a)*r,1,Math.sin(a)*r]);crystal.rotation.z=(Math.random()-.5)*.3;}
+// Decorative dragon: four necks, four heads, body, legs, wings
+function makeDragon(){
+ const g=new THREE.Group();
+ mesh(new THREE.SphereGeometry(1,24,18),gold,g,[0,1.45,0],[1.75,.8,.78]);
+ mesh(new THREE.SphereGeometry(.72,20,16),goldBright,g,[-.15,2.05,0],[.95,.48,.7]);
+ for(let side of [-1,1])for(let row=0;row<2;row++){
+   const z=side*(.28+row*.3), x=.65-row*.48;
+   const neck=mesh(new THREE.CylinderGeometry(.19,.29,.95,12),gold,g,[x+.18,2.65,z]);neck.rotation.z=-.5;
+   const head=mesh(new THREE.SphereGeometry(.34,18,14),goldBright,g,[x+.48,3.05,z],[.62,.48,.48]);
+   mesh(new THREE.ConeGeometry(.12,.45,8),cream,g,[x+.52,3.47,z-.14]).rotation.z=-.6;
+   mesh(new THREE.SphereGeometry(.07,10,8),cyan,g,[x+.69,3.12,z+(side*.28)]);
+   const snout=mesh(new THREE.SphereGeometry(.18,12,10),gold,g,[x+.72,2.93,z],[.7,.55,.65]);
+ }
+ // Four sturdy legs and claws
+ for(let x of [-.9,.9])for(let z of [-.48,.48]){
+   const leg=mesh(new THREE.CylinderGeometry(.17,.22,.95,12),gold,g,[x,.68,z]);leg.rotation.z=x*.12;
+   mesh(new THREE.SphereGeometry(.23,12,10),cream,g,[x+.1,.18,z],[1,.5,1.1]);
+ }
+ // Broad angular golden wings
+ for(let side of [-1,1]){
+   const shape=new THREE.Shape();shape.moveTo(0,0);shape.lineTo(-.6,1.8);shape.lineTo(.2,1.35);shape.lineTo(.9,2.15);shape.lineTo(.75,.5);shape.lineTo(0,0);
+   const wing=mesh(new THREE.ExtrudeGeometry(shape,{depth:.08,bevelEnabled:true,bevelSegments:2,steps:1,bevelSize:.06,bevelThickness:.05}),gold,g,[-.8,1.9,side*.55]);
+   wing.rotation.x=side*.35;wing.rotation.y=side*.25;wing.rotation.z=-.35;
+ }
+ const tail=mesh(new THREE.ConeGeometry(.35,2.2,10),gold,g,[-2.0,1.4,0]);tail.rotation.z=Math.PI/2;
+ const aura=mesh(new THREE.SphereGeometry(2.5,16,12),new THREE.MeshBasicMaterial({color:0xffc642,transparent:true,opacity:.08,side:THREE.BackSide}),g,[0,1.8,0]);aura.scale.set(1.2,.9,.8);
+ return g;
+}
+// Crystal King centaur: armored horse body, four legs, upright crowned torso, crystal wings
+function makeKing(){
+ const g=new THREE.Group();
+ mesh(new THREE.SphereGeometry(1,24,18),dark,g,[0,1.05,0],[1.8,.72,.78]);
+ for(let x of [-1,1])for(let z of [-.5,.5]){
+  const leg=mesh(new THREE.CylinderGeometry(.16,.2,1.15,10),dark,g,[x,.48,z]);leg.rotation.z=x*.12;
+  mesh(new THREE.CylinderGeometry(.19,.23,.22,8),purpleCrystal,g,[x,.06,z]);
+ }
+ mesh(new THREE.SphereGeometry(.7,20,16),dark,g,[.55,2.15,0],[.68,.95,.65]);
+ mesh(new THREE.BoxGeometry(1.05,.5,1.1),purpleCrystal,g,[.58,2.25,0]);
+ mesh(new THREE.SphereGeometry(.42,18,14),dark,g,[.75,3.15,0],[.65,.7,.58]);
+ mesh(new THREE.ConeGeometry(.14,.8,6),purpleCrystal,g,[.55,3.85,-.28]).rotation.z=-.25;
+ mesh(new THREE.ConeGeometry(.14,.8,6),purpleCrystal,g,[.55,3.85,.28]).rotation.z=-.25;
+ mesh(new THREE.SphereGeometry(.07,10,8),red,g,[1.02,3.22,-.27]);mesh(new THREE.SphereGeometry(.07,10,8),red,g,[1.02,3.22,.27]);
+ for(let i=0;i<5;i++){const spike=mesh(new THREE.ConeGeometry(.18,.8,5),purpleCrystal,g,[-.8+i*.48,1.9,-.55]);spike.rotation.z=-.4}
+ for(let side of [-1,1]){
+  const wing=mesh(new THREE.OctahedronGeometry(1),purpleCrystal,g,[-.55,2.45,side*1.05],[.25,1.35,.85]);wing.rotation.z=side*.35;
+  mesh(new THREE.ConeGeometry(.35,.9,5),pink,g,[-.55,3.05,side*1.2]);
+ }
+ const tail=mesh(new THREE.ConeGeometry(.25,1.6,8),dark,g,[-2,1.2,0]);tail.rotation.z=Math.PI/2;
+ return g;
+}
+const playerModel=makeDragon();scene.add(playerModel);playerModel.position.set(-12,0,0);
+const cpuModel=makeKing();scene.add(cpuModel);cpuModel.position.set(12,0,0);cpuModel.rotation.y=Math.PI;
+const sphere=mesh(new THREE.SphereGeometry(.48,32,24),mat(0xfff0a0,.3,.16,0x9b6500),scene,[0,5,0]);
+const ballGlow=new THREE.PointLight(0xffd34f,3,9);scene.add(ballGlow);
+const shadowBall=mesh(new THREE.CircleGeometry(.8,24),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.35}),scene,[0,.02,0]);shadowBall.rotation.x=-Math.PI/2;
+const particles=[];
+function burst(color,pos){for(let i=0;i<16;i++){const p=mesh(new THREE.OctahedronGeometry(.12+Math.random()*.13),mat(color,.3,.2,color),scene,[pos.x,pos.y,pos.z]);p.userData.v=new THREE.Vector3((Math.random()-.5)*.22,Math.random()*.22,(Math.random()-.5)*.22);p.userData.life=35;particles.push(p)}}
+let gems=0;try{gems=Math.max(0,Number(localStorage.getItem('dragonPongGems'))||0)}catch(e){}
+let playerScore=0,cpuScore=0,state='START',space=false,goldGlow=false,pinkGlow=false,playerJump=0,cpuJump=0,playerVY=0,cpuVY=0,ballV=new THREE.Vector3(),ballSpeed=0,serveDir=1;
+const keys={};const ps=document.querySelector('#ps'),cs=document.querySelector('#cs'),gemEl=document.querySelector('#gems'),message=document.querySelector('#message');
+function refresh(){ps.textContent=playerScore;cs.textContent=cpuScore;gemEl.textContent=gems}
+function resetBall(dir){goldGlow=false;pinkGlow=false;sphere.material=mat(0xfff0a0,.3,.16,0x9b6500);ballSpeed=Number(document.querySelector('#difficulty').value==='easy'?0.25:document.querySelector('#difficulty').value==='hard'?.39:.32);sphere.position.set(0,5,0);ballV.set(dir*ballSpeed,.04,(Math.random()-.5)*.12);ballGlow.color.set(0xffd34f);ballGlow.intensity=3;ballGlow.position.copy(sphere.position)}
+function start(){playerScore=0;cpuScore=0;playerModel.position.set(-12,0,0);cpuModel.position.set(12,0,0);playerJump=cpuJump=playerVY=cpuVY=0;state='PLAYING';message.textContent='Match on!';refresh();resetBall(Math.random()<.5?1:-1)}
+function point(playerWon){if(playerWon){playerScore++;gems+=10;try{localStorage.setItem('dragonPongGems',String(gems))}catch(e){}}else cpuScore++;refresh();if(playerScore>=7||cpuScore>=7){state='OVER';message.textContent=playerScore>=7?'YOU WIN! — Press SPACE to play again':'CRYSTAL KING WINS — Press SPACE to try again'}else{message.textContent=playerWon?'+10 GEMS!':'The Crystal King scores!';resetBall(playerWon?-1:1)}}
+document.querySelector('#restart').addEventListener('click',start);
+window.addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.code==='Space'){space=true;e.preventDefault();if(state!=='PLAYING')start()}if(e.key.toLowerCase()==='j'&&state==='PLAYING'&&playerJump<=0){playerVY=.28}if(['arrowup','arrowdown','arrowleft','arrowright'].includes(e.key.toLowerCase()))e.preventDefault()});
+window.addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;if(e.code==='Space')space=false});
+canvas.addEventListener('pointerdown',()=>{if(state!=='PLAYING')start()});
+function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
+function update(){
+ if(state==='PLAYING'){
+  const p=playerModel.position;
+  if(keys.w||keys.arrowup)p.z-=.22;if(keys.s||keys.arrowdown)p.z+=.22;if(keys.a||keys.arrowleft)p.x-=.22;if(keys.d||keys.arrowright)p.x+=.22;
+  p.x=clamp(p.x,-16,-2.1);p.z=clamp(p.z,-9,9);
+  if(playerVY!==0||playerJump>0){playerJump+=playerVY;playerVY-=.012;if(playerJump<=0){playerJump=0;playerVY=0}}p.y=playerJump;
+  // Crystal King tracks the ball and shifts along its half of the court.
+  const c=cpuModel.position;c.z+=clamp(sphere.position.z-c.z,-.12,.12);c.x+=clamp((sphere.position.x+10)-c.x,-.07,.07);c.x=clamp(c.x,2.2,16);c.z=clamp(c.z,-9,9);
+  if(sphere.position.x>4&&Math.abs(sphere.position.z-c.z)<2.5&&sphere.position.y<5.5&&cpuJump===0)cpuVY=.22;
+  if(cpuVY!==0||cpuJump>0){cpuJump+=cpuVY;cpuVY-=.012;if(cpuJump<=0){cpuJump=0;cpuVY=0}}c.y=cpuJump;
+  sphere.position.add(ballV);ballV.y-=.0048;
+  if(sphere.position.z>9.3||sphere.position.z< -9.3){sphere.position.z=clamp(sphere.position.z,-9.3,9.3);ballV.z*=-.85}
+  // Low shots bounce off the net; high arcs clear it.
+  if(Math.abs(sphere.position.x)<.55&&sphere.position.y<3.65){sphere.position.x=Math.sign(ballV.x||1)*.56;ballV.x*=-.78;ballV.y=Math.max(ballV.y,.045)}
+  // Player dragon contact.
+  const dx=sphere.position.x-(p.x+.9),dz=sphere.position.z-p.z,dy=sphere.position.y-(2.2+playerJump);
+  if(ballV.x<0&&Math.abs(dx)<1.45&&Math.abs(dz)<1.45&&Math.abs(dy)<1.5){
+   ballV.x=Math.abs(ballV.x)+(space?.17:0);ballV.y=.12+Math.max(-.04,Math.min(.16,(sphere.position.y-2.2)*.035));ballV.z+=(sphere.position.z-p.z)*.025;
+   goldGlow=space;pinkGlow=false;ballGlow.color.set(goldGlow?0xffc400:0xffd34f);ballGlow.intensity=goldGlow?9:3;sphere.material=mat(goldGlow?0xffdf62:0xfff0a0,.35,.15,goldGlow?0x9d7100:0x9b6500);burst(goldGlow?0xffd000:0xffb52e,sphere.position);sphere.position.x=p.x+1.55;
   }
-  const elementalEffects = [];
-  let activeElement = 'fire';
-  const elementStyles = {
-    fire: { color: '#ff6a24', light: '#ffd34e', label: 'FIRE' },
-    ice: { color: '#55dcff', light: '#d8fbff', label: 'ICE' },
-    lightning: { color: '#ffe34d', light: '#fff9b0', label: 'LIGHTNING' },
-    earth: { color: '#9bce55', light: '#e0b85b', label: 'EARTH' }
-  };
-
-  const player = {
-    x: 14,
-    y: canvas.height / 2 - PADDLE_HEIGHT / 2,
-    width: PADDLE_WIDTH,
-    height: PADDLE_HEIGHT,
-    speed: 7,
-    dy: 0,
-    jumpHeight: 0,
-    jumpVelocity: 0,
-    score: 0
-  };
-
-  const computer = {
-    x: canvas.width - 14 - PADDLE_WIDTH,
-    y: canvas.height / 2 - PADDLE_HEIGHT / 2,
-    width: PADDLE_WIDTH,
-    height: PADDLE_HEIGHT,
-    speed: difficulties.medium.aiSpeed,
-    jumpHeight: 0,
-    jumpVelocity: 0,
-    jumpCooldown: 0,
-    score: 0
-  };
-
-  const ball = {
-    x: canvas.width / 2,
-    y: canvas.height / 2,
-    radius: BALL_RADIUS,
-    speed: difficulties.medium.ballSpeed,
-    dx: 0,
-    dy: 0
-  };
-
-  let spaceHeld = false;
-  let goldBallGlow = false;
-  let pinkBallGlow = false;
-
-  const keys = {
-    ArrowUp: false,
-    ArrowDown: false,
-    ArrowLeft: false,
-    ArrowRight: false,
-    w: false,
-    s: false,
-    a: false,
-    d: false,
-    W: false,
-    S: false,
-    A: false,
-    D: false
-  };
-
-  function applyDifficulty() {
-    const level = difficulties[difficultySelect.value];
-    computer.speed = level.aiSpeed;
+  // Crystal King contact.
+  const kdx=sphere.position.x-(c.x-.9),kdz=sphere.position.z-c.z,kdy=sphere.position.y-(2+cpuJump);
+  if(ballV.x>0&&Math.abs(kdx)<1.5&&Math.abs(kdz)<1.5&&Math.abs(kdy)<1.5){
+   ballV.x=-(Math.abs(ballV.x)+.025);ballV.y=.13;ballV.z+=(sphere.position.z-c.z)*.02;
+   pinkGlow=true;goldGlow=false;ballGlow.color.set(0xff35c8);ballGlow.intensity=9;sphere.material=mat(0xffa5e5,.3,.15,0xb9007c);burst(0xff35c8,sphere.position);sphere.position.x=c.x-1.55;
   }
-
-  function launchBall(direction, speed, targetY) {
-    // Aim at the farthest legal contact point, even when hitting from midfield.
-    const inset = COURT_MARGIN + PADDLE_WIDTH + ball.radius - 1;
-    const targetX = direction > 0 ? canvas.width - inset : inset;
-    const frames = Math.ceil(Math.abs(targetX - ball.x) / speed);
-    ball.dx = (targetX - ball.x) / frames;
-    // update() moves before applying gravity, so the first step has no drop.
-    ball.dy = (targetY - ball.y) / frames - GRAVITY * (frames - 1) / 2;
-  }
-
-  function resetBall(direction) {
-    goldBallGlow = false;
-    pinkBallGlow = false;
-    const level = difficulties[difficultySelect.value];
-    ball.x = canvas.width / 2;
-    ball.y = canvas.height / 2;
-    ball.speed = level.ballSpeed;
-
-    launchBall(direction, ball.speed, 220 + Math.random() * 120);
-  }
-
-  function resetGame() {
-    applyDifficulty();
-    player.score = 0;
-    computer.score = 0;
-    player.y = canvas.height / 2 - PADDLE_HEIGHT / 2;
-    computer.y = canvas.height / 2 - PADDLE_HEIGHT / 2;
-    gameState = 'PLAYING';
-    resetBall(Math.random() < 0.5 ? 1 : -1);
-  }
-
-  // Keyboard Listeners
-  window.addEventListener('keydown', (e) => {
-    if (e.code === 'Space') spaceHeld = true;
-    if (e.code === 'KeyJ' && gameState === 'PLAYING' && player.jumpHeight === 0) player.jumpVelocity = 12;
-    if (e.key in keys) {
-      keys[e.key] = true;
-      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(e.key)) {
-        e.preventDefault();
-      }
-    }
-    if (e.code === 'Space' && (gameState === 'START' || gameState === 'GAMEOVER')) {
-      resetGame();
-    }
-  });
-
-  window.addEventListener('keyup', (e) => {
-    if (e.code === 'Space') spaceHeld = false;
-    if (e.key in keys) {
-      keys[e.key] = false;
-    }
-  });
-
-  // Mouse Listener
-  canvas.addEventListener('mousemove', (e) => {
-    if (gameState !== 'PLAYING') return;
-    const rect = canvas.getBoundingClientRect();
-    const scaleY = canvas.height / rect.height;
-    const scaleX = canvas.width / rect.width;
-    const mouseX = (e.clientX - rect.left) * scaleX;
-    const mouseY = (e.clientY - rect.top) * scaleY;
-    player.x = mouseX - player.width / 2;
-    player.y = mouseY - player.height / 2;
-    clampPlayer();
-  });
-
-  canvas.addEventListener('click', () => {
-    if (gameState === 'START' || gameState === 'GAMEOVER') {
-      resetGame();
-    }
-  });
-
-  difficultySelect.addEventListener('change', () => {
-    applyDifficulty();
-  });
-
-  restartBtn.addEventListener('click', () => {
-    resetGame();
-    restartBtn.blur();
-  });
-
-  function updateJump(paddle) {
-    if (paddle.jumpVelocity !== 0 || paddle.jumpHeight > 0) {
-      paddle.jumpHeight += paddle.jumpVelocity;
-      paddle.jumpVelocity -= 0.62; // gravity pulls the character back down
-      if (paddle.jumpHeight <= 0) {
-        paddle.jumpHeight = 0;
-        paddle.jumpVelocity = 0;
-      }
-    }
-  }
-
-  function clampPaddle(paddle) {
-    if (paddle.y < 0) paddle.y = 0;
-    if (paddle.y + paddle.height > canvas.height) {
-      paddle.y = canvas.height - paddle.height;
-    }
-  }
-
-  // Player 1 can move around their own half of the court, but cannot cross the net.
-  function clampPlayer() {
-    const minX = COURT_MARGIN;
-    const maxX = canvas.width / 2 - player.width - 32;
-    player.x = Math.max(minX, Math.min(maxX, player.x));
-    clampPaddle(player);
-  }
-
-  function checkCollision(b, p) {
-    return (
-      b.x - b.radius < p.x + p.width &&
-      b.x + b.radius > p.x &&
-      b.y - b.radius < p.y - (p.jumpHeight || 0) + p.height &&
-      b.y + b.radius > p.y - (p.jumpHeight || 0)
-    );
-  }
-
-  function blastElement(x, y, direction) {
-    const names = ['fire', 'ice', 'lightning', 'earth'];
-    activeElement = names[Math.floor(Math.random() * names.length)];
-    const style = elementStyles[activeElement];
-    // A short-lived burst travels from Player 1's dragon toward the ball.
-    for (let i = 0; i < 24; i++) {
-      const spread = (Math.random() - 0.5) * 1.45;
-      const speed = 2 + Math.random() * 5;
-      elementalEffects.push({
-        x, y,
-        vx: direction * speed * (0.65 + Math.random() * 0.5),
-        vy: Math.sin(spread) * speed,
-        life: 22 + Math.random() * 15,
-        maxLife: 37,
-        size: 2 + Math.random() * 5,
-        element: activeElement,
-        color: Math.random() < 0.35 ? style.light : style.color
-      });
-    }
-  }
-
-  function blastPinkCrystals(x, y, direction) {
-    // The Overlord fires sharp amethyst shards toward the ball.
-    for (let i = 0; i < 30; i++) {
-      const spread = (Math.random() - 0.5) * 1.65;
-      const speed = 2.5 + Math.random() * 5;
-      elementalEffects.push({
-        x, y,
-        vx: direction * speed * (0.7 + Math.random() * 0.45),
-        vy: Math.sin(spread) * speed,
-        life: 24 + Math.random() * 16,
-        maxLife: 40,
-        size: 4 + Math.random() * 7,
-        element: 'crystal',
-        color: Math.random() < 0.4 ? '#ffd5ff' : (Math.random() < 0.5 ? '#f05bff' : '#b52bd6')
-      });
-    }
-  }
-
-  function updateElementalEffects() {
-    for (let i = elementalEffects.length - 1; i >= 0; i--) {
-      const p = elementalEffects[i];
-      p.x += p.vx;
-      p.y += p.vy;
-      p.vy *= 0.985;
-      p.life--;
-      if (p.life <= 0) elementalEffects.splice(i, 1);
-    }
-  }
-
-  function drawElementalEffects() {
-    ctx.save();
-    for (const p of elementalEffects) {
-      ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
-      ctx.fillStyle = p.color;
-      if (p.element === 'lightning') {
-        ctx.strokeStyle = p.color;
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(p.x, p.y);
-        ctx.lineTo(p.x - p.vx * 1.5 + (Math.random() - 0.5) * 5, p.y - p.vy * 1.5 - 5);
-        ctx.stroke();
-      } else if (p.element === 'crystal') {
-        // Faceted diamond shards with a bright central glint.
-        ctx.save();
-        ctx.translate(p.x, p.y);
-        ctx.rotate((p.x + p.y) * 0.025);
-        ctx.beginPath();
-        ctx.moveTo(0, -p.size);
-        ctx.lineTo(p.size * 0.58, -p.size * 0.18);
-        ctx.lineTo(p.size * 0.28, p.size);
-        ctx.lineTo(-p.size * 0.48, p.size * 0.35);
-        ctx.lineTo(-p.size * 0.62, -p.size * 0.25);
-        ctx.closePath();
-        ctx.fill();
-        ctx.fillStyle = 'rgba(255,255,255,0.8)';
-        ctx.beginPath();
-        ctx.moveTo(0, -p.size * 0.72);
-        ctx.lineTo(p.size * 0.18, -p.size * 0.05);
-        ctx.lineTo(-p.size * 0.18, p.size * 0.12);
-        ctx.closePath();
-        ctx.fill();
-        ctx.restore();
-      } else if (p.element === 'ice' || p.element === 'earth') {
-        ctx.save();
-        ctx.translate(p.x, p.y);
-        ctx.rotate(p.x * 0.03);
-        ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
-        ctx.restore();
-      } else {
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.size * Math.max(0.25, p.life / p.maxLife), 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
-    ctx.restore();
-  }
-
-  function update() {
-    updateElementalEffects();
-    if (gameState !== 'PLAYING') return;
-
-    updateJump(player);
-    updateJump(computer);
-
-    // Player movement: vertical controls plus forward/backward along the court.
-    if (keys.ArrowUp || keys.w || keys.W) player.y -= player.speed;
-    if (keys.ArrowDown || keys.s || keys.S) player.y += player.speed;
-    if (keys.ArrowLeft || keys.a || keys.A) player.x -= player.speed;
-    if (keys.ArrowRight || keys.d || keys.D) player.x += player.speed;
-    clampPlayer();
-
-    // Computer AI movement: follow the ball vertically and move
-    // forward/backward along its half of the court to line up its hits.
-    const aiCenter = computer.y - computer.jumpHeight + computer.height / 2;
-    if (aiCenter < ball.y - 12) {
-      computer.y += computer.speed;
-    } else if (aiCenter > ball.y + 12) {
-      computer.y -= computer.speed;
-    }
-
-    // The computer makes a short automatic jump when a reachable ball approaches.
-    if (computer.jumpCooldown > 0) computer.jumpCooldown--;
-    const ballApproachingComputer = ball.dx > 0 && ball.x > canvas.width * 0.58;
-    if (ballApproachingComputer && computer.jumpHeight === 0 && computer.jumpCooldown === 0 &&
-        ball.y > computer.y + 8 && ball.y < computer.y + computer.height + 85) {
-      computer.jumpVelocity = 10.5;
-      computer.jumpCooldown = 48;
-    }
-
-    const minComputerX = canvas.width / 2 + 60;
-    const maxComputerX = canvas.width - computer.width - COURT_MARGIN;
-    // Aim slightly ahead of the ball, while staying on the computer's side.
-    const targetComputerX = Math.max(minComputerX, Math.min(maxComputerX,
-      ball.x + (ball.dx > 0 ? 48 : 12) - computer.width / 2));
-    const horizontalAISpeed = computer.speed * 0.65;
-    if (computer.x < targetComputerX - 4) {
-      computer.x = Math.min(targetComputerX, computer.x + horizontalAISpeed);
-    } else if (computer.x > targetComputerX + 4) {
-      computer.x = Math.max(targetComputerX, computer.x - horizontalAISpeed);
-    }
-
-    clampPaddle(computer);
-    computer.x = Math.max(minComputerX, Math.min(maxComputerX, computer.x));
-
-    // Volleyball flight: gravity pulls the ball down into a curved arc.
-    ball.x += ball.dx;
-    ball.y += ball.dy;
-    ball.dy += GRAVITY;
-
-    // The ball can bounce off the ceiling, but the court floor ends the rally.
-    if (ball.y - ball.radius <= 8) {
-      ball.y = 8 + ball.radius;
-      ball.dy = Math.abs(ball.dy) * 0.82;
-    }
-
-    // Dragon touches send the ball upward and back across the court.
-    const activePaddle = ball.dx < 0 ? player : computer;
-    if (checkCollision(ball, activePaddle)) {
-      const hitOffset = (ball.y - (activePaddle.y + activePaddle.height / 2)) /
-        (activePaddle.height / 2);
-      const direction = activePaddle === player ? 1 : -1;
-      if (activePaddle === player) {
-        blastElement(player.x + player.width + 3, ball.y, 1);
-      } else {
-        blastPinkCrystals(computer.x - 3, ball.y, -1);
-      }
-      ball.speed = Math.min(ball.speed + 0.12, 10);
-      if (activePaddle === player) {
-        ball.x = player.x + player.width + ball.radius;
-      } else {
-        ball.x = computer.x - ball.radius;
-      }
-      // Lower contacts lift the shot. Space boosts only this flight.
-      goldBallGlow = activePaddle === player && spaceHeld;
-      pinkBallGlow = activePaddle === computer;
-      const speed = goldBallGlow ? ball.speed * 2 : ball.speed;
-      const targetY = 300 - hitOffset * (hitOffset > 0 ? 210 : 110);
-      launchBall(direction, speed, targetY);
-    }
-
-    // The center net blocks low shots; high arcs sail over it.
-    const netX = canvas.width / 2;
-    if (Math.abs(ball.x - netX) < ball.radius + 3 && ball.y + ball.radius > NET_TOP) {
-      ball.x = ball.dx > 0 ? netX - ball.radius - 3 : netX + ball.radius + 3;
-      ball.dx *= -0.72;
-      ball.dy = Math.min(ball.dy, -1.5);
-    }
-
-    // Landing on a side awards the point to the other side.
-    if (ball.y + ball.radius >= COURT_FLOOR) {
-      const landedOnPlayerSide = ball.x < canvas.width / 2;
-      if (landedOnPlayerSide) {
-        computer.score++;
-        checkWinOrContinue(1);
-      } else {
-        player.score++;
-        gems += 10;
-        try {
-          localStorage.setItem('dragonPongGems', String(gems));
-        } catch (error) {
-          // Gems remain available for the current page session.
-        }
-        checkWinOrContinue(-1);
-      }
-    }
-
-  }
-
-  function checkWinOrContinue(serveDirection) {
-    if (player.score >= WINNING_SCORE) {
-      gameState = 'GAMEOVER';
-      winnerText = 'YOU WIN!';
-    } else if (computer.score >= WINNING_SCORE) {
-      gameState = 'GAMEOVER';
-      winnerText = 'COMPUTER WINS!';
-    } else {
-      resetBall(serveDirection);
-    }
-  }
-
-  function drawBattlefieldBackground() {
-    // Original floating Crystal Island-inspired arena, drawn for this game.
-    const sky = ctx.createLinearGradient(0, 0, 0, canvas.height);
-    sky.addColorStop(0, '#100b2b');
-    sky.addColorStop(0.42, '#39205b');
-    sky.addColorStop(0.78, '#21163b');
-    sky.addColorStop(1, '#0a0918');
-    ctx.fillStyle = sky;
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-    // Glowing opening in the storm clouds behind the island.
-    const skyGlow = ctx.createRadialGradient(405, 175, 12, 405, 175, 340);
-    skyGlow.addColorStop(0, 'rgba(220, 115, 255, 0.34)');
-    skyGlow.addColorStop(0.55, 'rgba(123, 54, 181, 0.16)');
-    skyGlow.addColorStop(1, 'rgba(35, 13, 64, 0)');
-    ctx.fillStyle = skyGlow;
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-    // Distant jagged mountain islands fading into the clouds.
-    ctx.fillStyle = '#211738';
-    ctx.beginPath();
-    ctx.moveTo(0, 280); ctx.lineTo(62, 220); ctx.lineTo(105, 250);
-    ctx.lineTo(163, 184); ctx.lineTo(220, 246); ctx.lineTo(285, 202);
-    ctx.lineTo(350, 260); ctx.lineTo(420, 190); ctx.lineTo(485, 245);
-    ctx.lineTo(555, 195); ctx.lineTo(625, 254); ctx.lineTo(700, 205);
-    ctx.lineTo(760, 250); ctx.lineTo(800, 218); ctx.lineTo(800, 430);
-    ctx.lineTo(0, 430); ctx.closePath(); ctx.fill();
-
-    ctx.fillStyle = '#33204e';
-    ctx.beginPath();
-    ctx.moveTo(0, 290); ctx.lineTo(75, 238); ctx.lineTo(105, 260);
-    ctx.lineTo(164, 204); ctx.lineTo(208, 257); ctx.lineTo(280, 225);
-    ctx.lineTo(344, 278); ctx.lineTo(418, 218); ctx.lineTo(470, 266);
-    ctx.lineTo(550, 220); ctx.lineTo(625, 275); ctx.lineTo(700, 230);
-    ctx.lineTo(800, 280); ctx.lineTo(800, 430); ctx.lineTo(0, 430);
-    ctx.closePath(); ctx.fill();
-
-    // A broad floating island with a fractured underside.
-    ctx.fillStyle = '#100e20';
-    ctx.beginPath();
-    ctx.moveTo(0, 318); ctx.lineTo(90, 300); ctx.lineTo(175, 307);
-    ctx.lineTo(260, 292); ctx.lineTo(360, 304); ctx.lineTo(455, 289);
-    ctx.lineTo(555, 306); ctx.lineTo(655, 294); ctx.lineTo(740, 305);
-    ctx.lineTo(800, 292); ctx.lineTo(800, 430); ctx.lineTo(730, 449);
-    ctx.lineTo(690, 430); ctx.lineTo(645, 474); ctx.lineTo(600, 431);
-    ctx.lineTo(550, 462); ctx.lineTo(495, 426); ctx.lineTo(435, 470);
-    ctx.lineTo(385, 425); ctx.lineTo(325, 463); ctx.lineTo(275, 423);
-    ctx.lineTo(220, 458); ctx.lineTo(175, 420); ctx.lineTo(120, 451);
-    ctx.lineTo(80, 414); ctx.lineTo(0, 432); ctx.closePath(); ctx.fill();
-
-    // Island top surface and layered rocky ledges.
-    ctx.fillStyle = '#49315f';
-    ctx.beginPath();
-    ctx.moveTo(0, 319); ctx.lineTo(90, 300); ctx.lineTo(175, 307);
-    ctx.lineTo(260, 292); ctx.lineTo(360, 304); ctx.lineTo(455, 289);
-    ctx.lineTo(555, 306); ctx.lineTo(655, 294); ctx.lineTo(740, 305);
-    ctx.lineTo(800, 292); ctx.lineTo(800, 340); ctx.lineTo(690, 354);
-    ctx.lineTo(570, 342); ctx.lineTo(455, 358); ctx.lineTo(330, 344);
-    ctx.lineTo(210, 359); ctx.lineTo(90, 342); ctx.lineTo(0, 352);
-    ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = 'rgba(212, 142, 255, 0.42)';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(0, 320); ctx.lineTo(90, 301); ctx.lineTo(175, 308);
-    ctx.lineTo(260, 293); ctx.lineTo(360, 305); ctx.lineTo(455, 290);
-    ctx.lineTo(555, 307); ctx.lineTo(655, 295); ctx.lineTo(740, 306);
-    ctx.lineTo(800, 293);
-    ctx.stroke();
-
-    // Crystal spires, each with a bright cut-glass face.
-    function islandCrystal(x, base, w, h, main, shine) {
-      ctx.fillStyle = main;
-      ctx.beginPath();
-      ctx.moveTo(x - w * 0.48, base);
-      ctx.lineTo(x - w * 0.34, base - h * 0.64);
-      ctx.lineTo(x, base - h);
-      ctx.lineTo(x + w * 0.31, base - h * 0.72);
-      ctx.lineTo(x + w * 0.5, base);
-      ctx.closePath(); ctx.fill();
-      ctx.fillStyle = shine;
-      ctx.beginPath();
-      ctx.moveTo(x, base - h);
-      ctx.lineTo(x + w * 0.31, base - h * 0.72);
-      ctx.lineTo(x + w * 0.13, base - h * 0.12);
-      ctx.lineTo(x - w * 0.06, base - h * 0.35);
-      ctx.closePath(); ctx.fill();
-      ctx.fillStyle = 'rgba(255, 226, 255, 0.45)';
-      ctx.beginPath();
-      ctx.moveTo(x, base - h);
-      ctx.lineTo(x - w * 0.06, base - h * 0.35);
-      ctx.lineTo(x - w * 0.20, base - h * 0.68);
-      ctx.closePath(); ctx.fill();
-    }
-
-    islandCrystal(38, 319, 58, 145, '#702c9d', '#c45ae2');
-    islandCrystal(94, 316, 42, 96, '#8735ae', '#df80f0');
-    islandCrystal(155, 311, 54, 126, '#542477', '#a64acb');
-    islandCrystal(246, 299, 44, 91, '#71309a', '#c65be0');
-    islandCrystal(344, 307, 56, 128, '#5b287f', '#b34bd5');
-    islandCrystal(456, 293, 65, 156, '#68258f', '#d15be8');
-    islandCrystal(555, 307, 50, 118, '#522271', '#a949cb');
-    islandCrystal(650, 296, 60, 145, '#6e2997', '#c85ae2');
-    islandCrystal(733, 303, 55, 130, '#8433a8', '#df76ed');
-    islandCrystal(785, 298, 40, 105, '#57247d', '#b54cda');
-
-    // Smaller crystal outcrops on the island rim.
-    islandCrystal(195, 350, 24, 42, '#a044c3', '#e38af4');
-    islandCrystal(405, 350, 28, 51, '#8536aa', '#d46be8');
-    islandCrystal(605, 347, 25, 44, '#913ab7', '#e08bf1');
-
-    // Floating shards and distant glints in the atmosphere.
-    ctx.save();
-    ctx.globalAlpha = 0.68;
-    for (const shard of [[95, 125, 8, 22], [205, 92, 7, 19], [315, 155, 8, 24],
-      [515, 100, 9, 25], [625, 145, 7, 20], [725, 85, 8, 22], [420, 72, 6, 17]]) {
-      ctx.fillStyle = '#e38aff';
-      ctx.beginPath();
-      ctx.moveTo(shard[0], shard[1] - shard[3] / 2);
-      ctx.lineTo(shard[0] + shard[2] / 2, shard[1]);
-      ctx.lineTo(shard[0], shard[1] + shard[3] / 2);
-      ctx.lineTo(shard[0] - shard[2] / 2, shard[1]);
-      ctx.closePath(); ctx.fill();
-    }
-    ctx.restore();
-
-    // Foreground shadow keeps the gameplay readable against the island.
-    const shade = ctx.createRadialGradient(400, 245, 85, 400, 245, 425);
-    shade.addColorStop(0, 'rgba(7, 4, 16, 0.08)');
-    shade.addColorStop(1, 'rgba(5, 3, 13, 0.55)');
-    ctx.fillStyle = shade;
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-    // Subtle dark playing-floor edge.
-    const floor = ctx.createLinearGradient(0, 390, 0, 500);
-    floor.addColorStop(0, 'rgba(11, 8, 22, 0)');
-    floor.addColorStop(1, 'rgba(7, 6, 16, 0.8)');
-    ctx.fillStyle = floor;
-    ctx.fillRect(0, 390, canvas.width, 110);
-  }
-
-  function drawNet() {
-    // A volleyball-style center net with a bright top tape and court floor.
-    const netX = canvas.width / 2;
-    ctx.fillStyle = 'rgba(15, 8, 25, 0.72)';
-    ctx.fillRect(netX - 4, NET_TOP, 8, COURT_FLOOR - NET_TOP);
-    ctx.strokeStyle = '#e8d9ff';
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.moveTo(netX - 7, NET_TOP);
-    ctx.lineTo(netX + 7, NET_TOP);
-    ctx.stroke();
-    ctx.strokeStyle = 'rgba(230, 205, 255, 0.58)';
-    ctx.lineWidth = 1;
-    for (let y = NET_TOP + 8; y < COURT_FLOOR; y += 12) {
-      ctx.beginPath();
-      ctx.moveTo(netX - 4, y);
-      ctx.lineTo(netX + 4, y);
-      ctx.stroke();
-    }
-    // Court boundary line.
-    ctx.strokeStyle = 'rgba(255, 230, 255, 0.8)';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(12, COURT_FLOOR);
-    ctx.lineTo(canvas.width - 12, COURT_FLOOR);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(12, COURT_FLOOR);
-    ctx.lineTo(12, COURT_FLOOR - 13);
-    ctx.moveTo(canvas.width - 12, COURT_FLOOR);
-    ctx.lineTo(canvas.width - 12, COURT_FLOOR - 13);
-    ctx.stroke();
-  }
-
-  function drawText(text, x, y, size = '48px', color = '#fff') {
-    ctx.fillStyle = color;
-    ctx.font = `bold ${size} 'Courier New', Courier, monospace`;
-    ctx.textAlign = 'center';
-    ctx.fillText(text, x, y);
-  }
-
-  function drawDragonPaddle(paddle, facing, colors) {
-    // Pixel-art take on a golden four-headed elemental dragon:
-    // four necks/heads, a plated body, blade-like wings, legs and sword tail.
-    const W = 28, H = 28;
-    const grid = Array.from({ length: H }, () => Array(W).fill(" "));
-    const rect = (x, y, w, h, ch) => {
-      for (let yy = y; yy < y + h; yy++)
-        for (let xx = x; xx < x + w; xx++)
-          if (grid[yy] && xx >= 0 && xx < W) grid[yy][xx] = ch;
-    };
-
-    // Broad three-blade wings behind the body.
-    rect(1, 3, 8, 2, "w"); rect(2, 5, 9, 2, "w");
-    rect(3, 7, 9, 2, "w"); rect(1, 9, 10, 2, "w");
-    rect(3, 11, 9, 2, "w"); rect(5, 13, 7, 2, "w");
-    rect(7, 15, 5, 2, "w");
-    rect(4, 4, 1, 9, "v"); rect(7, 6, 1, 9, "v");
-    rect(10, 8, 1, 7, "v");
-
-    // Long armored body and segmented golden belly.
-    rect(10, 8, 7, 12, "o");
-    rect(11, 9, 5, 10, "g");
-    for (let y = 10; y < 19; y += 2) rect(12, y, 3, 1, "b");
-    rect(9, 10, 2, 8, "o"); rect(16, 10, 2, 8, "o");
-
-    // Four rising necks leading to four distinct dragon heads.
-    for (let y = 3; y <= 20; y += 5) {
-      rect(15, y + 1, 5, 2, "o");
-      rect(18, y, 5, 4, "g");
-      rect(21, y + 1, 4, 2, "h");
-      rect(23, y, 1, 1, "e");
-      rect(24, y + 2, 1, 1, "c");
-      rect(19, y - 1, 2, 1, "s");
-      rect(20, y + 3, 2, 1, "s");
-    }
-
-    // Four sturdy legs and clawed feet.
-    rect(10, 18, 3, 5, "o"); rect(15, 18, 3, 5, "o");
-    rect(8, 22, 5, 2, "h"); rect(14, 22, 5, 2, "h");
-    rect(8, 24, 2, 1, "c"); rect(11, 24, 2, 1, "c");
-    rect(14, 24, 2, 1, "c"); rect(17, 24, 2, 1, "c");
-
-    // Long tail with a large, angular blade tip.
-    rect(8, 19, 2, 5, "o"); rect(6, 23, 3, 2, "g");
-    rect(3, 24, 4, 2, "h"); rect(1, 25, 3, 1, "s");
-    rect(3, 26, 3, 1, "s");
-
-    const palette = {
-      o: colors.outline, g: colors.body, b: colors.belly,
-      w: colors.wing, v: colors.wingVein, h: colors.horn,
-      e: colors.eye, c: colors.claw, s: colors.highlight
-    };
-    const pixel = 3;
-    const spriteWidth = W * pixel, spriteHeight = H * pixel;
-    const left = paddle.x + paddle.width / 2 - spriteWidth / 2;
-    const top = paddle.y + paddle.height / 2 - spriteHeight / 2;
-
-    ctx.save();
-    ctx.imageSmoothingEnabled = false;
-
-    // A warm golden aura surrounds Player 1's dragon.
-    const aura = ctx.createRadialGradient(
-      paddle.x + paddle.width / 2, paddle.y + paddle.height / 2, 8,
-      paddle.x + paddle.width / 2, paddle.y + paddle.height / 2, 76
-    );
-    aura.addColorStop(0, 'rgba(255, 211, 75, 0.30)');
-    aura.addColorStop(0.55, 'rgba(255, 174, 25, 0.16)');
-    aura.addColorStop(1, 'rgba(255, 174, 25, 0)');
-    ctx.fillStyle = aura;
-    ctx.beginPath();
-    ctx.ellipse(paddle.x + paddle.width / 2, paddle.y + paddle.height / 2, 48, 75, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.shadowColor = colors.glow;
-    ctx.shadowBlur = 13;
-    for (let y = 0; y < H; y++) {
-      for (let x = 0; x < W; x++) {
-        const sourceX = facing === 1 ? x : W - 1 - x;
-        const cell = grid[y][sourceX];
-        if (cell === " ") continue;
-        ctx.fillStyle = palette[cell];
-        ctx.fillRect(left + x * pixel, top + y * pixel, pixel, pixel);
-      }
-    }
-
-    // Fine details: wing ribs, individual belly plates, scale rows, and
-    // bright eye highlights make the four-headed dragon read clearly.
-    ctx.shadowBlur = 0;
-    ctx.strokeStyle = colors.wingVein;
-    ctx.lineWidth = 1.4;
-    ctx.beginPath();
-    ctx.moveTo(left + 5, top + 13); ctx.lineTo(left + 25, top + 29);
-    ctx.moveTo(left + 8, top + 25); ctx.lineTo(left + 29, top + 38);
-    ctx.moveTo(left + 12, top + 39); ctx.lineTo(left + 32, top + 47);
-    ctx.stroke();
-
-    ctx.fillStyle = colors.highlight;
-    for (const [sx, sy] of [[12, 31], [17, 35], [22, 39], [14, 45], [20, 49], [26, 53]]) {
-      ctx.fillRect(left + sx, top + sy, 3, 2);
-    }
-    ctx.fillStyle = colors.belly;
-    for (let row = 0; row < 4; row++) {
-      ctx.fillRect(left + 35, top + 30 + row * 6, 8, 2);
-    }
-    // Tiny luminous eyes on each of the four heads.
-    ctx.fillStyle = '#ffffff';
-    for (const [ex, ey] of [[64, 10], [64, 25], [64, 40], [64, 55]]) {
-      ctx.fillRect(left + ex, top + ey, 2, 2);
-    }
-    // Horn tips and individual claws.
-    ctx.fillStyle = colors.horn;
-    for (const [hx, hy] of [[55, 3], [55, 18], [55, 33], [55, 48]]) {
-      ctx.fillRect(left + hx, top + hy, 3, 2);
-    }
-    ctx.restore();
-  }
-
-  function drawOverlordPaddle(paddle) {
-    // Crystal King centaur form: armored humanoid torso mounted on a
-    // four-legged, dark crystal war-steed body with amethyst wings and spikes.
-    const cx = paddle.x + paddle.width / 2 - 5;
-    const cy = paddle.y + paddle.height / 2;
-    ctx.save();
-    ctx.translate(cx, cy);
-    ctx.scale(0.82, 0.82);
-    ctx.imageSmoothingEnabled = false;
-
-    // Purple aura behind the entire centaur silhouette.
-    ctx.shadowColor = 'rgba(220, 55, 255, 0.9)';
-    ctx.shadowBlur = 15;
-
-    // Crystal wing blades and jagged tail.
-    ctx.fillStyle = '#54206f';
-    ctx.beginPath();
-    ctx.moveTo(-5, -34); ctx.lineTo(-38, -61); ctx.lineTo(-29, -29);
-    ctx.lineTo(-47, -15); ctx.lineTo(-19, -10); ctx.closePath(); ctx.fill();
-    ctx.beginPath();
-    ctx.moveTo(18, 8); ctx.lineTo(47, 20); ctx.lineTo(35, 28);
-    ctx.lineTo(49, 42); ctx.lineTo(20, 35); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = '#c34be8';
-    ctx.beginPath();
-    ctx.moveTo(-38, -59); ctx.lineTo(-29, -29); ctx.lineTo(-22, -25);
-    ctx.closePath(); ctx.fill();
-
-    ctx.shadowBlur = 0;
-
-    // Four armored horse legs, with angular joints and crystal hooves.
-    for (const legX of [-25, -8, 17, 32]) {
-      const rear = legX > 0;
-      ctx.fillStyle = rear ? '#21152f' : '#171321';
-      ctx.beginPath();
-      ctx.moveTo(legX - 6, 17); ctx.lineTo(legX + 5, 17);
-      ctx.lineTo(legX + (rear ? 8 : -3), 43);
-      ctx.lineTo(legX + (rear ? 4 : -8), 56);
-      ctx.lineTo(legX - 7, 53); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = '#69318a';
-      ctx.fillRect(legX - 5, 30, 9, 4);
-      ctx.fillStyle = '#a93ed0';
-      ctx.beginPath();
-      ctx.moveTo(legX - 9, 52); ctx.lineTo(legX + 5, 52);
-      ctx.lineTo(legX + 8, 59); ctx.lineTo(legX - 8, 59);
-      ctx.closePath(); ctx.fill();
-      ctx.fillStyle = '#f0aaff';
-      ctx.fillRect(legX - 4, 54, 5, 2);
-    }
-
-    // Powerful horse body, plated in dark armor with glowing crystal seams.
-    ctx.fillStyle = '#100d19';
-    ctx.beginPath();
-    ctx.moveTo(-35, -5); ctx.lineTo(-22, -19); ctx.lineTo(13, -20);
-    ctx.lineTo(35, -8); ctx.lineTo(40, 13); ctx.lineTo(25, 27);
-    ctx.lineTo(-23, 26); ctx.lineTo(-39, 12); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = '#30203e';
-    ctx.beginPath();
-    ctx.moveTo(-29, -7); ctx.lineTo(-15, -16); ctx.lineTo(13, -15);
-    ctx.lineTo(30, -5); ctx.lineTo(28, 11); ctx.lineTo(12, 20);
-    ctx.lineTo(-20, 17); ctx.lineTo(-32, 7); ctx.closePath(); ctx.fill();
-
-    // Faceted saddle plates and glowing amethyst flank crystals.
-    ctx.fillStyle = '#74309b';
-    ctx.beginPath();
-    ctx.moveTo(-12, -17); ctx.lineTo(7, -23); ctx.lineTo(20, -8);
-    ctx.lineTo(8, 8); ctx.lineTo(-10, 5); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = '#e45aff';
-    ctx.beginPath();
-    ctx.moveTo(9, -12); ctx.lineTo(20, -3); ctx.lineTo(13, 12);
-    ctx.lineTo(3, 1); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = '#f5baff';
-    ctx.beginPath();
-    ctx.moveTo(9, -12); ctx.lineTo(13, 0); ctx.lineTo(5, -2);
-    ctx.closePath(); ctx.fill();
-
-    // Horse neck and armored head facing the player.
-    ctx.fillStyle = '#171321';
-    ctx.beginPath();
-    ctx.moveTo(-28, -10); ctx.lineTo(-43, -29); ctx.lineTo(-38, -49);
-    ctx.lineTo(-20, -43); ctx.lineTo(-13, -19); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = '#4a2863';
-    ctx.beginPath();
-    ctx.moveTo(-40, -34); ctx.lineTo(-54, -42); ctx.lineTo(-48, -24);
-    ctx.lineTo(-35, -20); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = '#090812';
-    ctx.beginPath();
-    ctx.moveTo(-52, -42); ctx.lineTo(-43, -53); ctx.lineTo(-33, -45);
-    ctx.lineTo(-35, -30); ctx.lineTo(-48, -27); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = '#ff315f';
-    ctx.fillRect(-47, -42, 7, 3);
-    ctx.fillStyle = '#ef63ff';
-    ctx.beginPath();
-    ctx.moveTo(-40, -49); ctx.lineTo(-34, -39); ctx.lineTo(-42, -35);
-    ctx.closePath(); ctx.fill();
-    // Crown horns and cheek spikes.
-    ctx.fillStyle = '#24172f';
-    ctx.beginPath();
-    ctx.moveTo(-46, -49); ctx.lineTo(-52, -65); ctx.lineTo(-39, -54);
-    ctx.lineTo(-31, -63); ctx.lineTo(-32, -46); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = '#b94bdd';
-    ctx.beginPath();
-    ctx.moveTo(-52, -65); ctx.lineTo(-39, -54); ctx.lineTo(-47, -53);
-    ctx.closePath(); ctx.fill();
-
-    // Upright Crystal King torso rising from the horse's back.
-    ctx.fillStyle = '#171321';
-    ctx.beginPath();
-    ctx.moveTo(-16, -22); ctx.lineTo(-23, -40); ctx.lineTo(-17, -58);
-    ctx.lineTo(0, -67); ctx.lineTo(18, -56); ctx.lineTo(23, -37);
-    ctx.lineTo(14, -19); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = '#4a2863';
-    ctx.beginPath();
-    ctx.moveTo(-16, -47); ctx.lineTo(0, -60); ctx.lineTo(17, -48);
-    ctx.lineTo(10, -35); ctx.lineTo(-10, -35); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = '#090812';
-    ctx.beginPath();
-    ctx.moveTo(-13, -48); ctx.lineTo(13, -48); ctx.lineTo(18, -32);
-    ctx.lineTo(0, -20); ctx.lineTo(-18, -32); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = '#ff315f';
-    ctx.beginPath();
-    ctx.moveTo(-14, -39); ctx.lineTo(-3, -35); ctx.lineTo(-12, -32);
-    ctx.closePath(); ctx.fill();
-    ctx.beginPath();
-    ctx.moveTo(14, -39); ctx.lineTo(3, -35); ctx.lineTo(12, -32);
-    ctx.closePath(); ctx.fill();
-
-    // Crowned horns, broad shoulders, and crystal chest crest.
-    ctx.fillStyle = '#24172f';
-    ctx.beginPath();
-    ctx.moveTo(-16, -54); ctx.lineTo(-27, -72); ctx.lineTo(-8, -63);
-    ctx.lineTo(0, -78); ctx.lineTo(8, -63); ctx.lineTo(26, -72);
-    ctx.lineTo(17, -52); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = '#a638d0';
-    ctx.beginPath();
-    ctx.moveTo(0, -77); ctx.lineTo(8, -62); ctx.lineTo(0, -57);
-    ctx.closePath(); ctx.fill();
-    ctx.fillStyle = '#21152e';
-    ctx.beginPath();
-    ctx.moveTo(-17, -29); ctx.lineTo(-34, -37); ctx.lineTo(-27, -17);
-    ctx.lineTo(-10, -15); ctx.closePath(); ctx.fill();
-    ctx.beginPath();
-    ctx.moveTo(17, -29); ctx.lineTo(34, -37); ctx.lineTo(27, -17);
-    ctx.lineTo(10, -15); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = '#d84aff';
-    ctx.beginPath();
-    ctx.moveTo(0, -31); ctx.lineTo(10, -19); ctx.lineTo(0, -7);
-    ctx.lineTo(-10, -19); ctx.closePath(); ctx.fill();
-
-    // Crystal studs, armor engraving, and luminous edge accents.
-    ctx.strokeStyle = 'rgba(238, 126, 255, 0.9)';
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.moveTo(-27, -25); ctx.lineTo(-19, -13); ctx.lineTo(-25, -3);
-    ctx.moveTo(27, -25); ctx.lineTo(19, -13); ctx.lineTo(25, -3);
-    ctx.moveTo(-22, 3); ctx.lineTo(-10, 12); ctx.lineTo(0, 7);
-    ctx.lineTo(12, 15); ctx.lineTo(26, 5);
-    ctx.stroke();
-    ctx.fillStyle = '#ffb5ff';
-    for (const [sx, sy] of [[-26, -34], [26, -34], [-16, -5], [20, 5], [0, -63]]) {
-      ctx.beginPath();
-      ctx.moveTo(sx, sy - 4); ctx.lineTo(sx + 3, sy);
-      ctx.lineTo(sx, sy + 4); ctx.lineTo(sx - 3, sy);
-      ctx.closePath(); ctx.fill();
-    }
-
-    ctx.restore();
-  }
-
-  function render() {
-    // Crystalized final-battle arena background.
-    drawBattlefieldBackground();
-
-    drawNet();
-    drawElementalEffects();
-
-    // Scores and the player's gem total.
-    drawText('GEMS: ' + gems, canvas.width / 2, 35, '16px', '#ffd84d');
-    drawText(player.score, canvas.width / 4, 65);
-    drawText(computer.score, (canvas.width * 3) / 4, 65);
-
-    // Labels
-    drawText('PLAYER', canvas.width / 4, 92, '14px', '#777');
-    drawText('CPU', (canvas.width * 3) / 4, 92, '14px', '#777');
-
-    // Dragon paddles
-    drawDragonPaddle({ ...player, y: player.y - player.jumpHeight }, 1, {
-      body: '#f2bd35', wing: '#d99a16', wingVein: '#fff0a0',
-      belly: '#ffe08a', horn: '#fff4c4', outline: '#8a510c', shadow: '#70400b',
-      highlight: '#fff6c7', scale: '#c98612', claw: '#fff9df', eye: '#35e6ff', glow: 'rgba(255,190,40,0.35)'
-    });
-    drawOverlordPaddle({ ...computer, y: computer.y - computer.jumpHeight });
-
-    // Ball
-    if (gameState === 'PLAYING') {
-      const elementStyle = elementStyles[activeElement];
-      ctx.save();
-      ctx.shadowColor = goldBallGlow ? '#ffd700' : pinkBallGlow ? '#ff35c8' : elementStyle.color;
-      ctx.shadowBlur = goldBallGlow || pinkBallGlow ? 32 : 17;
-      ctx.beginPath();
-      ctx.arc(ball.x, ball.y, ball.radius + 1, 0, Math.PI * 2);
-      ctx.fillStyle = goldBallGlow ? '#fff2a6' : pinkBallGlow ? '#ffc0f0' : elementStyle.light;
-      ctx.fill();
-      ctx.closePath();
-      ctx.restore();
-    }
-
-    // Overlays
-    if (gameState === 'START') {
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.38)';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      drawText('DRAGON VOLLEYBALL', canvas.width / 2, canvas.height / 2 - 20, '28px');
-      drawText('Click Canvas or Press SPACE to Serve', canvas.width / 2, canvas.height / 2 + 25, '18px', '#aaa');
-    } else if (gameState === 'GAMEOVER') {
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.42)';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      drawText(winnerText, canvas.width / 2, canvas.height / 2 - 20, '40px');
-      drawText('Click Canvas or Press SPACE to Play Again', canvas.width / 2, canvas.height / 2 + 25, '18px', '#aaa');
-    }
-  }
-
-  function gameLoop() {
-    update();
-    render();
-    requestAnimationFrame(gameLoop);
-  }
-
-  gameLoop();
-</script>
-</body>
-</html>
+  ballV.x=clamp(ballV.x,-.58,.58);ballV.z=clamp(ballV.z,-.3,.3);
+  if(sphere.position.y<.5){point(sphere.position.x>0);return}
+  if(sphere.position.x>18||sphere.position.x< -18){ballV.x*=-.8;sphere.position.x=clamp(sphere.position.x,-18,18)}
+ }
+ for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.position.add(p.userData.v);p.userData.v.y-=.006;p.userData.life--;p.scale.multiplyScalar(.97);if(p.userData.life<=0){scene.remove(p);p.geometry.dispose();particles.splice(i,1)}}
+ playerModel.rotation.z=Math.sin(performance.now()*.003)*.025;cpuModel.rotation.z=Math.sin(performance.now()*.002)*.018;
+ sphere.rotation.x+=.025;sphere.rotation.z+=.018;ballGlow.position.copy(sphere.position);shadowBall.position.set(sphere.position.x,.015,sphere.position.z);shadowBall.scale.setScalar(clamp(1.2-sphere.position.y*.07,.35,1.2));
+}
+function resize(){const w=host.clientWidth,h=host.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
+new ResizeObserver(resize).observe(host);resize();
+function loop(){requestAnimationFrame(loop);update();renderer.render(scene,camera)}loop();refresh();
+</script></body></html>
