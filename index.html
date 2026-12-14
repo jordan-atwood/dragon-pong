@@ -663,12 +663,12 @@ function makeDragon(guardian=false){
 // Crystal King centaur: armored horse body, four legs, upright crowned torso, crystal wings
 function makeKing(){
  const g=new THREE.Group();
- const black=mat(0x30283b,.48,.34,0x10091b);
- const armor=mat(0x594866,.42,.38,0x21132e);
- const goldTrim=mat(0xf0bd59,.55,.3,0x8a541b);
- const crystal=mat(0xff39c9,.24,.12,0xc51b91);
+ const black=mat(0x171322,.48,.34,0x090611);
+ const armor=mat(0x30243d,.42,.3,0x10091b);
+ const goldTrim=mat(0xc99a43,.62,.24,0x654018);
+ const crystal=mat(0xff42c8,.24,.12,0x8b146f);
  const crystalBright=mat(0xff9be7,.2,.1,0xb72b88);
- const violet=mat(0x9852c4,.3,.2,0x552078);
+ const violet=mat(0x7629a8,.3,.2,0x351052);
  // Long, powerful four-legged centaur body.
  mesh(new THREE.SphereGeometry(1,28,20),black,g,[0,1.08,0],[1.95,.76,.82]);
  mesh(new THREE.SphereGeometry(.92,20,16),armor,g,[.55,1.32,0],[1.18,.58,.78]);
@@ -747,120 +747,7 @@ function makeKing(){
    const spike=mesh(new THREE.ConeGeometry(.13,.52,5),crystal,g,[-1.15+i*.43,1.83,-.12]);
    spike.rotation.z=-.35;
  }
-  // Extra Crystal King craftsmanship: layered barding, engraved borders and inset gems.
- const darkSeam=mat(0x100b19,.48,.35), brightGold=mat(0xffd477,.68,.22,0x80501b);
- for(const side of [-1,1]){
-  for(let row=0;row<2;row++)for(let col=0;col<5;col++){
-   const x=-1.22+col*.43,y=1.12+row*.28;
-   const plate=mesh(new THREE.BoxGeometry(.34,.22,.09),row%2?violet:armor,g,[x,y,side*.835]);plate.rotation.z=-.16;
-   mesh(new THREE.SphereGeometry(.045,8,6),brightGold,g,[x+.1,y+.045,side*.895]);
-  }
-  const rim=mesh(new THREE.TorusGeometry(.34,.055,8,20),brightGold,g,[.5,2.62,side*.91]);rim.rotation.y=Math.PI/2;
-  for(let k=0;k<4;k++)mesh(new THREE.OctahedronGeometry(.09),crystalBright,g,[.28+k*.17,2.72,side*.91]);
-  for(const x of [-1.18,1.18]){
-   mesh(new THREE.TorusGeometry(.22,.045,8,16),brightGold,g,[x,.52,side*.53]).rotation.x=Math.PI/2;
-   mesh(new THREE.OctahedronGeometry(.075),crystalBright,g,[x+.27,.13,side*.53]);
-  }
-  const ear=mesh(new THREE.ConeGeometry(.12,.48,5),brightGold,g,[.48,3.24,side*.48]);ear.rotation.z=-.45;ear.rotation.x=side*.25;
-  mesh(new THREE.BoxGeometry(.18,.34,.08),brightGold,g,[1.24,2.98,side*.42]).rotation.z=.28;
- }
- // Ornate chest frame, crown ridges and crystal inlays.
- for(let i=0;i<3;i++){
-  const rib=mesh(new THREE.BoxGeometry(.16,.72-i*.12,.09),brightGold,g,[1.35-i*.12,2.12,0]);rib.rotation.z=-.22;
- }
- const heartFrame=mesh(new THREE.TorusGeometry(.57,.065,10,28),brightGold,g,[1.13,2.18,.02]);heartFrame.rotation.y=Math.PI/2;
- for(let i=0;i<5;i++){
-  const ridge=mesh(new THREE.BoxGeometry(.11,.36,.12),brightGold,g,[.55+i*.15,3.48,0]);ridge.rotation.z=-.25;
- }
- mesh(new THREE.OctahedronGeometry(.16),crystalBright,g,[.82,3.57,0]);
- for(const side of [-1,1])for(let i=0;i<4;i++){
-  const shard=mesh(new THREE.OctahedronGeometry(.16-i*.018),i%2?crystalBright:crystal,g,[-.5-i*.22,3.05+i*.22,side*(.78+i*.12)]);shard.rotation.z=-.3;
- }
- for(let i=0;i<7;i++){
-  const stud=mesh(new THREE.OctahedronGeometry(.075),i%2?crystalBright:brightGold,g,[-1.55-i*.34,1.55-i*.035,.18]);stud.rotation.z=.35;
- }
- for(let i=0;i<4;i++)mesh(new THREE.BoxGeometry(.7,.035,.035),darkSeam,g,[-.9+i*.38,1.65,.86]);
-
- // Extra small armor ornaments instead of a large cape, keeping the computer clearly visible.
- for(const side of [-1,1]){
-  for(let i=0;i<3;i++){
-   const badge=mesh(new THREE.OctahedronGeometry(.12),crystalBright,g,[-.92+i*.38,2.02,side*.79]);
-   badge.rotation.z=.25;
-  }
-  const backRidge=mesh(new THREE.BoxGeometry(.72,.09,.12),brightGold,g,[-.48,2.48,side*.48]);
-  backRidge.rotation.z=-.12;
- }
- // Layered breastplate and abdominal armor make the upper body read as crafted plate.
- for(let i=0;i<4;i++){
-  const y=2.43-i*.22,w=.72-i*.075;
-  const plate=mesh(new THREE.BoxGeometry(.18,.19,w*1.45),i%2?violet:armor,g,[.91,y,0]);
-  plate.rotation.z=-.12;
-  mesh(new THREE.SphereGeometry(.055,8,6),brightGold,g,[1.02,y,0]);
- }
- for(const side of [-1,1]){
-  // Large overlapping pauldrons with raised rims and crystal rivets.
-  const pauldron=mesh(new THREE.SphereGeometry(.48,18,14),armor,g,[.42,2.72,side*.76],[1.08,.76,.72]);
-  const pauldronRim=mesh(new THREE.TorusGeometry(.39,.065,9,24),brightGold,g,[.42,2.72,side*.89]);
-  pauldronRim.rotation.y=Math.PI/2;
-  for(let k=0;k<5;k++){
-   const rivet=mesh(new THREE.OctahedronGeometry(.075),crystalBright,g,[.12+k*.14,2.83,side*.98]);
-   rivet.rotation.z=.25;
-  }
-  // Armored vambraces and layered gauntlets.
-  for(const y of [1.92,1.68,1.42]){
-   const band=mesh(new THREE.TorusGeometry(.2,.045,8,16),brightGold,g,[1.08,y,side*.78]);
-   band.rotation.x=Math.PI/2;
-  }
-  mesh(new THREE.BoxGeometry(.38,.27,.34),violet,g,[1.2,1.18,side*.79]);
-  mesh(new THREE.BoxGeometry(.42,.08,.38),brightGold,g,[1.2,1.32,side*.79]);
-  // Horse-body barding: overlapping scale-shaped panels with gold piping.
-  for(let row=0;row<3;row++)for(let col=0;col<4;col++){
-   const x=-1.45+col*.42,y=1.05+row*.22;
-   const scale=mesh(new THREE.SphereGeometry(.22,12,9),row%2?violet:armor,g,[x,y,side*.82],[1,.72,.22]);
-   scale.rotation.z=-.18;
-   mesh(new THREE.SphereGeometry(.035,7,6),brightGold,g,[x+.08,y+.07,side*.87]);
-  }
-  const flankBorder=mesh(new THREE.TorusGeometry(.72,.035,7,24,Math.PI),brightGold,g,[-.72,1.15,side*.84]);
-  flankBorder.rotation.x=Math.PI/2;
-  // Distinct greave plates and hoof bands on every leg.
-  for(const x of [-1.18,1.18]){
-   mesh(new THREE.BoxGeometry(.32,.28,.13),armor,g,[x,.62,side*.56]);
-   mesh(new THREE.BoxGeometry(.36,.07,.16),brightGold,g,[x,.78,side*.56]);
-   mesh(new THREE.TorusGeometry(.2,.035,7,16),brightGold,g,[x,.18,side*.53]);
-  }
- }
- // Crown receives layered brow plates, a central jewel and small side fins.
- for(let i=0;i<3;i++){
-  const brow=mesh(new THREE.BoxGeometry(.13,.09,.72-i*.12),brightGold,g,[1.16,3.39-i*.11,0]);
-  brow.rotation.z=-.08;
- }
- for(const side of [-1,1]){
-  const fin=mesh(new THREE.ConeGeometry(.13,.55,5),crystalBright,g,[.44,3.42,side*.58]);
-  fin.rotation.z=-.28;fin.rotation.x=side*.25;
-  mesh(new THREE.OctahedronGeometry(.1),brightGold,g,[1.36,3.17,side*.2]);
- }
- // Tail gains alternating armor rings and a faceted terminal crystal.
- for(let i=0;i<5;i++){
-  const x=-2.08-i*.34,y=1.13-i*.035;
-  const ring=mesh(new THREE.TorusGeometry(.14-i*.012,.035,7,14),brightGold,g,[x,y,0]);
-  ring.rotation.y=Math.PI/2;
- }
- mesh(new THREE.OctahedronGeometry(.22),crystalBright,g,[-4.28,.96,0]);
- // Clearer royal silhouette: bright shoulder crests and visible chest/crown accents.
- for(const side of [-1,1]){
-  const crest=mesh(new THREE.ConeGeometry(.2,.72,5),crystalBright,g,[.12,3.02,side*.7]);
-  crest.rotation.z=-.5;crest.rotation.x=side*.3;
-  const shoulderGem=mesh(new THREE.OctahedronGeometry(.2),crystalBright,g,[.38,2.73,side*.99]);
-  shoulderGem.rotation.z=.3;
- }
- for(let i=0;i<3;i++){
-  const chestRivet=mesh(new THREE.OctahedronGeometry(.105),brightGold,g,[1.42,2.43-i*.2,.02]);
-  chestRivet.rotation.z=.25;
- }
- // Keep every part of the opponent drawable as the camera follows the player.
- g.scale.setScalar(1.08);
- g.traverse(part=>{if(part.isMesh){part.frustumCulled=false;part.castShadow=true;part.receiveShadow=true;}});
-return g;
+ return g;
 }
 
 function makeUltraDragon(){
