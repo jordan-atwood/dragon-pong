@@ -8,7 +8,7 @@
 *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at top,#342052,#090714 70%);color:#fff;font-family:system-ui, sans-serif;display:flex;flex-direction:column;align-items:center;padding:18px}
 h1{margin:0 0 8px;letter-spacing:4px;text-align:center;text-shadow:0 0 18px #b45cff}
 #help{color:#d8cce8;text-align:center;margin:0 0 12px;font-size:14px;line-height:1.6}
-#bar{display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap;margin-bottom:12px}
+#bar{display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap;margin-bottom:12px}#skinShop{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;margin:0 0 12px;padding:10px 14px;border:1px solid #7ddff0;border-radius:10px;background:linear-gradient(110deg,#122b3c,#29204b);box-shadow:0 0 18px #38cde455}#skinShop strong{color:#a9f3ff}#skinStatus{color:#d8f8ff;font-size:13px}
 select,button{background:#211832;color:white;border:1px solid #9472b8;border-radius:7px;padding:8px 12px;font:inherit}
 #stats{display:flex;gap:28px;justify-content:center;align-items:center;margin:0 0 10px;font-weight:800;text-shadow:0 0 10px #b77aff}
 #game{width:min(1100px,96vw);height:min(680px,66vw);min-height:390px;border:2px solid #b98aff;border-radius:12px;overflow:hidden;box-shadow:0 0 35px #7b36b9;background:#090714}
@@ -21,7 +21,7 @@ canvas{display:block;width:100%;height:100%}
 <h1>DRAGON VOLLEYBALL — 3D</h1>
 <p id="help">Move: W = forward · S = backward · A = left · D = right · Jump: J · Hold SPACE when your dragon hits the ball for a golden speed boost<br>First to 7 points wins · Move around your side of the 3D arena</p>
 <div id="bar"><label>Difficulty <select id="difficulty"><option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Hard</option></select></label><button id="restart">Restart Match</button></div>
-<div id="stats"><span>🐉 PLAYER: <b id="ps">0</b></span><span>💎 GEMS: <b id="gems">0</b></span><span>👑 CPU: <b id="cs">0</b></span></div>
+<div id="skinShop"><strong>🐉 Guardian Dragon Skin</strong><span>1,000 💎</span><button id="guardianBuy">Buy Skin</button><span id="skinStatus">A rare pearl-and-aqua dragon skin.</span></div><div id="stats"><span>🐉 PLAYER: <b id="ps">0</b></span><span>💎 GEMS: <b id="gems">0</b></span><span>👑 CPU: <b id="cs">0</b></span></div>
 <div id="game"><canvas id="view"></canvas></div><div id="message">Press SPACE or click the arena to start!</div>
 <script type="module">
 import * as THREE from 'three';
@@ -105,8 +105,13 @@ for(let i=0;i<18;i++){
  shard.rotation.z=(Math.random()-.5)*.25;
 }
 // Decorative dragon: four necks, four heads, body, legs, wings
-function makeDragon(){
+function makeDragon(guardian=false){
  const g=new THREE.Group();
+ const baseGold=gold,baseBright=goldBright,baseCream=cream;
+ const gold=guardian?mat(0x42c8d8,.48,.22,0x075c78):baseGold;
+ const goldBright=guardian?mat(0xb8f5f2,.42,.2,0x3b9da9):baseBright;
+ const cream=guardian?mat(0xf2ffff,.18,.22,0x8acbd4):baseCream;
+ const ringMat=guardian?mat(0xffd978,.72,.2,0x9a6a20):mat(0xffd96a,.8,.2,0x805000);
  g.userData.wings=[];
  // Long, armored golden body with layered plates and circular side details.
  mesh(new THREE.SphereGeometry(1,28,20),gold,g,[0,1.48,0],[1.95,.78,.82]);
@@ -121,7 +126,7 @@ function makeDragon(){
    ring.rotation.y=Math.PI/2;
  }
  // Four long golden necks with elemental markings and angular dragon faces.
- const elementMarks=[mat(0xff542e,.35,.22,0x8d2100),mat(0x58dfff,.35,.22,0x126c91),mat(0x8ed65a,.35,.22,0x315c12),mat(0x879cff,.4,.2,0x293e9b)];
+ const elementMarks=guardian?[mat(0x35e7e0,.4,.18,0x087b88),mat(0x6dbbff,.4,.18,0x145d9b),mat(0xffd978,.55,.2,0x8d5a13),mat(0xc8faff,.3,.18,0x579eae)]:[mat(0xff542e,.35,.22,0x8d2100),mat(0x58dfff,.35,.22,0x126c91),mat(0x8ed65a,.35,.22,0x315c12),mat(0x879cff,.4,.2,0x293e9b)];
  for(let i=0;i<4;i++){
    const z=(i-1.5)*.58;
    const neck=mesh(new THREE.CylinderGeometry(.19,.3,1.62,8),gold,g,[1.04,2.53,z]);neck.rotation.z=-.48;
@@ -272,7 +277,8 @@ function makeKing(){
  }
  return g;
 }
-const playerModel=makeDragon();scene.add(playerModel);playerModel.position.set(-12,0,0);
+let guardianOwned=false,guardianEquipped=false;try{guardianOwned=localStorage.getItem('guardianDragonOwned')==='true';guardianEquipped=guardianOwned&&localStorage.getItem('dragonSkin')==='guardian'}catch(e){}
+const playerModel=makeDragon(guardianEquipped);scene.add(playerModel);playerModel.position.set(-12,0,0);
 const cpuModel=makeKing();scene.add(cpuModel);cpuModel.position.set(12,0,0);cpuModel.rotation.y=Math.PI;
 const sphere=mesh(new THREE.SphereGeometry(.48,32,24),mat(0xfff0a0,.3,.16,0x9b6500),scene,[0,5,0]);
 const ballGlow=new THREE.PointLight(0xffd34f,3,9);scene.add(ballGlow);
@@ -290,6 +296,10 @@ let gems=0;try{gems=Math.max(0,Number(localStorage.getItem('dragonPongGems'))||0
 let playerScore=0,cpuScore=0,state='START',space=false,goldGlow=false,pinkGlow=false,playerJump=0,cpuJump=0,playerVY=0,cpuVY=0,ballV=new THREE.Vector3(),ballSpeed=0,serveDir=1;
 const keys=new Set();const ps=document.querySelector('#ps'),cs=document.querySelector('#cs'),gemEl=document.querySelector('#gems'),message=document.querySelector('#message');
 function refresh(){ps.textContent=playerScore;cs.textContent=cpuScore;gemEl.textContent=gems}
+const guardianBuy=document.querySelector('#guardianBuy'),skinStatus=document.querySelector('#skinStatus');
+function updateSkinShop(){guardianBuy.textContent=guardianOwned?(guardianEquipped?'Equipped ✓':'Equip Skin'):'Buy for 1,000 💎';skinStatus.textContent=guardianOwned?(guardianEquipped?'Guardian Dragon is equipped!':'Guardian Dragon unlocked — equip it!'):'Pearl scales, aqua armor, golden horns and icy details.'}
+guardianBuy.addEventListener('click',()=>{if(!guardianOwned){if(gems<1000){skinStatus.textContent=`You need ${1000-gems} more gems to unlock this skin.`;return}gems-=1000;guardianOwned=true;try{localStorage.setItem('dragonPongGems',String(gems));localStorage.setItem('guardianDragonOwned','true')}catch(e){} }guardianEquipped=true;try{localStorage.setItem('dragonSkin','guardian')}catch(e){}const pos=playerModel.position.clone();scene.remove(playerModel);const replacement=makeDragon(true);replacement.position.copy(pos);scene.add(replacement);playerModel.userData.wings=replacement.userData.wings;playerModel.clear();playerModel.add(...replacement.children);playerModel.userData.wings=replacement.userData.wings;updateSkinShop();refresh();});
+updateSkinShop();
 function resetBall(dir){goldGlow=false;goldTrailActive=false;pinkGlow=false;sphere.material=mat(0xfff0a0,.3,.16,0x9b6500);ballSpeed=Number(document.querySelector('#difficulty').value==='easy'?0.25:document.querySelector('#difficulty').value==='hard'?.39:.32);sphere.position.set(0,5,0);ballV.set(dir*ballSpeed,.04,(Math.random()-.5)*.12);ballGlow.color.set(0xffd34f);ballGlow.intensity=3;ballGlow.distance=9;goldAura.material.opacity=0;goldHalo.material.opacity=0;pinkAura.material.opacity=0;pinkHalo.material.opacity=0;ballGlow.position.copy(sphere.position)}
 function start(){playerScore=0;cpuScore=0;playerModel.position.set(-12,0,0);cpuModel.position.set(12,0,0);playerJump=cpuJump=playerVY=cpuVY=0;state='PLAYING';message.textContent='Match on!';refresh();resetBall(Math.random()<.5?1:-1)}
 function point(playerWon){if(playerWon){playerScore++;gems+=10;try{localStorage.setItem('dragonPongGems',String(gems))}catch(e){}}else cpuScore++;refresh();if(playerScore>=7||cpuScore>=7){state='OVER';message.textContent=playerScore>=7?'YOU WIN! — Press SPACE to play again':'CRYSTAL KING WINS — Press SPACE to try again'}else{message.textContent=playerWon?'+10 GEMS!':'The Crystal King scores!';resetBall(playerWon?-1:1)}}
