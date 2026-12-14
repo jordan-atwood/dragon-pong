@@ -54,29 +54,78 @@ for(let i=0;i<12;i++){let a=i*Math.PI/6,r=19;const crystal=mesh(new THREE.ConeGe
 // Decorative dragon: four necks, four heads, body, legs, wings
 function makeDragon(){
  const g=new THREE.Group();
- mesh(new THREE.SphereGeometry(1,24,18),gold,g,[0,1.45,0],[1.75,.8,.78]);
- mesh(new THREE.SphereGeometry(.72,20,16),goldBright,g,[-.15,2.05,0],[.95,.48,.7]);
- for(let side of [-1,1])for(let row=0;row<2;row++){
-   const z=side*(.28+row*.3), x=.65-row*.48;
-   const neck=mesh(new THREE.CylinderGeometry(.19,.29,.95,12),gold,g,[x+.18,2.65,z]);neck.rotation.z=-.5;
-   const head=mesh(new THREE.SphereGeometry(.34,18,14),goldBright,g,[x+.48,3.05,z],[.62,.48,.48]);
-   mesh(new THREE.ConeGeometry(.12,.45,8),cream,g,[x+.52,3.47,z-.14]).rotation.z=-.6;
-   mesh(new THREE.SphereGeometry(.07,10,8),cyan,g,[x+.69,3.12,z+(side*.28)]);
-   const snout=mesh(new THREE.SphereGeometry(.18,12,10),gold,g,[x+.72,2.93,z],[.7,.55,.65]);
+ // Long, armored golden body with layered plates and circular side details.
+ mesh(new THREE.SphereGeometry(1,28,20),gold,g,[0,1.48,0],[1.95,.78,.82]);
+ mesh(new THREE.SphereGeometry(.78,24,18),goldBright,g,[-.05,2.02,0],[1.05,.42,.72]);
+ for(let x of [-1.05,-.35,.38,1.05]){
+   const plate=mesh(new THREE.SphereGeometry(.72,18,14),goldBright,g,[x,1.55,0],[.42,.76,.84]);
+   plate.rotation.z=x*.06;
  }
- // Four sturdy legs and claws
- for(let x of [-.9,.9])for(let z of [-.48,.48]){
-   const leg=mesh(new THREE.CylinderGeometry(.17,.22,.95,12),gold,g,[x,.68,z]);leg.rotation.z=x*.12;
-   mesh(new THREE.SphereGeometry(.23,12,10),cream,g,[x+.1,.18,z],[1,.5,1.1]);
+ const ringMat=mat(0xffd96a,.8,.2,0x805000);
+ for(let x of [-1.05,-.25,.55]){
+   const ring=mesh(new THREE.TorusGeometry(.57,.075,10,28),ringMat,g,[x,1.5,0]);
+   ring.rotation.y=Math.PI/2;
  }
- // Broad angular golden wings
+ // Four separate long necks and expressive dragon heads.
+ const headAccents=[mat(0xff6a2e,.35,.22,0x8d2100),cyan,mat(0x91d85c,.35,.22,0x315c12),mat(0x8a9dff,.4,.2,0x293e9b)];
+ for(let i=0;i<4;i++){
+   const z=(i-1.5)*.48;
+   const neck=mesh(new THREE.CylinderGeometry(.16,.27,1.38,14),gold,g,[1.02,2.48,z]);
+   neck.rotation.z=-.48;
+   const collar=mesh(new THREE.TorusGeometry(.23,.07,8,18),goldBright,g,[1.27,2.92,z]);
+   collar.rotation.y=Math.PI/2;
+   const headX=1.52+(i%2)*.12;
+   mesh(new THREE.SphereGeometry(.34,20,16),goldBright,g,[headX,3.22,z],[.72,.52,.48]);
+   mesh(new THREE.SphereGeometry(.2,16,12),gold,g,[headX+.23,3.02,z],[.9,.52,.58]);
+   mesh(new THREE.SphereGeometry(.085,12,10),headAccents[i],g,[headX+.27,3.29,z+.31]);
+   mesh(new THREE.SphereGeometry(.055,10,8),mat(0x171020,.1,.2),g,[headX+.31,3.3,z+.36]);
+   // Crown-like horns and swept-back crest.
+   for(let side of [-1,1]){
+     const horn=mesh(new THREE.ConeGeometry(.105,.55,9),cream,g,[headX-.08,3.67,z+side*.22]);
+     horn.rotation.z=-.42;horn.rotation.x=side*.25;
+   }
+   const crest=mesh(new THREE.ConeGeometry(.13,.5,8),gold,g,[headX-.32,3.5,z]);
+   crest.rotation.z=-.95;
+ }
+ // Four articulated legs with gold armor cuffs and ivory claws.
+ for(let x of [-1.05,1.05])for(let z of [-.55,.55]){
+   const upper=mesh(new THREE.CylinderGeometry(.22,.26,.82,14),gold,g,[x,.92,z]);
+   upper.rotation.z=x*.12;
+   mesh(new THREE.SphereGeometry(.29,16,12),goldBright,g,[x,.47,z],[.82,1,.85]);
+   const cuff=mesh(new THREE.TorusGeometry(.23,.065,8,18),ringMat,g,[x,.72,z]);
+   cuff.rotation.x=Math.PI/2;
+   mesh(new THREE.SphereGeometry(.25,14,10),cream,g,[x+.12,.18,z],[1,.5,1.1]);
+   for(let claw=-1;claw<=1;claw++){
+     const toe=mesh(new THREE.ConeGeometry(.075,.28,8),cream,g,[x+.29,.12,z+claw*.13]);
+     toe.rotation.z=-Math.PI/2;
+   }
+ }
+ // Large wings: each unfolds into three distinct blade-like golden feathers.
  for(let side of [-1,1]){
-   const shape=new THREE.Shape();shape.moveTo(0,0);shape.lineTo(-.6,1.8);shape.lineTo(.2,1.35);shape.lineTo(.9,2.15);shape.lineTo(.75,.5);shape.lineTo(0,0);
-   const wing=mesh(new THREE.ExtrudeGeometry(shape,{depth:.08,bevelEnabled:true,bevelSegments:2,steps:1,bevelSize:.06,bevelThickness:.05}),gold,g,[-.8,1.9,side*.55]);
-   wing.rotation.x=side*.35;wing.rotation.y=side*.25;wing.rotation.z=-.35;
+   const wingRoot=mesh(new THREE.SphereGeometry(.42,16,12),goldBright,g,[-.72,2.15,side*.62],[.9,.8,.55]);
+   for(let blade=0;blade<3;blade++){
+     const feather=mesh(new THREE.ConeGeometry(.38,2.5-blade*.22,5),goldBright,g,[-.95-blade*.2,2.7+blade*.12,side*(1.05+blade*.42)]);
+     feather.rotation.x=side*.16;
+     feather.rotation.z=-.18+blade*.12;
+     const ridge=mesh(new THREE.ConeGeometry(.11,1.9-blade*.15,5),cream,g,[-.92-blade*.2,2.82+blade*.12,side*(1.12+blade*.42)]);
+     ridge.rotation.x=side*.16;ridge.rotation.z=-.18+blade*.12;
+   }
+   const membrane=mesh(new THREE.OctahedronGeometry(1),gold,g,[-.9,2.35,side*1.05],[.35,.9,1.35]);
+   membrane.rotation.x=side*.2;
  }
- const tail=mesh(new THREE.ConeGeometry(.35,2.2,10),gold,g,[-2.0,1.4,0]);tail.rotation.z=Math.PI/2;
- const aura=mesh(new THREE.SphereGeometry(2.5,16,12),new THREE.MeshBasicMaterial({color:0xffc642,transparent:true,opacity:.08,side:THREE.BackSide}),g,[0,1.8,0]);aura.scale.set(1.2,.9,.8);
+ // Long articulated tail with overlapping golden segments and a broad blade tip.
+ let previous=new THREE.Vector3(-1.55,1.55,0);
+ for(let i=0;i<6;i++){
+   const next=new THREE.Vector3(-2.05-i*.43,1.48-i*.045,0);
+   const mid=previous.clone().add(next).multiplyScalar(.5);
+   const segment=mesh(new THREE.CylinderGeometry(.16-i*.012,.21-i*.012,previous.distanceTo(next),12),goldBright,g,mid.toArray());
+   segment.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),next.clone().sub(previous).normalize());
+   previous=next;
+ }
+ const tip=mesh(new THREE.ConeGeometry(.42,.95,5),goldBright,g,[-4.55,1.22,0]);
+ tip.rotation.z=-Math.PI/2;
+ const aura=mesh(new THREE.SphereGeometry(2.8,18,14),new THREE.MeshBasicMaterial({color:0xffc642,transparent:true,opacity:.07,side:THREE.BackSide}),g,[0,1.9,0]);
+ aura.scale.set(1.5,.85,1.05);
  return g;
 }
 // Crystal King centaur: armored horse body, four legs, upright crowned torso, crystal wings
