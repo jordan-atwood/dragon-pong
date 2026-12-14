@@ -107,6 +107,7 @@
 
   let gameState = 'START'; // 'START', 'PLAYING', 'GAMEOVER'
   let winnerText = '';
+  let gems = 0; // Gems are kept when a new match starts.
   const elementalEffects = [];
   let activeElement = 'fire';
   const elementStyles = {
@@ -480,6 +481,7 @@
         checkWinOrContinue(1);
       } else {
         player.score++;
+        gems += 10;
         checkWinOrContinue(-1);
       }
     }
@@ -971,7 +973,8 @@
     drawNet();
     drawElementalEffects();
 
-    // Scores
+    // Scores and the player's gem total.
+    drawText('GEMS: ' + gems, canvas.width / 2, 35, '16px', '#ffd84d');
     drawText(player.score, canvas.width / 4, 65);
     drawText(computer.score, (canvas.width * 3) / 4, 65);
 
