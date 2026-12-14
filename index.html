@@ -1199,6 +1199,12 @@ const worldToggle=document.querySelector('#worldToggle');worldToggle.addEventLis
  if(sky){playerModel.position.set(0,19,0);state='FLYING';playerJump=1;playerVY=0;scene.background=new THREE.Color(0x8fc9ed);scene.fog=new THREE.Fog(0xb9dcf1,95,230);}
  else{
   if(state==='FLYING')state='START';
+  // Restore the normal arena orientation and camera settings when leaving Sky Realm.
+  // This prevents the Crystalized Island view inheriting a sideways-facing dragon or
+  // a rotated mouse camera from the flight controls.
+  skyCameraYaw=0;skyCameraPitch=.42;skyBodyYaw=0;playerDiveTilt=0;
+  playerModel.rotation.set(0,0,0);
+  cpuModel.rotation.set(0,Math.PI,0);
   playerModel.position.set(-12,0,0);playerJump=0;playerVY=0;
   scene.background=new THREE.Color(guardian?0x173d2c:0x190d31);
   scene.fog=new THREE.Fog(guardian?0x315b3c:0x190d31,guardian?34:48,guardian?105:125);
