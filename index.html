@@ -1249,8 +1249,10 @@ function update(){
  if(skyRealmActive){
    if(keys.has('KeyW')||keys.has('ArrowUp'))skyBodyYaw=0;
    else if(keys.has('KeyS')||keys.has('ArrowDown'))skyBodyYaw=Math.PI;
-   else if(keys.has('KeyA')||keys.has('ArrowLeft'))skyBodyYaw=Math.PI/2;
-   else if(keys.has('KeyD')||keys.has('ArrowRight'))skyBodyYaw=-Math.PI/2;
+   else if(keys.has('KeyA'))skyBodyYaw=-Math.PI/2;
+   else if(keys.has('KeyD'))skyBodyYaw=Math.PI/2;
+   else if(keys.has('ArrowLeft'))skyBodyYaw=Math.PI/2;
+   else if(keys.has('ArrowRight'))skyBodyYaw=-Math.PI/2;
    let yawDiff=((skyBodyYaw-playerModel.rotation.y+Math.PI*3)%(Math.PI*2))-Math.PI;
    playerModel.rotation.y+=yawDiff*.16;
  }
