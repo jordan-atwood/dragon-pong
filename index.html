@@ -278,6 +278,7 @@ const sphere=mesh(new THREE.SphereGeometry(.48,32,24),mat(0xfff0a0,.3,.16,0x9b65
 const ballGlow=new THREE.PointLight(0xffd34f,3,9);scene.add(ballGlow);
 const shadowBall=mesh(new THREE.CircleGeometry(.8,24),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.35}),scene,[0,.02,0]);shadowBall.rotation.x=-Math.PI/2;
 const particles=[];
+const goldTrail=[];let trailTick=0;
 function burst(color,pos){for(let i=0;i<16;i++){const p=mesh(new THREE.OctahedronGeometry(.12+Math.random()*.13),mat(color,.3,.2,color),scene,[pos.x,pos.y,pos.z]);p.userData.v=new THREE.Vector3((Math.random()-.5)*.22,Math.random()*.22,(Math.random()-.5)*.22);p.userData.life=35;particles.push(p)}}
 let gems=0;try{gems=Math.max(0,Number(localStorage.getItem('dragonPongGems'))||0)}catch(e){}
 let playerScore=0,cpuScore=0,state='START',space=false,goldGlow=false,pinkGlow=false,playerJump=0,cpuJump=0,playerVY=0,cpuVY=0,ballV=new THREE.Vector3(),ballSpeed=0,serveDir=1;
@@ -315,7 +316,7 @@ function update(){
   const dx=sphere.position.x-(p.x+.9),dz=sphere.position.z-p.z,dy=sphere.position.y-(2.2+playerJump);
   if(ballV.x<0&&Math.abs(dx)<1.45&&Math.abs(dz)<1.45&&Math.abs(dy)<1.5){
    ballV.x=Math.abs(ballV.x)+(space?.17:0);ballV.y=.12+Math.max(-.04,Math.min(.16,(sphere.position.y-2.2)*.035));ballV.z+=(sphere.position.z-p.z)*.025;
-   goldGlow=space;pinkGlow=false;ballGlow.color.set(goldGlow?0xffc400:0xffd34f);ballGlow.intensity=goldGlow?9:3;sphere.material=mat(goldGlow?0xffdf62:0xfff0a0,.35,.15,goldGlow?0x9d7100:0x9b6500);burst(goldGlow?0xffd000:0xffb52e,sphere.position);sphere.position.x=p.x+1.55;
+   goldGlow=true;pinkGlow=false;ballGlow.color.set(0xffc400);ballGlow.intensity=11;sphere.material=mat(0xffdf62,.35,.12,0xffb900);burst(0xffd000,sphere.position);sphere.position.x=p.x+1.55;
   }
   // Crystal King contact.
   const kdx=sphere.position.x-(c.x-.9),kdz=sphere.position.z-c.z,kdy=sphere.position.y-(2+cpuJump);
@@ -328,6 +329,21 @@ function update(){
   if(sphere.position.x>18||sphere.position.x< -18){ballV.x*=-.8;sphere.position.x=clamp(sphere.position.x,-18,18)}
  }
  for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.position.add(p.userData.v);p.userData.v.y-=.006;p.userData.life--;p.scale.multiplyScalar(.97);if(p.userData.life<=0){scene.remove(p);p.geometry.dispose();particles.splice(i,1)}}
+  // Golden comet tail while the ball carries Player 1's hit effect.
+  if(goldGlow&&state==='PLAYING'&&ballV.length()>.01&&trailTick++%2===0){
+   const direction=ballV.clone().normalize();
+   const trailMat=new THREE.MeshBasicMaterial({color:0xffc52e,transparent:true,opacity:.88});
+   const spark=new THREE.Mesh(new THREE.SphereGeometry(.12+Math.random()*.09,10,8),trailMat);
+   spark.position.copy(sphere.position).addScaledVector(direction,-.62-Math.random()*.32);
+   spark.position.y+=(Math.random()-.5)*.16;
+   scene.add(spark);goldTrail.push({mesh:spark,life:22,maxLife:22});
+  }
+  for(let i=goldTrail.length-1;i>=0;i--){
+   const t=goldTrail[i];t.life--;
+   t.mesh.position.x-=ballV.x*.16;t.mesh.position.y-=ballV.y*.16;t.mesh.position.z-=ballV.z*.16;
+   t.mesh.scale.multiplyScalar(.94);t.mesh.material.opacity=.88*(t.life/t.maxLife);
+   if(t.life<=0){scene.remove(t.mesh);t.mesh.geometry.dispose();t.mesh.material.dispose();goldTrail.splice(i,1)}
+  }
  const wingTime=performance.now();
  // Strong, clearly visible wing strokes while airborne; subtle movement while grounded.
  const airborne=playerJump>.015||playerVY!==0;
