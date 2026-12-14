@@ -963,7 +963,7 @@ function makeArcDragon(){
  }
  return g;
 }
-let guardianOwned=false,guardianEquipped=false,ultraOwned=false,ultraEquipped=false;try{guardianOwned=localStorage.getItem('guardianDragonOwned')==='true';ultraOwned=localStorage.getItem('ultraDragonOwned')==='true';guardianEquipped=guardianOwned&&localStorage.getItem('dragonSkin')==='guardian';ultraEquipped=ultraOwned&&localStorage.getItem('dragonSkin')==='ultra'}catch(e){}
+let guardianOwned=false,guardianEquipped=false,ultraOwned=false,ultraEquipped=false;try{guardianOwned=localStorage.getItem('guardianDragonOwned')==='true';ultraOwned=localStorage.getItem('ultraDragonOwned')==='true';const savedDragonSkin=localStorage.getItem('dragonSkin');guardianEquipped=guardianOwned&&savedDragonSkin==='guardian';ultraEquipped=savedDragonSkin==='ultra'||(!savedDragonSkin&&!guardianEquipped);if(ultraEquipped)ultraOwned=true;}catch(e){ultraEquipped=true;ultraOwned=true;}
 const playerModel=ultraEquipped?makeUltraDragon():makeDragon(guardianEquipped);scene.add(playerModel);playerModel.position.set(-12,0,0);
 const cpuModel=new THREE.Group();const kingModel=makeKing();const arcDragonModel=makeArcDragon();arcDragonModel.visible=false;cpuModel.add(kingModel,arcDragonModel);scene.add(cpuModel);cpuModel.position.set(12,0,0);cpuModel.rotation.y=Math.PI;
 // Sky Realm: a bright Cloud Kingdom-inspired free-flight world.
