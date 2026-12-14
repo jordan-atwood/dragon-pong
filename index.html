@@ -103,6 +103,14 @@
 
   let gameState = 'START'; // 'START', 'PLAYING', 'GAMEOVER'
   let winnerText = '';
+  const elementalEffects = [];
+  let activeElement = 'fire';
+  const elementStyles = {
+    fire: { color: '#ff6a24', light: '#ffd34e', label: 'FIRE' },
+    ice: { color: '#55dcff', light: '#d8fbff', label: 'ICE' },
+    lightning: { color: '#ffe34d', light: '#fff9b0', label: 'LIGHTNING' },
+    earth: { color: '#9bce55', light: '#e0b85b', label: 'EARTH' }
+  };
 
   const player = {
     x: 14,
@@ -227,7 +235,67 @@
     );
   }
 
+  function blastElement(x, y, direction) {
+    const names = ['fire', 'ice', 'lightning', 'earth'];
+    activeElement = names[Math.floor(Math.random() * names.length)];
+    const style = elementStyles[activeElement];
+    // A short-lived burst travels from Player 1's dragon toward the ball.
+    for (let i = 0; i < 24; i++) {
+      const spread = (Math.random() - 0.5) * 1.45;
+      const speed = 2 + Math.random() * 5;
+      elementalEffects.push({
+        x, y,
+        vx: direction * speed * (0.65 + Math.random() * 0.5),
+        vy: Math.sin(spread) * speed,
+        life: 22 + Math.random() * 15,
+        maxLife: 37,
+        size: 2 + Math.random() * 5,
+        element: activeElement,
+        color: Math.random() < 0.35 ? style.light : style.color
+      });
+    }
+  }
+
+  function updateElementalEffects() {
+    for (let i = elementalEffects.length - 1; i >= 0; i--) {
+      const p = elementalEffects[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy *= 0.985;
+      p.life--;
+      if (p.life <= 0) elementalEffects.splice(i, 1);
+    }
+  }
+
+  function drawElementalEffects() {
+    ctx.save();
+    for (const p of elementalEffects) {
+      ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+      ctx.fillStyle = p.color;
+      if (p.element === 'lightning') {
+        ctx.strokeStyle = p.color;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+        ctx.lineTo(p.x - p.vx * 1.5 + (Math.random() - 0.5) * 5, p.y - p.vy * 1.5 - 5);
+        ctx.stroke();
+      } else if (p.element === 'ice' || p.element === 'earth') {
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.x * 0.03);
+        ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+        ctx.restore();
+      } else {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size * Math.max(0.25, p.life / p.maxLife), 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+
   function update() {
+    updateElementalEffects();
     if (gameState !== 'PLAYING') return;
 
     // Player keyboard movement
@@ -264,6 +332,9 @@
     // Paddle collisions
     const activePaddle = ball.dx < 0 ? player : computer;
     if (checkCollision(ball, activePaddle)) {
+      if (activePaddle === player) {
+        blastElement(player.x + player.width + 3, ball.y, 1);
+      }
       // Calculate bounce angle based on where the ball hit the paddle
       const collidePoint = (ball.y - (activePaddle.y + activePaddle.height / 2)) / (activePaddle.height / 2);
       const bounceAngle = collidePoint * (Math.PI / 4); // max 45 degrees
@@ -615,6 +686,7 @@
     drawBattlefieldBackground();
 
     drawNet();
+    drawElementalEffects();
 
     // Scores
     drawText(player.score, canvas.width / 4, 65);
@@ -634,11 +706,16 @@
 
     // Ball
     if (gameState === 'PLAYING') {
+      const elementStyle = elementStyles[activeElement];
+      ctx.save();
+      ctx.shadowColor = elementStyle.color;
+      ctx.shadowBlur = 17;
       ctx.beginPath();
-      ctx.arc(ball.x, ball.y, ball.radius, 0, Math.PI * 2);
-      ctx.fillStyle = '#fff';
+      ctx.arc(ball.x, ball.y, ball.radius + 1, 0, Math.PI * 2);
+      ctx.fillStyle = elementStyle.light;
       ctx.fill();
       ctx.closePath();
+      ctx.restore();
     }
 
     // Overlays
