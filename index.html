@@ -321,208 +321,67 @@
   }
 
   function drawDragonPaddle(paddle, facing, colors) {
-    const cx = paddle.x + paddle.width / 2;
-    const top = paddle.y;
-    const bottom = top + paddle.height;
-    const outline = colors.outline;
+    // Crisp pixel-art sprite: each character is one chunky pixel.
+    // The sprite is mirrored so both dragons face the center of the court.
+    const sprite = [
+      "       HHH        ",
+      "      HGGGH       ",
+      "     .GGGGG.      ",
+      "    .GGGGGGG.     ",
+      "   .GGGGGGGGG.    ",
+      "  .GGGGGGGGGGG..  ",
+      "  .GGGGGGGGGGGGGE ",
+      "  .GGGGGGGGGGGGG.T",
+      "   .GGGGGGGGGGG.  ",
+      "    .GGGGGGGGG.   ",
+      " WWW .GGGGGGG. WWW",
+      "WWVWW.GBBBBB.WWVWW",
+      "WWVVW.GBBBBB.WVVWW",
+      " WWW .GGGGGGG. WWW",
+      "  WW .GGGGGGG. WW ",
+      "     .GGGGGGG.    ",
+      "      .GGGGG.     ",
+      "       .GGG.      ",
+      "      ..GGG..     ",
+      "     .G..G..G.    ",
+      "      H..G..H     ",
+      "       ..T..      "
+    ];
+    const palette = {
+      ".": colors.outline,
+      "G": colors.body,
+      "B": colors.belly,
+      "W": colors.wing,
+      "V": colors.wingVein,
+      "H": colors.horn,
+      "E": colors.eye,
+      "T": colors.claw
+    };
+    const pixel = 4;
+    const spriteWidth = 18 * pixel;
+    const spriteHeight = sprite.length * pixel;
+    const left = paddle.x + paddle.width / 2 - spriteWidth / 2;
+    const top = paddle.y + paddle.height / 2 - spriteHeight / 2;
 
     ctx.save();
-    ctx.lineJoin = 'round';
-    ctx.lineCap = 'round';
-    ctx.strokeStyle = outline;
-    ctx.lineWidth = 2;
-
-    // Soft shadow makes the character stand out from the court.
     ctx.shadowColor = colors.glow;
-    ctx.shadowBlur = 10;
-
-    // Two layered, ribbed dragon wings.
-    ctx.fillStyle = colors.wing;
-    ctx.beginPath();
-    ctx.moveTo(cx - 7, top + 34);
-    ctx.quadraticCurveTo(cx - 18, top + 7, cx - 34, top + 5);
-    ctx.lineTo(cx - 29, top + 25);
-    ctx.lineTo(cx - 34, top + 22);
-    ctx.lineTo(cx - 27, top + 43);
-    ctx.lineTo(cx - 30, top + 41);
-    ctx.lineTo(cx - 18, top + 59);
-    ctx.lineTo(cx - 7, top + 66);
-    ctx.closePath();
-    ctx.fill(); ctx.stroke();
-
-    ctx.beginPath();
-    ctx.moveTo(cx + 7, top + 34);
-    ctx.quadraticCurveTo(cx + 18, top + 7, cx + 34, top + 5);
-    ctx.lineTo(cx + 29, top + 25);
-    ctx.lineTo(cx + 34, top + 22);
-    ctx.lineTo(cx + 27, top + 43);
-    ctx.lineTo(cx + 30, top + 41);
-    ctx.lineTo(cx + 18, top + 59);
-    ctx.lineTo(cx + 7, top + 66);
-    ctx.closePath();
-    ctx.fill(); ctx.stroke();
-
-    // Wing bones and membrane details.
     ctx.shadowBlur = 0;
-    ctx.strokeStyle = colors.wingVein;
-    ctx.lineWidth = 1.7;
-    for (const side of [-1, 1]) {
-      ctx.beginPath();
-      ctx.moveTo(cx + side * 7, top + 36);
-      ctx.lineTo(cx + side * 29, top + 9);
-      ctx.moveTo(cx + side * 9, top + 43);
-      ctx.lineTo(cx + side * 29, top + 25);
-      ctx.moveTo(cx + side * 11, top + 50);
-      ctx.lineTo(cx + side * 26, top + 42);
-      ctx.stroke();
-    }
+    ctx.imageSmoothingEnabled = false;
 
-    // Curled tail and pointed tail fin.
-    ctx.strokeStyle = outline;
-    ctx.lineWidth = 5;
-    ctx.beginPath();
-    ctx.moveTo(cx + 3, bottom - 24);
-    ctx.quadraticCurveTo(cx + 17, bottom - 10, cx + 10, bottom - 2);
-    ctx.stroke();
-    ctx.fillStyle = colors.body;
-    ctx.beginPath();
-    ctx.moveTo(cx + 8, bottom - 9);
-    ctx.lineTo(cx + 18, bottom - 3);
-    ctx.lineTo(cx + 7, bottom + 1);
-    ctx.closePath();
-    ctx.fill(); ctx.stroke();
-
-    // Main body with a shaded gradient.
-    const bodyGradient = ctx.createLinearGradient(cx - 13, 0, cx + 13, 0);
-    bodyGradient.addColorStop(0, colors.shadow);
-    bodyGradient.addColorStop(0.48, colors.body);
-    bodyGradient.addColorStop(1, colors.highlight);
-    ctx.fillStyle = bodyGradient;
-    ctx.beginPath();
-    ctx.ellipse(cx, top + 56, 12, 32, 0, 0, Math.PI * 2);
-    ctx.fill(); ctx.stroke();
-
-    // Armoured belly plates.
-    ctx.fillStyle = colors.belly;
-    for (let i = 0; i < 5; i++) {
-      const y = top + 35 + i * 10;
-      ctx.beginPath();
-      ctx.moveTo(cx - 6, y);
-      ctx.quadraticCurveTo(cx, y - 4, cx + 6, y);
-      ctx.lineTo(cx + 5, y + 5);
-      ctx.quadraticCurveTo(cx, y + 8, cx - 5, y + 5);
-      ctx.closePath();
-      ctx.fill();
-    }
-
-    // Small individual scales along both sides of the neck and body.
-    ctx.fillStyle = colors.scale;
-    for (let row = 0; row < 6; row++) {
-      const y = top + 34 + row * 9;
-      for (const side of [-1, 1]) {
-        ctx.beginPath();
-        ctx.moveTo(cx + side * 8, y);
-        ctx.lineTo(cx + side * 12, y + 3);
-        ctx.lineTo(cx + side * 8, y + 6);
-        ctx.closePath();
-        ctx.fill();
+    for (let row = 0; row < sprite.length; row++) {
+      for (let col = 0; col < sprite[row].length; col++) {
+        const sourceCol = facing === 1 ? col : sprite[row].length - 1 - col;
+        const pixelType = sprite[row][sourceCol];
+        if (pixelType === " ") continue;
+        ctx.fillStyle = palette[pixelType];
+        ctx.fillRect(left + col * pixel, top + row * pixel, pixel, pixel);
       }
     }
 
-    // Little front arms with claws.
-    ctx.strokeStyle = outline;
-    ctx.lineWidth = 3;
-    for (const side of [-1, 1]) {
-      ctx.beginPath();
-      ctx.moveTo(cx + side * 8, top + 48);
-      ctx.quadraticCurveTo(cx + side * 19, top + 49, cx + side * 16, top + 61);
-      ctx.stroke();
-      ctx.strokeStyle = colors.claw;
-      ctx.lineWidth = 1.8;
-      for (let claw = 0; claw < 2; claw++) {
-        ctx.beginPath();
-        ctx.moveTo(cx + side * (15 + claw * 2), top + 60);
-        ctx.lineTo(cx + side * (19 + claw * 2), top + 64);
-        ctx.stroke();
-      }
-      ctx.strokeStyle = outline;
-      ctx.lineWidth = 3;
-    }
-
-    // Neck and oversized dragon head, snout points into the court.
-    ctx.fillStyle = bodyGradient;
-    ctx.beginPath();
-    ctx.ellipse(cx, top + 20, 14, 16, 0, 0, Math.PI * 2);
-    ctx.fill(); ctx.stroke();
-
-    ctx.beginPath();
-    ctx.moveTo(cx + facing * 5, top + 11);
-    ctx.quadraticCurveTo(cx + facing * 23, top + 10, cx + facing * 24, top + 18);
-    ctx.quadraticCurveTo(cx + facing * 20, top + 25, cx + facing * 6, top + 25);
-    ctx.closePath();
-    ctx.fill(); ctx.stroke();
-
-    // Brow ridge, eye, nostrils and a tiny toothy grin.
-    ctx.strokeStyle = colors.shadow;
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.moveTo(cx + facing * 3, top + 12);
-    ctx.lineTo(cx + facing * 12, top + 10);
-    ctx.stroke();
-
-    ctx.fillStyle = colors.eye;
-    ctx.beginPath();
-    ctx.arc(cx + facing * 9, top + 17, 3.4, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#18202a';
-    ctx.beginPath();
-    ctx.arc(cx + facing * 10, top + 17, 1.5, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = outline;
-    ctx.beginPath();
-    ctx.arc(cx + facing * 20, top + 16, 1.3, 0, Math.PI * 2);
-    ctx.arc(cx + facing * 20, top + 21, 1.3, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = colors.claw;
-    ctx.beginPath();
-    ctx.moveTo(cx + facing * 14, top + 24);
-    ctx.lineTo(cx + facing * 17, top + 29);
-    ctx.lineTo(cx + facing * 18, top + 23);
-    ctx.closePath();
-    ctx.fill();
-
-    // Two swept horns and small cheek frills.
-    ctx.fillStyle = colors.horn;
-    for (const side of [-1, 1]) {
-      ctx.beginPath();
-      ctx.moveTo(cx + side * 7, top + 10);
-      ctx.quadraticCurveTo(cx + side * 15, top - 1, cx + side * 14, top - 7);
-      ctx.quadraticCurveTo(cx + side * 5, top - 2, cx + side * 5, top + 11);
-      ctx.closePath();
-      ctx.fill(); ctx.stroke();
-
-      ctx.beginPath();
-      ctx.moveTo(cx + side * 10, top + 25);
-      ctx.lineTo(cx + side * 18, top + 30);
-      ctx.lineTo(cx + side * 11, top + 32);
-      ctx.closePath();
-      ctx.fill();
-    }
-
-    // Back spikes give the silhouette a classic dragon profile.
-    ctx.fillStyle = colors.horn;
-    for (let i = 0; i < 5; i++) {
-      const y = top + 35 + i * 10;
-      ctx.beginPath();
-      ctx.moveTo(cx - 9, y + 4);
-      ctx.lineTo(cx - 17, y);
-      ctx.lineTo(cx - 9, y - 4);
-      ctx.closePath();
-      ctx.fill(); ctx.stroke();
-    }
-
+    // Add a bright one-pixel highlight to make the sprite pop.
+    ctx.fillStyle = colors.highlight;
+    const highlightX = facing === 1 ? left + 8 * pixel : left + 9 * pixel;
+    ctx.fillRect(highlightX, top + 7 * pixel, pixel, pixel);
     ctx.restore();
   }
 
