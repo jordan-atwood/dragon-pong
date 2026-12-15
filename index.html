@@ -77,60 +77,64 @@ function poly(points,fill,stroke='#705523',width=2){
 function drawDragon(){
  const cy=playerY+PADDLE_H/2;
  ctx.save();ctx.lineJoin='round';ctx.lineCap='round';
- // Long segmented tail and broad white, gold-edged wings
- poly([[42,cy+5],[24,cy+15],[8,cy+8],[22,cy+3],[10,cy-4],[35,cy-8]],'#e9e7df','#75684f',2);
- poly([[46,cy-7],[28,cy-43],[48,cy-34],[58,cy-48],[73,cy-17],[68,cy+2]],'#f8f5e9','#a88b52',2);
- poly([[45,cy-8],[29,cy-40],[47,cy-31],[57,cy-45],[66,cy-15]],'#eee9d9','#b49355',1.5);
- // Green printed-looking wing markings and green flight feathers
- poly([[32,cy-35],[39,cy-32],[36,cy-26],[29,cy-28]],'#24964f','#176a3a',1);
- poly([[45,cy-31],[53,cy-28],[48,cy-22],[42,cy-24]],'#24964f','#176a3a',1);
- poly([[55,cy-43],[62,cy-38],[56,cy-34],[51,cy-37]],'#24964f','#176a3a',1);
- ctx.fillStyle='#16834a';
- for(let i=0;i<3;i++){poly([[48+i*7,cy-42+i*3],[58+i*7,cy-48+i*3],[55+i*7,cy-36+i*3]],'#16834a','#145b37',1);}
- // Far wing peeking behind the body
- poly([[54,cy+8],[44,cy+39],[62,cy+30],[72,cy+43],[76,cy+9]],'#f4f0e4','#a88b52',2);
- poly([[49,cy+30],[56,cy+25],[61,cy+30],[55,cy+34]],'#24964f','#176a3a',1);
- // Four-legged brick-built body, white armor and gold saddle
- poly([[35,cy-10],[52,cy-20],[72,cy-13],[82,cy+1],[73,cy+17],[49,cy+17],[33,cy+7]],'#f5f3ec','#81745e',2);
- poly([[48,cy-15],[59,cy-24],[70,cy-15],[65,cy-7],[50,cy-7]],'#d6b56b','#8e6d31',1.5);
- poly([[52,cy-5],[68,cy-7],[76,cy+5],[66,cy+13],[49,cy+8]],'#e7e1d2','#81745e',1.5);
- // Gold studded saddle / cockpit with a tiny green rider silhouette
- ctx.fillStyle='#b98a35';ctx.fillRect(52,cy-17,18,5);ctx.fillRect(56,cy-22,10,5);
- ctx.fillStyle='#16834a';ctx.fillRect(59,cy-29,7,8);ctx.fillRect(57,cy-25,11,3);
- ctx.fillStyle='#e6c36b';ctx.fillRect(58,cy-32,8,4);
- // Four articulated legs with black brick claws
- const legs=[[43,cy+10],[59,cy+12],[70,cy+8]];
+ // Long white tail with a bright green, forked dragon-fin tip
+ poly([[42,cy+5],[25,cy+14],[8,cy+8],[20,cy+3],[10,cy-4],[35,cy-8]],'#f5f1e7','#887653',2);
+ poly([[19,cy+5],[8,cy-5],[5,cy+5],[0,cy+1],[6,cy+13],[18,cy+10]],'#16864a','#075d35',1.5);
+ // Huge white wings, outlined in gold and patterned with green feathers
+ poly([[43,cy-5],[22,cy-43],[42,cy-35],[53,cy-52],[64,cy-33],[78,cy-42],[73,cy-5]],'#fffdf1','#9d875d',2);
+ poly([[46,cy-7],[31,cy-37],[45,cy-30],[54,cy-45],[64,cy-27],[72,cy-34],[68,cy-7]],'#e9e5d8','#b59a64',1);
+ for(let i=0;i<4;i++){
+  poly([[31+i*9,cy-34+i*2],[38+i*9,cy-42+i*2],[43+i*8,cy-25+i*2]],'#16864a','#0c6339',1);
+ }
+ poly([[51,cy+5],[42,cy+39],[58,cy+29],[70,cy+43],[78,cy+7]],'#fffdf1','#9d875d',2);
+ for(let i=0;i<3;i++)poly([[48+i*8,cy+25],[54+i*8,cy+37],[60+i*8,cy+23]],'#16864a','#0c6339',1);
+ // White armored body, layered plates, gold saddle and green markings
+ poly([[32,cy-9],[47,cy-19],[69,cy-15],[83,cy],[74,cy+17],[48,cy+17],[31,cy+7]],'#f7f4e9','#81745e',2);
+ poly([[40,cy-9],[52,cy-16],[68,cy-11],[76,cy],[66,cy+7],[47,cy+6]],'#fffdf6','#b4a58a',1.4);
+ poly([[47,cy-15],[58,cy-25],[71,cy-15],[65,cy-7],[50,cy-7]],'#d5ad54','#92702f',1.5);
+ poly([[50,cy+8],[63,cy+5],[70,cy+13],[56,cy+17]],'#16864a','#0c6339',1);
+ // Brick-like gold saddle studs and small green rider detail
+ ctx.fillStyle='#c69b43';ctx.fillRect(49,cy-18,23,5);ctx.fillRect(54,cy-23,14,5);
+ [53,62,71].forEach(x=>{ctx.fillStyle='#f0d27b';ctx.beginPath();ctx.arc(x,cy-16,2,0,Math.PI*2);ctx.fill();});
+ ctx.fillStyle='#16864a';ctx.fillRect(58,cy-30,8,9);ctx.fillRect(55,cy-26,14,4);
+ ctx.fillStyle='#f0c75f';ctx.fillRect(59,cy-33,7,4);
+ // Four white legs with gold armor cuffs and dark claws
+ const legs=[[39,cy+7],[56,cy+11],[70,cy+7]];
  legs.forEach((p,i)=>{
-  ctx.strokeStyle='#e8e5dc';ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(p[0]-3,cy+29);ctx.stroke();
-  ctx.strokeStyle='#81745e';ctx.lineWidth=1.3;ctx.stroke();
-  poly([[p[0]-9,cy+28],[p[0]+3,cy+27],[p[0]+8,cy+34],[p[0]-7,cy+35]],'#24272b','#090a0b',1.5);
+  ctx.strokeStyle='#f5f1e7';ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(p[0]-3,cy+29);ctx.stroke();
+  ctx.strokeStyle='#8a7858';ctx.lineWidth=1.2;ctx.stroke();
+  ctx.fillStyle='#d0a34d';ctx.fillRect(p[0]-6,cy+19,7,5);
+  poly([[p[0]-9,cy+28],[p[0]+4,cy+27],[p[0]+8,cy+34],[p[0]-7,cy+35]],'#26272a','#090a0b',1.5);
   for(let c=0;c<3;c++){ctx.strokeStyle='#111315';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(p[0]-5+c*5,cy+32);ctx.lineTo(p[0]-8+c*5,cy+39);ctx.stroke();}
  });
- // Four long necks with chunky brick-built heads; each has its own elemental color
+ // Four unmistakably different colored heads on long curved necks
  const heads=[
-  {y:cy-39,c:'#e8b52f',dark:'#9b6b18'},
-  {y:cy-17,c:'#39bde2',dark:'#14718e'},
-  {y:cy+7,c:'#e84b42',dark:'#922c2c'},
-  {y:cy+30,c:'#42bd69',dark:'#176e3b'}
+  {y:cy-40,c:'#e7b52e',dark:'#946a18',horn:'#f4d36e'}, // golden head
+  {y:cy-16,c:'#36b9df',dark:'#126b8c',horn:'#a8eaff'}, // blue head
+  {y:cy+9,c:'#df493d',dark:'#8d2928',horn:'#f2a18a'}, // red head
+  {y:cy+33,c:'#39ad61',dark:'#17663a',horn:'#9be28b'} // green head
  ];
  heads.forEach((h,i)=>{
-  const baseY=cy-8+i*5;
-  ctx.strokeStyle='#f0ede5';ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(67,baseY);ctx.lineTo(82,h.y);ctx.stroke();
-  ctx.strokeStyle='#88734d';ctx.lineWidth=1.2;ctx.stroke();
-  // angular LEGO-style head and lower jaw
-  poly([[76,h.y-7],[85,h.y-10],[96,h.y-7],[102,h.y-1],[98,h.y+5],[86,h.y+6],[77,h.y+2]],'#f5f2e9','#756447',1.6);
-  poly([[84,h.y+3],[96,h.y+3],[101,h.y+7],[90,h.y+9],[82,h.y+6]],'#d9d4c7','#756447',1);
-  // Gold horns and small dark eye
-  poly([[81,h.y-7],[77,h.y-14],[86,h.y-9]],'#c99a3d','#806126',1);
-  poly([[91,h.y-8],[96,h.y-14],[98,h.y-6]],'#c99a3d','#806126',1);
-  ctx.fillStyle='#25231e';ctx.fillRect(94,h.y-4,3,3);
-  // Translucent-looking elemental nose stud
-  ctx.fillStyle=h.c;ctx.fillRect(99,h.y-1,5,5);
-  ctx.strokeStyle=h.dark;ctx.lineWidth=1;ctx.strokeRect(99,h.y-1,5,5);
+  const neckStart=cy-13+i*7;
+  ctx.strokeStyle='#f7f3e8';ctx.lineWidth=9;ctx.beginPath();ctx.moveTo(67,neckStart);ctx.quadraticCurveTo(76,h.y-3,83,h.y);ctx.stroke();
+  ctx.strokeStyle='#b3a184';ctx.lineWidth=1;ctx.stroke();
+  // Colored brick-built neck armor bands
+  ctx.strokeStyle=h.c;ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(74,neckStart-2);ctx.lineTo(81,h.y-3);ctx.stroke();
+  // angular colored head, jaw and snout
+  poly([[78,h.y-7],[85,h.y-12],[96,h.y-8],[103,h.y-2],[100,h.y+5],[87,h.y+7],[78,h.y+2]],h.c,h.dark,2);
+  poly([[85,h.y+3],[99,h.y+2],[103,h.y+7],[91,h.y+10],[82,h.y+6]],h.dark,h.dark,1);
+  // two swept horns, brow ridge, eye and nostril
+  poly([[82,h.y-7],[77,h.y-15],[87,h.y-10]],h.horn,h.dark,1);
+  poly([[92,h.y-9],[99,h.y-15],[99,h.y-6]],h.horn,h.dark,1);
+  ctx.fillStyle='#fff4d5';ctx.fillRect(92,h.y-7,6,2);
+  ctx.fillStyle='#17191a';ctx.fillRect(95,h.y-5,3,3);
+  ctx.fillStyle=h.horn;ctx.fillRect(100,h.y,4,3);
+  // small brick cheek plate
+  ctx.fillStyle=h.dark;ctx.fillRect(83,h.y,5,4);
  });
- // Gold spikes along the spine and small green tail fins
- for(let i=0;i<3;i++)poly([[39+i*9,cy-13],[43+i*9,cy-21],[47+i*9,cy-12]],'#c99a3d','#806126',1);
- poly([[17,cy+5],[8,cy-1],[14,cy+10]],'#16834a','#145b37',1);
+ // Gold dorsal spikes and green ornamental crest
+ for(let i=0;i<4;i++)poly([[36+i*9,cy-13],[40+i*9,cy-22],[45+i*9,cy-12]],'#d6a947','#8b682c',1);
+ poly([[14,cy+5],[7,cy-3],[5,cy+8],[14,cy+13],[23,cy+7]],'#16864a','#0c6339',1.5);
  ctx.restore();
 }
 function drawBackground(){
