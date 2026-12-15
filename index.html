@@ -134,62 +134,83 @@ function drawDragon(){
  ctx.restore();
 }
 function drawBackground(){
+ // A wide, storybook-style Ninjago mountain valley with the monastery as the focal point.
  const sky=ctx.createLinearGradient(0,0,0,H);
- sky.addColorStop(0,'#f5b879');sky.addColorStop(.48,'#e88e65');sky.addColorStop(1,'#594b57');
+ sky.addColorStop(0,'#78c8ed');sky.addColorStop(.55,'#c4e5e9');sky.addColorStop(1,'#f4d7a0');
  ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
- // distant layered mountain ridges
- ctx.fillStyle='#8b6870';ctx.beginPath();ctx.moveTo(0,310);ctx.lineTo(95,205);ctx.lineTo(160,270);ctx.lineTo(265,165);ctx.lineTo(365,285);ctx.lineTo(465,190);ctx.lineTo(575,285);ctx.lineTo(690,185);ctx.lineTo(800,285);ctx.lineTo(800,600);ctx.lineTo(0,600);ctx.fill();
- ctx.fillStyle='#6b5964';ctx.beginPath();ctx.moveTo(0,375);ctx.lineTo(120,275);ctx.lineTo(225,350);ctx.lineTo(355,245);ctx.lineTo(470,365);ctx.lineTo(610,265);ctx.lineTo(735,360);ctx.lineTo(800,315);ctx.lineTo(800,600);ctx.lineTo(0,600);ctx.fill();
- // glowing sun behind the monastery
- const sun=ctx.createRadialGradient(400,180,8,400,180,105);
- sun.addColorStop(0,'rgba(255,239,177,.8)');sun.addColorStop(1,'rgba(255,220,160,0)');
- ctx.fillStyle=sun;ctx.fillRect(285,65,230,230);
- // monastery main hall silhouette and timber walls
- ctx.fillStyle='#4c3940';ctx.fillRect(285,290,230,145);
- ctx.fillStyle='#d2a16c';ctx.fillRect(298,310,204,115);
- ctx.fillStyle='#63434a';ctx.fillRect(316,338,168,87);
- // door and lit windows
- ctx.fillStyle='#3c3038';ctx.fillRect(372,350,56,75);
- ctx.fillStyle='#f6c77d';ctx.fillRect(329,350,25,32);ctx.fillRect(446,350,25,32);
- ctx.fillStyle='#ffe3a1';ctx.fillRect(334,355,15,22);ctx.fillRect(451,355,15,22);
- // layered curved pagoda roofs
- function roof(x,y,w,h){
-  ctx.fillStyle='#352f3b';ctx.beginPath();ctx.moveTo(x-18,y+h);ctx.lineTo(x+w*.18,y+5);ctx.quadraticCurveTo(x+w*.5,y-12,x+w*.82,y+5);ctx.lineTo(x+w+18,y+h);ctx.lineTo(x+w*.68,y+h-9);ctx.lineTo(x+w*.5,y+h-17);ctx.lineTo(x+w*.32,y+h-9);ctx.closePath();ctx.fill();
-  ctx.strokeStyle='#c48c52';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(x-15,y+h-2);ctx.quadraticCurveTo(x+w*.5,y-9,x+w+15,y+h-2);ctx.stroke();
-  ctx.fillStyle='#c79a61';ctx.fillRect(x+w*.48,y-22,5,24);
+ // Soft clouds behind the mountain peaks
+ function cloud(x,y,s){
+  ctx.save();ctx.translate(x,y);ctx.scale(s,s);
+  ctx.fillStyle='rgba(255,255,245,.78)';
+  [[0,8,24],[22,0,29],[48,10,23],[25,17,31]].forEach(p=>{ctx.beginPath();ctx.arc(p[0],p[1],p[2],0,Math.PI*2);ctx.fill();});
+  ctx.restore();
  }
- roof(270,274,260,36);roof(315,230,170,30);roof(350,193,100,24);
- // side pagoda towers
- [75,650].forEach(x=>{
-  ctx.fillStyle='#4c3940';ctx.fillRect(x+18,330,55,105);
-  ctx.fillStyle='#d0a16b';ctx.fillRect(x+24,345,43,85);
-  roof(x+4,318,83,24);roof(x+15,290,62,20);
-  ctx.fillStyle='#f5cf88';ctx.fillRect(x+39,362,12,24);
+ cloud(110,90,.8);cloud(570,75,1.05);cloud(380,145,.55);
+ // Distant blue mountain range
+ ctx.fillStyle='#759ba6';ctx.beginPath();ctx.moveTo(0,330);ctx.lineTo(90,175);ctx.lineTo(145,245);ctx.lineTo(245,112);ctx.lineTo(345,270);ctx.lineTo(450,150);ctx.lineTo(555,275);ctx.lineTo(665,130);ctx.lineTo(800,300);ctx.lineTo(800,600);ctx.lineTo(0,600);ctx.fill();
+ ctx.fillStyle='#587e83';ctx.beginPath();ctx.moveTo(0,385);ctx.lineTo(120,255);ctx.lineTo(225,340);ctx.lineTo(345,210);ctx.lineTo(460,365);ctx.lineTo(590,230);ctx.lineTo(720,355);ctx.lineTo(800,280);ctx.lineTo(800,600);ctx.lineTo(0,600);ctx.fill();
+ // Snow/light-catching ridges
+ poly([[70,209],[90,175],[112,204],[96,198],[88,214]],'#e9f0e7','#e9f0e7',1);
+ poly([[215,151],[245,112],[273,157],[249,143],[238,165]],'#f4f0df','#f4f0df',1);
+ poly([[635,167],[665,130],[692,174],[668,159],[656,180]],'#f4f0df','#f4f0df',1);
+ // Green foothills and a distant waterfall
+ ctx.fillStyle='#527c65';ctx.beginPath();ctx.moveTo(0,380);ctx.quadraticCurveTo(150,300,285,390);ctx.quadraticCurveTo(440,310,570,385);ctx.quadraticCurveTo(690,320,800,375);ctx.lineTo(800,600);ctx.lineTo(0,600);ctx.fill();
+ ctx.fillStyle='rgba(191,235,229,.8)';ctx.beginPath();ctx.moveTo(610,300);ctx.lineTo(632,300);ctx.lineTo(647,430);ctx.lineTo(625,460);ctx.fill();
+ // Temple platform and stone retaining wall
+ ctx.fillStyle='#6d6258';ctx.beginPath();ctx.moveTo(175,355);ctx.lineTo(620,355);ctx.lineTo(690,475);ctx.lineTo(105,475);ctx.closePath();ctx.fill();
+ ctx.fillStyle='#a58c70';ctx.fillRect(160,390,500,85);
+ for(let x=175;x<650;x+=42){ctx.strokeStyle='rgba(55,48,43,.4)';ctx.lineWidth=2;ctx.strokeRect(x,395,38,34);}
+ // Main monastery: warm timber walls, red columns and gold trim
+ ctx.fillStyle='#7b4635';ctx.fillRect(275,286,250,150);
+ ctx.fillStyle='#d5a56d';ctx.fillRect(290,305,220,125);
+ ctx.fillStyle='#8b4a36';ctx.fillRect(310,325,180,105);
+ ctx.fillStyle='#e3bb7c';ctx.fillRect(322,335,156,95);
+ ctx.fillStyle='#543b35';ctx.fillRect(372,350,56,80);
+ ctx.fillStyle='#f7d58c';ctx.fillRect(332,350,25,34);ctx.fillRect(443,350,25,34);
+ ctx.fillStyle='#fff0b5';ctx.fillRect(337,355,15,24);ctx.fillRect(448,355,15,24);
+ // Pagoda roofs with sweeping raised corners
+ function roof(x,y,w,h){
+  ctx.fillStyle='#63352f';ctx.beginPath();ctx.moveTo(x-22,y+h);ctx.quadraticCurveTo(x+w*.18,y-7,x+w*.5,y-13);ctx.quadraticCurveTo(x+w*.82,y-7,x+w+22,y+h);ctx.lineTo(x+w*.72,y+h-7);ctx.quadraticCurveTo(x+w*.5,y-1,x+w*.28,y+h-7);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='#e5b65d';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(x-18,y+h-2);ctx.quadraticCurveTo(x+w*.5,y-11,x+w+18,y+h-2);ctx.stroke();
+  ctx.fillStyle='#d9a64e';ctx.fillRect(x+w*.49,y-27,6,17);
+  ctx.fillStyle='#f4d27b';ctx.beginPath();ctx.arc(x+w*.52,y-29,4,0,Math.PI*2);ctx.fill();
+ }
+ roof(255,270,290,42);roof(300,225,200,35);roof(340,187,120,27);
+ // Side halls and small watchtowers
+ [95,620].forEach(x=>{
+  ctx.fillStyle='#8b4c38';ctx.fillRect(x+15,350,65,95);
+  ctx.fillStyle='#d7aa70';ctx.fillRect(x+22,365,51,80);
+  roof(x,337,95,26);roof(x+13,309,69,21);
+  ctx.fillStyle='#fff0b5';ctx.fillRect(x+42,382,14,27);
  });
- // pine trees framing the scene
+ // Timber beams and red pillars
+ ctx.fillStyle='#713b30';
+ [300,365,435,500].forEach(x=>ctx.fillRect(x,306,7,128));
+ ctx.fillRect(290,303,220,7);
+ // Pine trees and bamboo-like foliage frame the temple
  function pine(x,y,scale){
   ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
-  ctx.fillStyle='#493b3d';ctx.fillRect(-5,-4,10,65);
+  ctx.fillStyle='#604b38';ctx.fillRect(-5,0,10,72);
   for(let i=0;i<4;i++){
-   const yy=-15+i*25,w=45-i*5;
-   ctx.fillStyle=i%2?'#334b43':'#3d5b4b';
-   ctx.beginPath();ctx.moveTo(0,yy-35);ctx.lineTo(-w,yy+12);ctx.lineTo(w,yy+12);ctx.closePath();ctx.fill();
-   ctx.strokeStyle='#71816a';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,yy-29);ctx.lineTo(-w*.65,yy+7);ctx.stroke();
+   const yy=-18+i*25,w=44-i*4;
+   ctx.fillStyle=['#285b48','#367052','#285b48','#477b54'][i];
+   ctx.beginPath();ctx.moveTo(0,yy-34);ctx.lineTo(-w,yy+13);ctx.lineTo(w,yy+13);ctx.closePath();ctx.fill();
+   ctx.strokeStyle='#8bad75';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,yy-25);ctx.lineTo(-w*.55,yy+7);ctx.stroke();
   }
   ctx.restore();
  }
- pine(35,405,1.3);pine(145,430,.8);pine(755,410,1.25);pine(665,435,.8);
- // foreground stone terrace
- ctx.fillStyle='#54464b';ctx.fillRect(0,475,W,125);
- ctx.fillStyle='#80666a';ctx.fillRect(0,475,W,8);
- ctx.strokeStyle='rgba(230,190,147,.23)';ctx.lineWidth=2;
- for(let x=0;x<W;x+=80){ctx.beginPath();ctx.moveTo(x,485);ctx.lineTo(x,600);ctx.stroke();}
- for(let y=515;y<600;y+=42){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
- // subtle lanterns
+ pine(24,405,1.4);pine(135,432,.85);pine(765,402,1.35);pine(670,430,.85);
+ // Foreground tiled courtyard
+ ctx.fillStyle='#78685b';ctx.fillRect(0,475,W,125);
+ ctx.fillStyle='#b49a78';ctx.fillRect(0,475,W,8);
+ ctx.strokeStyle='rgba(44,42,38,.38)';ctx.lineWidth=2;
+ for(let x=0;x<W;x+=64){ctx.beginPath();ctx.moveTo(x,483);ctx.lineTo(x,600);ctx.stroke();}
+ for(let y=515;y<600;y+=38){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+ // Warm hanging lanterns
  [235,565].forEach(x=>{
-  ctx.strokeStyle='#45343a';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x,385);ctx.lineTo(x,420);ctx.stroke();
-  ctx.fillStyle='#f8cb7b';ctx.fillRect(x-9,394,18,20);
-  ctx.fillStyle='rgba(255,211,127,.2)';ctx.beginPath();ctx.arc(x,404,28,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle='#543a30';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x,385);ctx.lineTo(x,420);ctx.stroke();
+  ctx.fillStyle='#e9a84f';ctx.fillRect(x-9,394,18,21);
+  ctx.fillStyle='rgba(255,218,135,.22)';ctx.beginPath();ctx.arc(x,405,30,0,Math.PI*2);ctx.fill();
  });
 }
 function draw(){
