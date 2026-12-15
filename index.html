@@ -482,7 +482,7 @@ box(g,.8,.22,.8,gold,0,.48,.2);for(let i=0;i<5;i++)add(g,new T.ConeGeometry(.15,
 if(isCpu){g.scale.setScalar(.82);g.rotation.y=Math.PI;g.traverse(o=>{if(o.isMesh&&o.material===ivory)o.material=M(0xe9dfc9);});}return g;}
 const p=dragon(false),c=dragon(true);p.position.set(-8,1,0);c.position.set(8,.85,0);const orb=ball(scene,.34,M(0xffd65a,.2,.45),0,.5,0);const light=new T.PointLight(0xffd36b,2,5);orb.add(light);
 function resize(){let w=old.clientWidth||800,h=w*.75;r.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}addEventListener('resize',resize);resize();
-function tick(t){requestAnimationFrame(tick);let s=window.__dragonPongState;if(s){p.position.y=1+(250-s.playerY)*.035;c.position.y=.85+(250-s.cpuY)*.035;orb.position.set((s.ballX-400)*.027,.48,(s.ballY-300)*.025);p.rotation.z=Math.sin(t*.0015)*.025;c.rotation.z=Math.sin(t*.0012)*.02;orb.rotation.x+=.035;}r.render(scene,camera);}tick(0);
+function tick(t){requestAnimationFrame(tick);let s=window.__dragonPongState;if(s){p.position.z=(s.playerY+50-300)*.025;c.position.z=(s.cpuY+50-300)*.025;orb.position.set((s.ballX-400)*.027,.48,(s.ballY-300)*.025);p.rotation.z=Math.sin(t*.0015)*.025;c.rotation.z=Math.sin(t*.0012)*.02;orb.rotation.x+=.035;}r.render(scene,camera);}tick(0);
 }catch(e){console.error('3D renderer unavailable; using original game view.',e);old.style.display='block';}})();
 </script>
 </body>
