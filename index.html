@@ -138,6 +138,55 @@ function drawDragon(){
  poly([[14,cy+5],[7,cy-4],[4,cy+7],[14,cy+14],[24,cy+7]],'#16864a','#075c37',1.5);
  ctx.restore();
 }
+function drawWuDragon(){
+ const cy=cpuY+PADDLE_H/2;
+ const ox=W-30-PADDLE_W-92;
+ ctx.save();ctx.translate(ox,0);ctx.lineJoin='round';ctx.lineCap='round';
+ // Long ivory eastern-dragon body and curling tail.
+ ctx.strokeStyle='#e8e2d2';ctx.lineWidth=15;ctx.beginPath();
+ ctx.moveTo(82,cy+2);ctx.bezierCurveTo(72,cy-18,55,cy-18,48,cy+1);
+ ctx.bezierCurveTo(41,cy+22,28,cy+19,24,cy+5);ctx.stroke();
+ ctx.strokeStyle='#9a8b70';ctx.lineWidth=1.5;ctx.stroke();
+ ctx.strokeStyle='#f7f1df';ctx.lineWidth=9;ctx.beginPath();
+ ctx.moveTo(76,cy+4);ctx.quadraticCurveTo(96,cy+23,88,cy+36);ctx.quadraticCurveTo(82,cy+43,73,cy+35);ctx.stroke();
+ ctx.strokeStyle='#a99a7d';ctx.lineWidth=1;ctx.stroke();
+ // Layered mane running down the back.
+ for(let i=0;i<6;i++){
+  const x=34+i*8,y=cy-10+Math.sin(i*.8)*5;
+  poly([[x,y],[x+7,y-12],[x+12,y+1],[x+8,y+9]],i%2?'#c9b98f':'#e4d5ad','#927e55',1);
+ }
+ // Four small legs with golden cuffs and dark claws.
+ [[42,cy+5],[66,cy+3],[78,cy+9]].forEach(p=>{
+  ctx.strokeStyle='#eee7d6';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(p[0]-5,cy+25);ctx.stroke();
+  ctx.strokeStyle='#a99a7d';ctx.lineWidth=1;ctx.stroke();
+  ctx.fillStyle='#c6a45d';ctx.fillRect(p[0]-8,cy+19,8,4);
+  poly([[p[0]-12,cy+25],[p[0]-1,cy+25],[p[0]+3,cy+31],[p[0]-10,cy+32]],'#51483c','#29251f',1);
+ });
+ // Long neck rises into a broad, horned dragon head facing the ball.
+ ctx.strokeStyle='#eee7d6';ctx.lineWidth=12;ctx.beginPath();
+ ctx.moveTo(39,cy-1);ctx.quadraticCurveTo(24,cy-17,18,cy-4);ctx.stroke();
+ ctx.strokeStyle='#a99a7d';ctx.lineWidth=1;ctx.stroke();
+ // Head, muzzle and lower jaw.
+ poly([[28,cy-13],[18,cy-22],[7,cy-20],[1,cy-12],[4,cy-3],[17,cy+2],[29,cy-3]],'#f1ead9','#9b8b6d',2);
+ poly([[7,cy-7],[0,cy-4],[4,cy+3],[17,cy+5],[24,cy+1],[19,cy-5]],'#d8cbb0','#918064',1.5);
+ // Golden swept horns and cheek whiskers.
+ poly([[20,cy-17],[25,cy-31],[15,cy-22]],'#d5ad59','#8c6b32',1.5);
+ poly([[9,cy-18],[3,cy-29],[5,cy-16]],'#d5ad59','#8c6b32',1.5);
+ ctx.strokeStyle='#d6c49b';ctx.lineWidth=2;
+ ctx.beginPath();ctx.moveTo(5,cy-6);ctx.quadraticCurveTo(-5,cy-17,-12,cy-13);ctx.stroke();
+ ctx.beginPath();ctx.moveTo(7,cy+1);ctx.quadraticCurveTo(-3,cy+12,-10,cy+9);ctx.stroke();
+ // Blue eye, nostril and pale whiskered brow.
+ poly([[10,cy-15],[18,cy-16],[21,cy-11],[13,cy-10]],'#fff5dd','#b39c73',1);
+ ctx.fillStyle='#287fa0';ctx.fillRect(14,cy-14,4,3);
+ ctx.fillStyle='#28231e';ctx.fillRect(4,cy-9,2,2);
+ // Small golden scales and decorative dorsal spikes.
+ for(let i=0;i<5;i++){
+  ctx.fillStyle=i%2?'#c7a35c':'#e2c47f';
+  ctx.beginPath();ctx.arc(40+i*8,cy+1+Math.sin(i)*5,2.2,0,Math.PI*2);ctx.fill();
+ }
+ for(let i=0;i<4;i++)poly([[43+i*9,cy-9],[47+i*9,cy-17],[51+i*9,cy-8]],'#c8a65e','#8b6c39',1);
+ ctx.restore();
+}
 function drawBackground(){
  // A wide, storybook-style Ninjago mountain valley with the monastery as the focal point.
  const sky=ctx.createLinearGradient(0,0,0,H);
@@ -226,7 +275,7 @@ function draw(){
  ctx.fillStyle='#fff';
  for(let y=0;y<H;y+=30)ctx.fillRect(W/2-2,y,4,18);
  drawDragon();
- ctx.fillRect(W-30-PADDLE_W,cpuY,PADDLE_W,PADDLE_H);
+ drawWuDragon();
  ctx.fillRect(ballX-BALL/2,ballY-BALL/2,BALL,BALL);
 }
 function update(dt){
