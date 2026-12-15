@@ -11,6 +11,7 @@ body{min-height:100vh;display:flex;align-items:center;justify-content:center;pad
 main{width:min(100%,1000px);text-align:center}
 h1{font-size:clamp(28px,5vw,48px);font-weight:400;letter-spacing:12px;margin:0 0 10px}
 #score{font:clamp(32px,6vw,56px)/1 monospace;letter-spacing:18px;margin:8px 0 14px}
+#katanaCount{font:600 17px/1.3 Arial,sans-serif;color:#f4d887;margin:-4px 0 12px;text-shadow:0 1px 5px rgba(0,0,0,.55)}
 canvas{display:block;width:100%;aspect-ratio:4/3;max-height:70vh;background:#000;border:2px solid #e8dfc7;border-radius:5px;touch-action:none;transform:perspective(1100px) rotateX(5deg);transform-origin:center center;box-shadow:0 24px 38px rgba(0,0,0,.48),0 0 22px rgba(145,205,225,.22)}
 #message{min-height:28px;margin:12px 0 6px;font-size:16px}
 #help{color:#aaa;font-size:13px;line-height:1.7}
@@ -22,6 +23,7 @@ button:hover{background:#ccc}
 <main>
 <h1>PONG</h1>
 <div id="score" aria-live="polite">0 : 0</div>
+<div id="katanaCount" aria-live="polite">Katana tokens: 0</div>
 <canvas id="game" width="800" height="600" aria-label="Pong game"></canvas>
 <div id="message">Press SPACE or click START to play</div>
 <button id="start">START</button>
@@ -35,10 +37,12 @@ const ctx=canvas.getContext('2d');
 const scoreEl=document.getElementById('score');
 const message=document.getElementById('message');
 const startBtn=document.getElementById('start');
+const katanaCountEl=document.getElementById('katanaCount');
 const W=800,H=600,PADDLE_W=12,PADDLE_H=100,BALL=12,WIN_SCORE=7,PLAYER_HIT_X=96;
 let playerY=H/2-PADDLE_H/2, cpuY=playerY;
 let ballX=W/2,ballY=H/2,ballVX=5,ballVY=2;
 let playerScore=0,cpuScore=0,running=false,gameOver=false,lastTime=0;
+let katanaTokens=0;
 const keys={};
 function resetBall(direction){
  ballX=W/2;ballY=H/2;
@@ -59,7 +63,7 @@ function togglePause(){
  running=false;message.textContent='PAUSED — press SPACE to resume';startBtn.textContent='RESUME';
 }
 function point(scoredForPlayer){
- if(scoredForPlayer)playerScore++;else cpuScore++;
+ if(scoredForPlayer){playerScore++;katanaTokens+=10;katanaCountEl.textContent='Katana tokens: '+katanaTokens;}else cpuScore++;
  updateScore();
  if(playerScore>=WIN_SCORE||cpuScore>=WIN_SCORE){
   running=false;gameOver=true;
