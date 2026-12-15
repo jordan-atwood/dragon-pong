@@ -11,7 +11,7 @@ body{min-height:100vh;display:flex;align-items:center;justify-content:center;pad
 main{width:min(100%,1000px);text-align:center}
 h1{font-size:clamp(28px,5vw,48px);font-weight:400;letter-spacing:12px;margin:0 0 10px}
 #score{font:clamp(32px,6vw,56px)/1 monospace;letter-spacing:18px;margin:8px 0 14px}
-canvas{display:block;width:100%;aspect-ratio:4/3;max-height:70vh;background:#000;border:2px solid #fff;touch-action:none}
+canvas{display:block;width:100%;aspect-ratio:4/3;max-height:70vh;background:#000;border:2px solid #e8dfc7;border-radius:5px;touch-action:none;transform:perspective(1100px) rotateX(5deg);transform-origin:center center;box-shadow:0 24px 38px rgba(0,0,0,.48),0 0 22px rgba(145,205,225,.22)}
 #message{min-height:28px;margin:12px 0 6px;font-size:16px}
 #help{color:#aaa;font-size:13px;line-height:1.7}
 button{background:#fff;color:#000;border:0;padding:10px 24px;font-weight:bold;font-size:15px;cursor:pointer;margin:4px}
@@ -376,16 +376,36 @@ function drawBackground(){
  ctx.fillStyle=vignette;ctx.fillRect(0,0,W,H);
 
 }
+function drawDepthCourt(){
+ // Perspective playing surface layered over the scenic valley.
+ ctx.save();
+ ctx.beginPath();ctx.moveTo(92,105);ctx.lineTo(708,105);ctx.lineTo(790,574);ctx.lineTo(10,574);ctx.closePath();
+ const floor=ctx.createLinearGradient(0,105,0,574);floor.addColorStop(0,'rgba(28,52,62,.22)');floor.addColorStop(.55,'rgba(18,35,40,.38)');floor.addColorStop(1,'rgba(8,20,25,.58)');
+ ctx.fillStyle=floor;ctx.fill();ctx.strokeStyle='rgba(240,224,185,.68)';ctx.lineWidth=4;ctx.stroke();
+ // Raised side rails and back edge create a visible 3D frame.
+ ctx.strokeStyle='rgba(255,231,174,.72)';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(92,105);ctx.lineTo(10,574);ctx.moveTo(708,105);ctx.lineTo(790,574);ctx.stroke();
+ ctx.strokeStyle='rgba(255,255,255,.22)';ctx.lineWidth=1.5;
+ for(let i=1;i<=7;i++){const t=i/8,y=105+t*469,xL=92-t*82,xR=708+t*82;ctx.beginPath();ctx.moveTo(xL,y);ctx.lineTo(xR,y);ctx.stroke();}
+ for(let i=1;i<=9;i++){const t=i/10,x=92+t*616;ctx.beginPath();ctx.moveTo(x,105);ctx.lineTo(10+t*780,574);ctx.stroke();}
+ ctx.restore();
+}
+function drawBall3D(){
+ const r=BALL*.78;ctx.save();ctx.shadowColor='rgba(255,244,190,.9)';ctx.shadowBlur=18;
+ const g=ctx.createRadialGradient(ballX-r*.38,ballY-r*.42,1,ballX,ballY,r*1.35);
+ g.addColorStop(0,'#ffffff');g.addColorStop(.22,'#fff4b5');g.addColorStop(.58,'#e7b84f');g.addColorStop(1,'#8c4c16');
+ ctx.beginPath();ctx.arc(ballX,ballY,r,0,Math.PI*2);ctx.fillStyle=g;ctx.fill();ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=1.2;ctx.stroke();ctx.restore();
+}
 function draw(){
  ctx.clearRect(0,0,W,H);
  drawBackground();
- // dark translucent court wash keeps the classic Pong pieces readable
- ctx.fillStyle='rgba(18,15,20,.18)';ctx.fillRect(0,0,W,H);
- ctx.fillStyle='#fff';
+ drawDepthCourt();
+ // Dark translucent wash keeps the classic Pong pieces readable.
+ ctx.fillStyle='rgba(18,15,20,.12)';ctx.fillRect(0,0,W,H);
+ ctx.fillStyle='rgba(255,255,255,.8)';
  for(let y=0;y<H;y+=30)ctx.fillRect(W/2-2,y,4,18);
  drawDragon();
  drawWuDragon();
- ctx.fillRect(ballX-BALL/2,ballY-BALL/2,BALL,BALL);
+ drawBall3D();
 }
 function update(dt){
  const step=Math.min(dt/16.67,2.5);
