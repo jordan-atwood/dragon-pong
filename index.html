@@ -142,17 +142,23 @@ function drawWuDragon(){
  const cy=cpuY+PADDLE_H/2;
  const ox=W-30-PADDLE_W-100;
  ctx.save();ctx.translate(ox,0);ctx.lineJoin='round';ctx.lineCap='round';
+ // Soft cast shadows and directional highlights give the dragon a rounded 3D look.
+ ctx.shadowColor='rgba(24,17,10,.48)';ctx.shadowBlur=7;ctx.shadowOffsetX=3;ctx.shadowOffsetY=5;
+ const ivory=ctx.createLinearGradient(0,cy-38,0,cy+42);
+ ivory.addColorStop(0,'#fffef4');ivory.addColorStop(.28,'#f4eddd');ivory.addColorStop(.62,'#cfc2a8');ivory.addColorStop(1,'#8f8067');
+ const gold3d=ctx.createLinearGradient(0,cy-58,0,cy+4);
+ gold3d.addColorStop(0,'#fff0ad');gold3d.addColorStop(.35,'#e0bd69');gold3d.addColorStop(.72,'#b1843c');gold3d.addColorStop(1,'#755025');
  // Long, flowing ivory body, curled like an eastern dragon.
  ctx.beginPath();ctx.moveTo(91,cy+4);
  ctx.bezierCurveTo(78,cy-17,64,cy-20,54,cy-5);
  ctx.bezierCurveTo(42,cy+13,31,cy+20,21,cy+8);
  ctx.bezierCurveTo(11,cy-3,23,cy-21,39,cy-17);
- ctx.strokeStyle='#eee6d4';ctx.lineWidth=17;ctx.stroke();
+ ctx.strokeStyle=ivory;ctx.lineWidth=18;ctx.stroke();
  ctx.strokeStyle='#9b896b';ctx.lineWidth=1.5;ctx.stroke();
  // Curled tail with a pointed tuft.
  ctx.beginPath();ctx.moveTo(81,cy+5);ctx.bezierCurveTo(105,cy+15,105,cy+38,88,cy+39);
  ctx.bezierCurveTo(78,cy+40,74,cy+30,81,cy+25);
- ctx.strokeStyle='#f5eedf';ctx.lineWidth=10;ctx.stroke();
+ ctx.strokeStyle=ivory;ctx.lineWidth=11;ctx.stroke();
  ctx.strokeStyle='#a08e70';ctx.lineWidth=1;ctx.stroke();
  poly([[89,cy+37],[100,cy+42],[92,cy+30],[103,cy+29],[88,cy+25]],'#c7a75f','#8c6b37',1.5);
  // Pale segmented belly plates follow the curve.
@@ -171,7 +177,7 @@ function drawWuDragon(){
  }
  // Four small legs, with ivory joints, golden cuffs and dark claws.
  [[39,cy+3],[58,cy+5],[76,cy+8],[91,cy+12]].forEach((p,i)=>{
-  ctx.strokeStyle='#f2ead9';ctx.lineWidth=7;
+  ctx.strokeStyle=ivory;ctx.lineWidth=8;
   ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.quadraticCurveTo(p[0]-5,cy+15,p[0]-8,cy+25);ctx.stroke();
   ctx.strokeStyle='#a49375';ctx.lineWidth=1;ctx.stroke();
   ctx.fillStyle='#c7a45b';ctx.fillRect(p[0]-12,cy+19,9,4);
@@ -183,7 +189,7 @@ function drawWuDragon(){
  });
  // Upright neck, broad dragon head and tapered muzzle facing left.
  ctx.beginPath();ctx.moveTo(45,cy-4);ctx.bezierCurveTo(31,cy-13,29,cy-27,18,cy-25);
- ctx.strokeStyle='#f1ead9';ctx.lineWidth=13;ctx.stroke();
+ ctx.strokeStyle=ivory;ctx.lineWidth=14;ctx.stroke();
  ctx.strokeStyle='#a49375';ctx.lineWidth=1;ctx.stroke();
  poly([[31,cy-30],[23,cy-40],[10,cy-37],[2,cy-29],[4,cy-17],[15,cy-12],[29,cy-17]],'#f2ead9','#9d8b6c',2);
  poly([[8,cy-22],[-5,cy-18],[-1,cy-10],[14,cy-9],[23,cy-15],[18,cy-23]],'#d9c9aa','#968366',1.5);
@@ -215,6 +221,14 @@ function drawWuDragon(){
   poly([[x,y],[x+4,y-9],[x+8,y+1]],'#c8a65e','#8b6c39',1);
  }
  poly([[21,cy-31],[28,cy-43],[29,cy-29]],'#f1d58a','#9b773c',1);
+ // Raised ridge highlights and soft underside shadows make the body read as sculpted.
+ ctx.shadowColor='transparent';ctx.shadowBlur=0;ctx.shadowOffsetX=0;ctx.shadowOffsetY=0;
+ ctx.strokeStyle='rgba(255,255,245,.88)';ctx.lineWidth=2.1;
+ ctx.beginPath();ctx.moveTo(89,cy-1);ctx.bezierCurveTo(76,cy-21,63,cy-22,52,cy-7);ctx.stroke();
+ ctx.beginPath();ctx.moveTo(38,cy-3);ctx.bezierCurveTo(27,cy-15,26,cy-27,17,cy-27);ctx.stroke();
+ ctx.strokeStyle='rgba(255,245,199,.85)';ctx.lineWidth=1.4;
+ ctx.beginPath();ctx.moveTo(24,cy-49);ctx.lineTo(29,cy-55);ctx.stroke();
+ ctx.beginPath();ctx.moveTo(4,cy-48);ctx.lineTo(-2,cy-51);ctx.stroke();
  ctx.restore();
 }
 function drawBackground(){
