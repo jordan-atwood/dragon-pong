@@ -25,7 +25,7 @@ button:hover{background:#ccc}
 <canvas id="game" width="800" height="600" aria-label="Pong game"></canvas>
 <div id="message">Press SPACE or click START to play</div>
 <button id="start">START</button>
-<div id="help">PLAYER 1: W / S &nbsp; • &nbsp; PLAYER 2: COMPUTER<br>SPACE: pause / resume &nbsp; • &nbsp; First to 7 points wins</div>
+<div id="help">PLAYER 1: FOUR-HEADED ULTRA DRAGON · W / S &nbsp; • &nbsp; PLAYER 2: COMPUTER<br>SPACE: pause / resume &nbsp; • &nbsp; First to 7 points wins</div>
 </main>
 <script>
 (function(){
@@ -35,7 +35,7 @@ const ctx=canvas.getContext('2d');
 const scoreEl=document.getElementById('score');
 const message=document.getElementById('message');
 const startBtn=document.getElementById('start');
-const W=800,H=600,PADDLE_W=12,PADDLE_H=100,BALL=12,WIN_SCORE=7;
+const W=800,H=600,PADDLE_W=12,PADDLE_H=100,BALL=12,WIN_SCORE=7,PLAYER_HIT_X=96;
 let playerY=H/2-PADDLE_H/2, cpuY=playerY;
 let ballX=W/2,ballY=H/2,ballVX=5,ballVY=2;
 let playerScore=0,cpuScore=0,running=false,gameOver=false,lastTime=0;
@@ -69,11 +69,40 @@ function point(scoredForPlayer){
  }
  resetBall(scoredForPlayer?-1:1);
 }
+function poly(points,fill,stroke='#705523',width=2){
+ ctx.beginPath();ctx.moveTo(points[0][0],points[0][1]);
+ for(let i=1;i<points.length;i++)ctx.lineTo(points[i][0],points[i][1]);
+ ctx.closePath();ctx.fillStyle=fill;ctx.fill();ctx.strokeStyle=stroke;ctx.lineWidth=width;ctx.stroke();
+}
+function drawDragon(){
+ const cy=playerY+PADDLE_H/2;
+ ctx.save();ctx.lineJoin='round';ctx.lineCap='round';
+ // White-and-gold brick-built body, wing and tail
+ poly([[39,cy+4],[15,cy+18],[25,cy+2],[15,cy-9],[46,cy-8]],'#e9e5d9');
+ poly([[37,cy-9],[61,cy-18],[82,cy-5],[78,cy+15],[55,cy+20],[35,cy+8]],'#f5f1e6');
+ for(let i=0;i<3;i++){ctx.fillStyle='#d9a52f';ctx.fillRect(48+i*9,cy+5,7,7);ctx.strokeStyle='#76551c';ctx.strokeRect(48+i*9,cy+5,7,7);}
+ poly([[53,cy-8],[42,cy-43],[65,cy-30],[75,cy-45],[80,cy-9],[70,cy+4]],'#d8d2c4');
+ poly([[53,cy-8],[42,cy-43],[65,cy-30],[70,cy+4]],'#f0e7cf','#80652c',1.5);
+ // Four necks and four small angular dragon heads
+ const heads=[cy-34,cy-12,cy+12,cy+34];
+ heads.forEach((hy,i)=>{
+  const sx=65+(i%2)*4;
+  ctx.strokeStyle='#e8e2d5';ctx.lineWidth=9;ctx.beginPath();ctx.moveTo(sx,cy+(i-1.5)*5);ctx.lineTo(83,hy);ctx.stroke();
+  ctx.strokeStyle='#8b713c';ctx.lineWidth=1.5;ctx.stroke();
+  poly([[77,hy-7],[88,hy-9],[97,hy-4],[101,hy],[97,hy+5],[85,hy+6],[78,hy+2]],'#f4f0e5','#85652b',1.5);
+  poly([[82,hy-7],[79,hy-13],[87,hy-9]],'#d5a12e','#85652b',1);
+  poly([[91,hy-7],[94,hy-13],[97,hy-5]],'#d5a12e','#85652b',1);
+  ctx.fillStyle='#2c2418';ctx.fillRect(92,hy-3,3,3);
+  ctx.fillStyle='#d7a52f';ctx.fillRect(99,hy-1,3,2);
+ });
+ ctx.fillStyle='#d8a12b';ctx.fillRect(55,cy-13,11,7);ctx.fillRect(66,cy+8,10,7);
+ ctx.restore();
+}
 function draw(){
  ctx.clearRect(0,0,W,H);
  ctx.fillStyle='#fff';
  for(let y=0;y<H;y+=30)ctx.fillRect(W/2-2,y,4,18);
- ctx.fillRect(30,playerY,PADDLE_W,PADDLE_H);
+ drawDragon();
  ctx.fillRect(W-30-PADDLE_W,cpuY,PADDLE_W,PADDLE_H);
  ctx.fillRect(ballX-BALL/2,ballY-BALL/2,BALL,BALL);
 }
@@ -90,8 +119,8 @@ function update(dt){
  cpuY=Math.max(0,Math.min(H-PADDLE_H,cpuY));
  ballX+=ballVX*step;ballY+=ballVY*step;
  if(ballY-BALL/2<=0||ballY+BALL/2>=H)ballVY*=-1;
- if(ballVX<0&&ballX-BALL/2<=60&&ballX-BALL/2>=42&&ballY>=playerY- BALL/2&&ballY<=playerY+PADDLE_H+BALL/2){
-  ballX=60+BALL/2;ballVX=Math.min(Math.abs(ballVX)*1.06,11);
+ if(ballVX<0&&ballX-BALL/2<=PLAYER_HIT_X&&ballX-BALL/2>=PLAYER_HIT_X-18&&ballY>=playerY-BALL/2&&ballY<=playerY+PADDLE_H+BALL/2){
+  ballX=PLAYER_HIT_X+BALL/2;ballVX=Math.min(Math.abs(ballVX)*1.06,11);
   ballVY=((ballY-(playerY+PADDLE_H/2))/(PADDLE_H/2))*6;
  }
  if(ballVX>0&&ballX+BALL/2>=W-60&&ballX+BALL/2<=W-42&&ballY>=cpuY-BALL/2&&ballY<=cpuY+PADDLE_H+BALL/2){
